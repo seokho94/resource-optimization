@@ -275,6 +275,8 @@ MVP는 서비스를 설치하지 않는다(AD-1). v2 B2B에서 추가할 때의 
 
 ### 4.1 모듈 인터페이스
 
+> 상세 시그니처·데이터 모델은 [modules.md](./modules.md) 1~2장이 기준이다(RO-9에서 `Preview`→`PreviewAsync`, `ChangePlan`→`ChangeSet`, `PlanItem`→`PlannedChange`로 이름을 바꾸고 `ReadStateAsync`·`RollbackRequest`를 추가함, modules.md 0.3절).
+
 ```csharp
 // App.Engine — 모든 모듈이 구현한다. 단계별 컨텍스트가 달라 Scan에서는 쓰기 API에 접근할 수 없다(P-4).
 public interface IOptimizationModule
