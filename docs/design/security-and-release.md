@@ -388,7 +388,7 @@ flowchart TD
 
 | 형식 | 용도 | 시점 | 이유 |
 |---|---|---|---|
-| **Inno Setup EXE** (x64·ARM64) | 웹 다운로드, 자동 업데이트, WinGet, Store(Win32 앱 제출) | MVP | 주 설치 형식(TS-5.1). 이중 범위, 제거 시 '설정 되돌리기'(F-20-8) |
+| **Inno Setup EXE** (x64·ARM64) | 웹 다운로드, 자동 업데이트, WinGet, Store(Win32 앱 제출, 채널은 v1.x — 5.4절) | MVP | 주 설치 형식(TS-5.1). 이중 범위, 제거 시 '설정 되돌리기'(F-20-8) |
 | **MSI** (WiX) | 기업 배포(GPO·Intune·SCCM) | v2(B2B) | 같은 바이너리를 감싸는 별도 패키징 작업으로 파이프라인에 자리만 둔다 |
 | MSIX | 사용하지 않음 | — | HKCU·AppData 쓰기 가상화로 핵심 기능 반영 불가, 제거 시 사용자 정의 동작 불가(TS-5.1). Store는 Win32 EXE 제출이 가능하므로 MSIX가 필요 없다 `[확인 필요: 제출 시점 Store 정책]` |
 

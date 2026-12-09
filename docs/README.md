@@ -1,0 +1,180 @@
+> **기준 시점: 2026-12 (색인 작성일 2026-12-09). 모든 문서는 2026-12 시점의 공개 정보와 모델 지식을 기준으로 작성됐다. 가격·버전·지원 일정·정책·법령은 착수 전과 출시 전에 공식 자료로 다시 확인한다.**
+
+# 문서 색인: Windows PC 최적화 서비스
+
+이 폴더는 Windows PC 최적화 서비스의 리서치·기획·설계 문서를 모은 곳이다. 처음 읽는 사람은 [2. 권장 읽기 순서](#2-권장-읽기-순서)를 따르고, 문서끼리 내용이 다르면 [4. 기준 문서와 우선순위](#4-기준-문서와-우선순위)를 따른다.
+
+---
+
+## 1. 문서 목록
+
+| 분류 | 문서 | 작업 | 한 줄 요약 |
+|---|---|---|---|
+| 리서치 | [research/competitors.md](./research/competitors.md) | RO-3 | 국내외 PC 최적화 제품 14종의 기능·가격·수익 모델 비교와 시장 시사점(과장 경고·번들·데이터 논란 등 신뢰 문제) |
+| 리서치 | [research/optimization-techniques.md](./research/optimization-techniques.md) | RO-4 | Windows 최적화 기법별 동작·효과·위험도 조사, Win10/11 차이, MVP 포함·조건부·제외 권고 |
+| 기획 | [planning/product-definition.md](./planning/product-definition.md) | RO-5 | 비전, 문제 정의, 페르소나 4명·시나리오 S1~S7, 제품 원칙 P1~P7, 차별화 D1~D7, 수익 모델 권고, KPI K1~K10, 범위 밖 N1~N14 |
+| 기획 | [planning/feature-spec.md](./planning/feature-spec.md) | RO-6 | 기능 38개(F-01~F-38)의 MoSCoW·릴리스·위험도, 공통 규칙 C1~C12, 기능별 상세·인수 조건, 비기능 요구사항(NFR), MVP 25개 범위 |
+| 기획 | [planning/roadmap.md](./planning/roadmap.md) | RO-12 | 마일스톤 M0~M5별 목표·포함 기능·완료 기준, 에픽·스토리 초안, 리스크, 미결정 사항 |
+| 설계 | [design/tech-stack.md](./design/tech-stack.md) | RO-7 | 기술 스택 비교·선정: C#/.NET 10, WPF, Native AOT 상승 작업자, Named Pipe IPC, Inno Setup, 자체 업데이터, 서명, 최소 서버 |
+| 설계 | [design/architecture.md](./design/architecture.md) | RO-8 | 컴포넌트 구성, 권한 분리·IPC 인증, 모듈 생명주기(Scan→Preview→Apply→Verify→Rollback), 이력 저장 스키마, 안전 장치, 정의 파일 배포, 폴더 구조 |
+| 설계 | [design/modules.md](./design/modules.md) | RO-9 | 최적화 모듈 공통 인터페이스·데이터 모델, 모듈별 상세(정크·시작 프로그램·서비스·프라이버시·WinGet·대용량·상태·성능), 정리 규칙 JSON Schema, 테스트 전략 |
+| 설계 | [design/ui-ux.md](./design/ui-ux.md) | RO-10 | UX 원칙·금지 표현, IA·내비게이션, 화면 16개(S-01~S-16) 와이어프레임, 상태 처리, 알림·접근성·다국어 방침 |
+| 설계 | [design/security-and-release.md](./design/security-and-release.md) | RO-11 | STRIDE 위협 12개와 대응, 코드 서명·오탐 대응, 개인정보 옵트인, CI→서명→패키징→배포 파이프라인, 킬 스위치·규칙 철회 |
+
+---
+
+## 2. 권장 읽기 순서
+
+| 순서 | 문서 | 이 단계에서 얻는 것 | 필요한 사람 |
+|---|---|---|---|
+| 1 | [product-definition.md](./planning/product-definition.md) | 왜 만드는지, 누구를 위한지, 지켜야 할 원칙(P1~P7) | 전원 |
+| 2 | [feature-spec.md](./planning/feature-spec.md) 1장·2.0절·5장 | 무엇을 만드는지(F-xx), 공통 규칙, MVP 범위 | 전원 |
+| 3 | [roadmap.md](./planning/roadmap.md) | 언제 어떤 순서로 만드는지, 남은 결정 | 전원 |
+| 4 | [tech-stack.md](./design/tech-stack.md) 0장·8장 | 무엇으로 만드는지와 그 이유 | 개발 |
+| 5 | [architecture.md](./design/architecture.md) | 전체 구조, 권한 모델, 데이터 저장 | 개발 |
+| 6 | [modules.md](./design/modules.md) | 담당 모듈의 계약·규칙·테스트 | 모듈 개발자 |
+| 7 | [ui-ux.md](./design/ui-ux.md) | 화면·문구·상태 처리 | UI 개발·디자인·QA |
+| 8 | [security-and-release.md](./design/security-and-release.md) | 보안 대응, 배포·운영 절차 | 개발·릴리스 담당 |
+| 9 | [competitors.md](./research/competitors.md), [optimization-techniques.md](./research/optimization-techniques.md) | 결정의 근거(필요할 때 찾아 읽기) | 기획·모듈 개발자 |
+
+- 빠르게 훑을 때는 각 문서의 0장(요약)이나 1장만 읽고, 상세는 담당 영역만 본다.
+- 리서치 문서는 작성 순서로는 가장 앞이지만, 결론이 기획 문서에 반영돼 있으므로 근거 확인용으로 나중에 읽어도 된다. 모듈을 구현할 때는 optimization-techniques.md의 해당 절(예: `T-2.6`)을 함께 본다.
+
+---
+
+## 3. 문서 간 의존 관계
+
+```mermaid
+flowchart LR
+    C["competitors.md<br/>RO-3"]
+    T["optimization-techniques.md<br/>RO-4"]
+    PD["product-definition.md<br/>RO-5"]
+    FS["feature-spec.md<br/>RO-6"]
+    TS["tech-stack.md<br/>RO-7"]
+    AR["architecture.md<br/>RO-8"]
+    MO["modules.md<br/>RO-9"]
+    UX["ui-ux.md<br/>RO-10"]
+    SR["security-and-release.md<br/>RO-11"]
+    RM["roadmap.md<br/>RO-12"]
+
+    C --> T
+    C --> PD
+    T --> PD
+    PD --> FS
+    T --> FS
+    C --> FS
+    FS --> TS
+    T --> TS
+    PD --> TS
+    FS --> AR
+    TS --> AR
+    T --> AR
+    AR --> MO
+    FS --> MO
+    T --> MO
+    FS --> UX
+    PD --> UX
+    TS --> UX
+    AR --> UX
+    AR --> SR
+    TS --> SR
+    FS --> SR
+    MO --> SR
+    FS --> RM
+    AR --> RM
+    MO --> RM
+    UX --> RM
+    SR --> RM
+```
+
+화살표는 '앞 문서를 입력 자료로 썼다'는 뜻이다(각 문서 머리말의 '입력 자료' 기준). 앞 문서를 고치면 화살표를 따라 뒤 문서의 영향을 확인한다.
+
+---
+
+## 4. 기준 문서와 우선순위
+
+문서끼리 내용이 다르면 아래 기준 문서를 따른다. 뒤에 쓰인 설계 문서가 앞 문서를 **명시적으로** 구체화하거나 바꾼 경우(문서 안에 '바뀐 점'·'보완'으로 적힌 경우)는 뒤 문서가 우선한다.
+
+| 주제 | 기준 문서 | 비고 |
+|---|---|---|
+| 제품 원칙·페르소나·KPI·범위 밖 항목 | product-definition.md | 원칙끼리 충돌하면 번호가 앞선 원칙 우선(P1 > P2 > …) |
+| 기능 ID·이름·MoSCoW·릴리스·인수 조건·NFR | feature-spec.md | optimization-techniques.md 5장 권고보다 우선(아래 5.2 참조) |
+| 마일스톤·일정·미결정 사항 | roadmap.md | feature-spec의 릴리스 값 MVP/v1.x/v2를 M1~M3/M4/M5로 배치 |
+| 언어·프레임워크·IPC·설치·업데이트 방식 | tech-stack.md | 코드 서명 방식은 security-and-release.md 3.1절이 구체화 |
+| 프로세스·권한 모델, 이력 저장, 정의 파일 배포, 프로젝트 구조 | architecture.md | IPC 토큰 전달은 architecture.md AD-5가 tech-stack.md 4.2절을 보완 |
+| 모듈 인터페이스·데이터 모델 이름 | modules.md | architecture.md 4.1절의 타입 이름은 modules.md 0.3절 대응표로 읽는다 |
+| 화면·문구·알림 | ui-ux.md | — |
+| 위협 대응·서명·배포 채널·장애 대응 | security-and-release.md | — |
+
+### 4.1 ID 표기 주의
+
+여러 문서가 짧은 접두어를 각자 쓰므로 **어느 문서의 ID인지** 함께 읽는다.
+
+| 표기 | 뜻 | 정의 문서 |
+|---|---|---|
+| `F-01`~`F-38`, `C1`~`C12`, `NFR-*` | 기능, 공통 규칙, 비기능 요구사항 | feature-spec.md |
+| `P1`~`P7`, `S1`~`S7`, `K1`~`K10`, `N1`~`N14`, `D1`~`D7`, `A1`~`A5` | 제품 원칙, 시나리오, KPI, 범위 밖, 차별화, 가정 | product-definition.md |
+| `T-2.6`처럼 **점이 있는** `T-` | 기법 조사의 절 번호 | optimization-techniques.md |
+| `T-1`~`T-12`처럼 **점이 없는** `T-` | STRIDE 위협 | security-and-release.md |
+| `K1`~`K7` (tech-stack.md 안에서만) | 기술 선정 기준 | tech-stack.md (KPI `K1`~`K10`과 다름) |
+| `R1`~`R8` | 기술 리스크 | tech-stack.md 8.3절 |
+| `P-1`~`P-7`(하이픈 있음), `AD-n`, `B-n` | 설계 원칙, 아키텍처 결정, B2B 연동 포인트 | architecture.md |
+| `S-01`~`S-16`(하이픈 있음) | 화면 | ui-ux.md (시나리오 `S1`~`S7`과 다름) |
+| `M-n`, `O-n`, `PR-n` | 위협 대응, 남은 결정, 개인정보 원칙 | security-and-release.md |
+| `MS-n`, `E-nn`, `RK-n`, `Q-n` | 마일스톤, 에픽, 리스크, 미결정 사항 | roadmap.md |
+
+---
+
+## 5. 기준 시점과 재확인
+
+| 문서 | 기준 시점(문서 첫 줄) | 재확인 대상 |
+|---|---|---|
+| competitors.md | 2026-12, 모델 지식 기준 | 경쟁 제품 가격·기능 |
+| optimization-techniques.md | 2026-12, 모델 지식 기준 | Windows 빌드별 동작·지원 일정 |
+| product-definition.md | 2026-12, 리서치 문서 기준 | 가격·수치 목표(MVP 검증 후 보정) |
+| feature-spec.md | 2026-12, 제품 정의서·기법 조사 기준 | 수치 목표(MVP 실측 후 보정) |
+| tech-stack.md | 2026-12-09 작성 | 버전·지원 기간·가격·정책, 크기·메모리 추정치(0주차 PoC로 보정) |
+| architecture.md | 2026-12-09 작성 | Windows API 동작·제약(0주차 PoC) |
+| modules.md | 2026-12-09 작성 | 레지스트리 경로·API 동작(PoC·VM 테스트) |
+| ui-ux.md | 2026-12-09 작성 | 화면 구성(사용성 테스트·PoC) |
+| security-and-release.md | 2026-12-09 작성 | 인증서 요건·SmartScreen·스토어/WinGet 정책·개인정보 법령 |
+| roadmap.md | 2026-12-09 작성 | 일정(PoC 결과·M1 속도로 재조정) |
+
+- `[가정]`은 결정 근거가 아직 없는 항목, `[확인 필요]`는 기준 시점 이후 바뀌었을 수 있는 항목이다(architecture.md, modules.md, security-and-release.md에서 사용).
+- 문서를 고치면 첫 줄의 기준 시점과 아래 변경 내역을 함께 갱신한다.
+
+---
+
+## 6. 문서 정합성 점검과 변경 내역
+
+RO-12에서 모든 문서를 교차 점검했다. 바로잡은 내용과 의도된 차이를 아래에 남긴다.
+
+### 6.1 바로잡은 내용 (2026-12-09, RO-12)
+
+| # | 문서·위치 | 어긋난 내용 | 바로잡은 내용 | 기준 |
+|---|---|---|---|---|
+| CH-1 | [modules.md](./design/modules.md) 4.5절 5번 | 정의 파일 베타 선행 기간 '3일' | '48시간'으로 수정 | security-and-release.md 5.2·5.5·6.3절(48시간) |
+| CH-2 | [ui-ux.md](./design/ui-ux.md) 2.3절 내비게이션 맵 | 외부 변경 감지를 '토스트 알림'에서 S-11로 이동하는 것으로 그림 | '앱 실행 시 인포바(A3)'로 수정 | 같은 문서 5.2절(A3는 인포바, 토스트는 A1뿐), feature-spec.md F-20 상세 5번 |
+| CH-3 | [product-definition.md](./planning/product-definition.md) 6.2절 Pro 목록 | '서드파티 서비스·예약 작업 관리'를 Pro로 표기 | '서드파티 서비스 관리(서비스 프리셋)'로 수정. 예약 작업 관리(F-07)는 Free | feature-spec.md 1장 F-07(Free), F-09(Pro) |
+| CH-4 | [feature-spec.md](./planning/feature-spec.md) 4.2절 NFR-R8 | 'EV 코드 서명'으로 고정 | 'Trusted Signing 1순위, 불가 시 EV + 클라우드 HSM'으로 수정 | security-and-release.md 3.1절 결정 |
+| CH-5 | [tech-stack.md](./design/tech-stack.md) 8.1절 배치 표 | `App.Scheduled` 사용자 범위 작업을 '설치 폴더'(사용자 범위 설치 시 사용자 쓰기 가능 폴더)에서 실행 | 예약 작업 실행 파일은 사용자·시스템 범위 모두 `%ProgramFiles%` 아래로 수정 | security-and-release.md M-4.4, tech-stack.md R3 |
+| CH-6 | [security-and-release.md](./design/security-and-release.md) 5.1절 | Inno Setup 행의 시점 'MVP'에 Store가 함께 적혀 Store 채널도 MVP로 읽힘 | 'Store 채널은 v1.x(5.4절)' 명시 | 같은 문서 0장·5.4절, tech-stack.md 5.1절 |
+| CH-7 | [architecture.md](./design/architecture.md) 8장 폴더 구조 | `docs/design/` 주석에 tech-stack.md·architecture.md만 있음 | 현재 설계 문서 5개와 색인(README) 위치로 갱신 | 실제 파일 목록 |
+
+- **서명자 지문 검증 표기**: tech-stack.md 4.2·5.2절과 architecture.md 3.2·7.3절(`signerThumbprints`)은 '서명자 지문' 확인으로 적혀 있다. Trusted Signing을 쓰면 지문이 자주 바뀌므로 security-and-release.md 3.1절에 따라 **`ISignerPolicy`로 추상화한 서명자 신원 검증**(EV/OV면 지문 허용 목록)으로 읽는다. 해당 문장은 고치지 않고 이 규칙으로 통일한다.
+
+### 6.2 의도된 차이 (수정하지 않음)
+
+| 주제 | 앞 문서 | 뒤 문서 | 정리 |
+|---|---|---|---|
+| MVP 범위 | optimization-techniques.md 5.1절은 예약 작업을 '조건부', 게임/작업 모드 일시 전환을 'MVP'로 권고 | feature-spec.md는 F-07(예약 작업)을 MVP Should, F-30(게임/작업 세션 모드)을 v1.x로 결정 | 리서치는 권고, **feature-spec.md 결정이 기준** |
+| 코드 서명 방식 | tech-stack.md 0장·5.3절: EV + 클라우드 HSM, Trusted Signing은 병행 검토 | security-and-release.md 0장·3.1절: Trusted Signing 1순위, 불가 시 EV/OV + 클라우드 HSM | 뒤 문서가 구체화. 최종 결정은 roadmap.md Q-6(O-1) |
+| IPC 토큰 전달 | tech-stack.md 4.2절: 토큰은 파이프로만 전달 | architecture.md AD-5: 토큰 해시를 명령줄로 넘기고 양방향 인증 | architecture.md가 명시적으로 보완 |
+| 모듈 타입 이름 | architecture.md 4.1절 `ChangePlan`·`PlanItem`·동기 `Preview` | modules.md `ChangeSet`·`PlannedChange`·`PreviewAsync` | modules.md 0.3절 대응표가 기준 |
+| 모듈 프로젝트 | architecture.md 8장에 `App.Modules.Services`·`App.Modules.Storage` 없음 | modules.md 0.1절에서 추가 | modules.md가 명시적으로 추가 |
+| 릴리스 이름 | feature-spec.md 릴리스 'MVP'(= 첫 공개 출시) | roadmap.md M1(구현)·M2(베타)·M3(정식 출시) | MVP 범위는 같고 출시까지의 단계를 나눈 것 |
+| 오프라인 예약 정리 | feature-spec.md F-29: Pro 오프라인 유예 30일 | security-and-release.md 6.3절: 원격 구성 캐시가 만료(`expiresAt`, M-3.3 기준 최대 14일)되면 예약 정리기는 실행하지 않음 | 모순은 아니다(예약 정리는 4.5절 오프라인 핵심 기능이 아님). 오프라인 Pro 사용자는 라이선스 유예 안이라도 원격 구성 만료 뒤 예약 정리가 멈추고 수동 정리는 계속된다 |
+| 크래시 보고 | feature-spec.md F-28: 매번 동의 | security-and-release.md 4.2절: '항상 보내기' 선택지 `[가정]` | 결정 전까지 feature-spec.md(매번 동의)가 기준. roadmap.md Q-8(O-7) |
+| `F-20-8` 표기 | — | tech-stack.md, security-and-release.md | feature-spec.md 2.10절 F-20 상세 동작 8번(제거 시 '설정 되돌리기')을 뜻한다. 별도 기능 ID가 아니다 |
+| 이름이 비슷한 프로젝트 | architecture.md `App.Storage`(이력·설정 저장소) | modules.md `App.Modules.Storage`(F-14 대용량 파일 탐색) | 서로 다른 프로젝트다. 구현 착수 시 F-14 프로젝트 이름 변경(예: `App.Modules.DiskUsage`)을 검토 |
+| 입력 자료 목록 | ui-ux.md는 modules.md를, security-and-release.md는 본문에서 쓰는 ui-ux.md를 입력 자료에 적지 않음 | — | 내용 충돌은 없음. 3장 의존 관계 그림은 머리말 입력 자료 기준 |
