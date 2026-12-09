@@ -266,7 +266,7 @@ flowchart LR
 | App.Ui | WPF, .NET 10, CommunityToolkit.Mvvm, Generic Host | 설치 폴더 |
 | App.Core | .NET 10 클래스 라이브러리(`IsAotCompatible=true`) | 각 실행 파일에 포함 |
 | App.Elevated | .NET 10 Native AOT 단일 exe | **관리자 보호 폴더(`%ProgramFiles%`)**만 |
-| App.Scheduled | .NET 10 Native AOT 단일 exe | 사용자 범위 작업은 설치 폴더, 시스템 범위 작업은 `%ProgramFiles%` |
+| App.Scheduled | .NET 10 Native AOT 단일 exe | 예약 작업에 등록하는 실행 파일 경로는 사용자·시스템 범위 모두 `%ProgramFiles%` 아래(security-and-release.md M-4.4로 갱신, RO-12) |
 | 설치·업데이트 | Inno Setup 6 + 자체 업데이터, WinGet 매니페스트 | x64·ARM64 설치 파일 각각 |
 
 ### 8.2 선정 근거 (기준 연결)

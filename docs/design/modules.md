@@ -1250,7 +1250,7 @@ feature-spec 2.11절의 MVP 성능 설정 4개 기능이다. 모두 `App.Modules
 2. 픽스처 작성: `tests/App.Modules.Tests/Fixtures/cleanup/<id>/`에 해당 앱 폴더 구조(캐시 폴더 + 지우면 안 되는 형제 폴더 예: `discord\Local Storage`)를 만든다.
 3. CI 게이트: 스키마 검증 → V-1~V-8 검사 → 픽스처 테스트(캐시만 지워지고 형제 폴더 해시 동일) → ko/en 문구 존재 검사.
 4. VM 확인: 실제 앱 설치 이미지에서 정리 후 앱 실행·로그인 유지 확인(체크리스트 기록).
-5. 릴리스 파이프라인에서 `sign-definitions.ps1`로 서명 → 매니페스트 `definitions[]` 갱신(더 높은 `sequence`) → beta 채널 3일 → stable.
+5. 릴리스 파이프라인에서 `sign-definitions.ps1`로 서명 → 매니페스트 `definitions[]` 갱신(더 높은 `sequence`) → beta 채널 48시간 → stable(security-and-release.md 5.2·5.5절).
 6. 리프 이름이 허용 목록에 없으면(예: 새 엔진의 `ScriptCache`) 정의 파일만으로는 추가할 수 없고, `App.Core` 허용 목록 변경이 포함된 앱 업데이트가 먼저 필요하다.
 
 ### 4.6 버전·호환 규칙

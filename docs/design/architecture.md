@@ -811,7 +811,7 @@ resource-optimizer/
 ├── docs/
 │   ├── planning/
 │   ├── research/
-│   └── design/                            # tech-stack.md, architecture.md
+│   └── design/                            # tech-stack.md, architecture.md, modules.md, ui-ux.md, security-and-release.md (색인: docs/README.md)
 └── .github/
     └── workflows/                         # CI: 빌드·테스트·서명·백신 검사 게이트
 ```
