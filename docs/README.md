@@ -22,7 +22,7 @@
 | 설계 | [design/tech-stack.md](./design/tech-stack.md) | RO-7 | 기술 스택 비교·선정: C#/.NET 10, WPF, Native AOT 상승 작업자, Named Pipe IPC, Inno Setup, 자체 업데이터, 서명, 최소 서버 |
 | 설계 | [design/architecture.md](./design/architecture.md) | RO-8 | 컴포넌트 구성, 권한 분리·IPC 인증, 모듈 생명주기(Scan→Preview→Apply→Verify→Rollback), 이력 저장 스키마, 안전 장치, 정의 파일 배포, 폴더 구조 |
 | 설계 | [design/modules.md](./design/modules.md) | RO-9 | 최적화 모듈 공통 인터페이스·데이터 모델, 모듈별 상세(정크·시작 프로그램·서비스·프라이버시·WinGet·대용량·상태·성능), 정리 규칙 JSON Schema, 테스트 전략 |
-| 설계 | [design/ui-ux.md](./design/ui-ux.md) | RO-10 | UX 원칙·금지 표현, IA·내비게이션, 화면 16개(S-01~S-16) 와이어프레임, 상태 처리, 알림·접근성·다국어 방침 |
+| 설계 | [design/ui-ux.md](./design/ui-ux.md) | RO-10, 재구성 RO-18·RO-19 | UX 원칙·디자인 원칙 D1~D5·금지 표현, IA·내비게이션, 시각 언어(아이콘·색·타이포·간격·데이터 시각화), 화면 16개(S-01~S-16) 와이어프레임과 화면별 참고 사례, 상태 처리, 알림·디자인 시스템·접근성·다국어 방침 |
 | 설계 | [design/security-and-release.md](./design/security-and-release.md) | RO-11 | STRIDE 위협 12개와 대응, 코드 서명·오탐 대응, 개인정보 옵트인, CI→서명→패키징→배포 파이프라인, 킬 스위치·규칙 철회 |
 
 ---
@@ -59,6 +59,7 @@ flowchart LR
     MO["modules.md<br/>RO-9"]
     UX["ui-ux.md<br/>RO-10"]
     SR["security-and-release.md<br/>RO-11"]
+    UB["ux-benchmark-*.md<br/>RO-14~RO-17"]
     RM["roadmap.md<br/>RO-12"]
 
     C --> T
@@ -80,6 +81,7 @@ flowchart LR
     PD --> UX
     TS --> UX
     AR --> UX
+    UB --> UX
     AR --> SR
     TS --> SR
     FS --> SR
@@ -140,7 +142,8 @@ flowchart LR
 | tech-stack.md | 2026-12-09 작성 | 버전·지원 기간·가격·정책, 크기·메모리 추정치(0주차 PoC로 보정) |
 | architecture.md | 2026-12-09 작성 | Windows API 동작·제약(0주차 PoC) |
 | modules.md | 2026-12-09 작성 | 레지스트리 경로·API 동작(PoC·VM 테스트) |
-| ui-ux.md | 2026-12-09 작성 | 화면 구성(사용성 테스트·PoC) |
+| ux-benchmark-optimizers·monitors·disk-and-native·synthesis.md | 2026-12-10 작성 | 경쟁 제품 UI 변경(웹 조사 확인일 2026-12-10), 정적 목업(T7) 확인 후 시각 수치 |
+| ui-ux.md | 2026-12-09 작성, 2026-12-10 재구성 | 화면 구성(사용성 테스트·PoC), 간격·크기 수치(정적 목업 확인) |
 | security-and-release.md | 2026-12-09 작성 | 인증서 요건·SmartScreen·스토어/WinGet 정책·개인정보 법령 |
 | roadmap.md | 2026-12-09 작성 | 일정(PoC 결과·M1 속도로 재조정) |
 
@@ -166,6 +169,21 @@ RO-12에서 모든 문서를 교차 점검했다. 바로잡은 내용과 의도�
 | CH-7 | [architecture.md](./design/architecture.md) 8장 폴더 구조 | `docs/design/` 주석에 tech-stack.md·architecture.md만 있음 | 현재 설계 문서 5개와 색인(README) 위치로 갱신 | 실제 파일 목록 |
 
 - **서명자 지문 검증 표기**: tech-stack.md 4.2·5.2절과 architecture.md 3.2·7.3절(`signerThumbprints`)은 '서명자 지문' 확인으로 적혀 있다. Trusted Signing을 쓰면 지문이 자주 바뀌므로 security-and-release.md 3.1절에 따라 **`ISignerPolicy`로 추상화한 서명자 신원 검증**(EV/OV면 지문 허용 목록)으로 읽는다. 해당 문장은 고치지 않고 이 규칙으로 통일한다.
+
+### 6.1.1 UI/UX 재구성(벤치마크 반영) (2026-12-10, RO-13: RO-14~RO-19)
+
+시중 제품 UI/UX 조사(RO-14~RO-16)와 종합(RO-17)을 근거로 [ui-ux.md](./design/ui-ux.md)를 같은 파일에서 고쳐 썼다(RO-18: 1~2장·시각 언어·S-01~S-06, RO-19: S-07~S-16·4~7장·부록). 제품 원칙 P1~P7, 공통 규칙 C1~C12, 금지 표현, WCAG 2.2 AA, UI 기술 전제는 바꾸지 않았다.
+
+| # | 위치 | 바꾼 내용 | 기준 |
+|---|---|---|---|
+| CH-8 | ui-ux.md 1장·2.5절 | 디자인 원칙 D1~D5와 시각 언어(단색 글리프, 색 3층, 타이포 위계, 간격 위계, 시각화 4곳, 문구 밀도) 추가. UX-1~8은 내용 유지, 중복 서술만 축소 | [ux-benchmark-synthesis.md](./research/ux-benchmark-synthesis.md) 4장 |
+| CH-9 | ui-ux.md 3장 | 화면을 4유형으로 구분. S-02 타일 격자 → 상태 목록 + 상세, S-04·S-05·S-08·S-14 표 중심, S-07 범주 Expander, S-15 표 우선 + 트리맵 보조 + 담기·검토, 모든 화면에 '참고 사례' | 같은 문서 4.3절 |
+| CH-10 | ui-ux.md S-16 | 독립 화면에서 S-13 설정 > 도움말 섹션의 Expander 4행으로 통합. 화면 ID·F-27 추적·홈 링크는 유지 | synthesis 5장 결정 6 |
+| CH-11 | ui-ux.md 4~7장·부록 | 이모지·기호 아이콘 제거(Segoe Fluent 글리프 이름 표기), 타일 → 상태 목록 행, 5.3 금지 표현을 1.1로 통합, 6장 시각 언어 중복 제거와 컴포넌트 목록(용량 막대·막대 비교·트리맵·정리 목록 등) 갱신, 7.4 용어 추가, 부록 A·B 갱신 | 같은 문서 |
+| CH-12 | roadmap.md | 화면 참조를 새 구조에 맞춤(S-16은 S-13 도움말 섹션 통합, 홈 '타일' → 상태 목록). 없어진 화면 ID는 없음 | ui-ux.md 3.0절 |
+
+- **확인이 필요한 가정**(synthesis 5장): F-16 '타일 7개'를 상태 목록 7행으로 읽는 해석, C4 '되돌릴 수 없음' 표시 단위(범주·작업), F-27 '도움말 화면'을 S-13 도움말 섹션으로 읽는 해석, C2의 S-15 정리 목록 해석. feature-spec.md 본문은 이번에 고치지 않았다.
+- 간격·크기 수치는 정적 목업(T7, 우선순위 LOW) 확인 전의 초안이다.
 
 ### 6.2 의도된 차이 (수정하지 않음)
 
