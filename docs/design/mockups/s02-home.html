@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="light">
+<head>
+<meta charset="utf-8">
+<title>S-02 홈 목업</title>
+<meta name="viewport" content="width=1280">
+<link rel="stylesheet" href="mockup.css">
+<script src="theme.js"></script>
+<style>
+  .summary { display: flex; align-items: flex-end; justify-content: space-between; margin-top: var(--sp-3); }
+  .split { display: flex; margin-top: var(--sp-4); border-top: 1px solid var(--line); min-height: 0; flex: 1; }
+  .list { width: 340px; flex: none; border-right: 1px solid var(--line); }
+  .list .item { height: var(--list-row-h); padding: 0 var(--sp-4); display: flex; flex-direction: column; justify-content: center; border-bottom: 1px solid var(--line); cursor: pointer; position: relative; }
+  .list .item:hover { background: var(--bg-row-hover); }
+  .list .item[aria-selected="true"] { background: var(--bg-row-selected); }
+  .list .item[aria-selected="true"]::before { content: ""; position: absolute; left: 0; top: 12px; bottom: 12px; width: 3px; border-radius: 2px; background: var(--accent); }
+  .list .item .l1 { font-weight: 600; line-height: 20px; }
+  .list .item .l2 { font-size: var(--fs-caption); line-height: 16px; color: var(--text-secondary); }
+  .detail { flex: 1; padding: var(--sp-4) var(--sp-6); overflow: auto; }
+  .detail h2 { font: 600 var(--fs-body)/20px var(--font); margin: 0 0 var(--sp-3); }
+  .drive { margin-bottom: var(--sp-4); }
+  .drive .row { display: flex; justify-content: space-between; margin-bottom: var(--sp-1); }
+  .kv { display: flex; justify-content: space-between; height: 32px; align-items: center; border-bottom: 1px solid var(--line); }
+  .kv:last-of-type { border-bottom: 0; }
+  a.link { color: var(--accent); text-decoration: none; }
+  a.link:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+<div class="mock-bar">
+  <a href="index.html">← 목업 목록</a>
+  <span>S-02 홈 · 가짜 데이터(ui-ux.md 와이어프레임 예시 수치)</span>
+  <button id="theme-toggle" type="button">다크로 전환</button>
+</div>
+
+<div class="window">
+  <div class="titlebar"><span>{App} 제품명</span><span class="ctl" aria-hidden="true">─ □ ✕</span></div>
+  <div class="body">
+    <nav class="nav" aria-label="주 메뉴">
+      <a href="s02-home.html" aria-current="page"><span class="gi gi-nav" aria-hidden="true">&#xE80F;</span>홈</a>
+      <a href="s04-scan-result.html"><span class="gi gi-nav" aria-hidden="true">&#xEA99;</span>공간 정리</a>
+      <a href="#"><span class="gi gi-nav" aria-hidden="true">&#xE7E8;</span>시작 프로그램</a>
+      <a href="#"><span class="gi gi-nav" aria-hidden="true">&#xEA18;</span>프라이버시</a>
+      <a href="#"><span class="gi gi-nav" aria-hidden="true">&#xE895;</span>앱 업데이트</a>
+      <a href="#"><span class="gi gi-nav" aria-hidden="true">&#xEC4A;</span>성능 설정</a>
+      <a href="#"><span class="gi gi-nav" aria-hidden="true">&#xE121;</span>예약 정리<span class="pro">Pro</span></a>
+      <div class="spacer"></div>
+      <a href="#"><span class="gi gi-nav" aria-hidden="true">&#xE81C;</span>변경 기록</a>
+      <a href="#"><span class="gi gi-nav" aria-hidden="true">&#xE713;</span>설정</a>
+    </nav>
+
+    <main class="page">
+      <div class="page-head"><h1 class="title">홈</h1></div>
+      <div style="padding: 0 var(--page-pad-x); display:flex; flex-direction:column; flex:1; min-height:0;">
+        <div class="infobar" role="status">
+          <span class="gi" aria-hidden="true" title="정보">&#xE946;</span>
+          <span><span class="strong">정보</span> · 기능 업데이트 후 설정 2개가 원래대로 돌아갔습니다. 자동으로 다시 바꾸지 않습니다.</span>
+          <span class="actions"><button class="btn" type="button">목록 보기</button><button class="btn" type="button">닫기</button></span>
+        </div>
+
+        <div class="summary">
+          <div>
+            <p class="big">정리 가능 3.2GB</p>
+            <div class="caption">12월 9일 스캔 · 권장 조치 8개 · 확인 권장 2개 · 스캔은 읽기만 합니다</div>
+          </div>
+          <a class="btn primary" href="s04-scan-result.html" style="display:inline-flex;align-items:center;text-decoration:none;">스캔</a>
+        </div>
+
+        <div class="split">
+          <div class="list" role="listbox" aria-label="상태 목록">
+            <div class="item" role="option" aria-selected="true" tabindex="0">
+              <span class="l1">저장 공간</span>
+              <span class="l2">C: 여유 18.1GB · <span class="st-warn"><span class="gi" style="width:auto;font-size:12px" aria-hidden="true">&#xE7BA;</span> 확인 권장</span></span>
+            </div>
+            <div class="item" role="option" aria-selected="false" tabindex="0"><span class="l1">시작 속도</span><span class="l2">부팅 32초 (3회 평균 35초)</span></div>
+            <div class="item" role="option" aria-selected="false" tabindex="0"><span class="l1">보안</span><span class="l2">Defender 켜짐</span></div>
+            <div class="item" role="option" aria-selected="false" tabindex="0"><span class="l1">백그라운드</span><span class="l2">프로세스 86개</span></div>
+            <div class="item" role="option" aria-selected="false" tabindex="0">
+              <span class="l1">업데이트</span>
+              <span class="l2">5개 · <span class="st-warn"><span class="gi" style="width:auto;font-size:12px" aria-hidden="true">&#xE7BA;</span> 확인 권장</span></span>
+            </div>
+            <div class="item" role="option" aria-selected="false" tabindex="0"><span class="l1">디스크 상태</span><span class="l2">SSD · 최적화 3일 전</span></div>
+            <div class="item" role="option" aria-selected="false" tabindex="0"><span class="l1">마지막 작업</span><span class="l2">12/2 · 2.4GB 확보</span></div>
+          </div>
+
+          <section class="detail" aria-label="저장 공간 상세">
+            <h2>저장 공간 · 확인 권장</h2>
+            <div class="drive">
+              <div class="row"><span>C:</span><span class="num">여유 18.1GB / 전체 237GB</span></div>
+              <div class="bar amber" role="img" aria-label="C 드라이브 여유 18.1GB, 전체 237GB 중 여유 10% 미만"><i style="width:92.4%"></i></div>
+            </div>
+            <div class="drive">
+              <div class="row"><span>D:</span><span class="num">여유 412GB / 전체 931GB</span></div>
+              <div class="bar" role="img" aria-label="D 드라이브 여유 412GB, 전체 931GB"><i style="width:55.7%"></i></div>
+            </div>
+            <div class="caption" style="margin-bottom:var(--sp-4)">C: 여유가 10% 미만이라 막대를 앰버로 표시합니다.</div>
+
+            <h2 style="margin-top:var(--sp-6)">정리 가능 3.2GB</h2>
+            <div class="kv"><span>임시 파일</span><span class="num">1.2GB</span></div>
+            <div class="kv"><span>업데이트 다운로드</span><span class="num">0.9GB</span></div>
+            <div class="kv"><span>휴지통(7일 지남)</span><span class="num">0.4GB</span></div>
+            <div class="kv"><span>그 밖 5개 범주</span><span class="num">0.7GB</span></div>
+            <p style="margin-top:var(--sp-4)"><button class="btn" type="button">공간 정리 열기</button></p>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+</body>
+</html>

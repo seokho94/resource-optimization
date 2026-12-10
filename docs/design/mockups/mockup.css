@@ -1,0 +1,199 @@
+/* 정적 목업 공통 스타일. 값의 출처: docs/design/ui-ux.md 2.4(레이아웃), 2.5(시각 언어), 6.3(색 규칙)
+   - 타이포: 2.5.3 (Title 28 / Title Large 40 / Subtitle 20 / Body Strong·Body 14 / Caption 12)
+   - 간격: 2.5.4 (모두 4의 배수), 레이아웃: 2.4 (창 1280x720, 타이틀 바 32, 내비 240, 행 40, 페이지 여백 36/24, 동작 바 64)
+   - 색: ui-ux.md는 색 값을 정하지 않고 '중립 브러시·시스템 강조색 1개·앰버·빨강'만 정한다.
+     아래 hex는 Windows 11 Fluent 중립색을 눈으로 맞춘 임시값이며 대비 측정 전이다(README 참고). */
+
+:root,
+[data-theme="light"] {
+  --bg-window: #f3f3f3;      /* Mica 대용 단색 */
+  --bg-surface: #fbfbfb;     /* 페이지 표면 */
+  --bg-row-hover: #f0f0f0;
+  --bg-row-selected: #e8eef7;
+  --line: #e5e5e5;           /* 얇은 구분선 */
+  --text: #1a1a1a;
+  --text-secondary: #5f5f5f;
+  --text-disabled: #8a8a8a;
+  --accent: #0067c0;         /* 시스템 강조색 대용(사용자 설정을 따르는 값) */
+  --accent-text: #ffffff;
+  --bar-track: #e0e0e0;
+  --warn: #9d5d00;           /* 확인 권장(앰버) 텍스트 4.5:1 목표 */
+  --warn-edge: #c77c02;
+  --error: #c42b1c;          /* 조치 필요(빨강) */
+  --focus: #1a1a1a;
+  /* S-15 형식 그룹 팔레트(6.3: 채도 낮음, S-15에서만 사용). 값은 임시 */
+  --t-video: #7d9bb8;
+  --t-photo: #8fae8b;
+  --t-music: #b59ac4;
+  --t-doc: #c9ad7a;
+  --t-archive: #b88c85;
+  --t-setup: #7fb0ab;
+  --t-etc: #a9a9a9;
+}
+
+[data-theme="dark"] {
+  --bg-window: #202020;
+  --bg-surface: #272727;
+  --bg-row-hover: #2f2f2f;
+  --bg-row-selected: #333b46;
+  --line: #3a3a3a;
+  --text: #ffffff;
+  --text-secondary: #c5c5c5;
+  --text-disabled: #8d8d8d;
+  --accent: #60cdff;
+  --accent-text: #000000;
+  --bar-track: #454545;
+  --warn: #fce100;
+  --warn-edge: #d9b500;
+  --error: #ff99a4;
+  --focus: #ffffff;
+  --t-video: #5f7e9c;
+  --t-photo: #6f8f6c;
+  --t-music: #8f7a9e;
+  --t-doc: #a38b5c;
+  --t-archive: #946b65;
+  --t-setup: #5f908b;
+  --t-etc: #7d7d7d;
+}
+
+:root {
+  /* 타이포 (2.5.3) */
+  --fs-title: 28px;
+  --fs-title-large: 40px;
+  --fs-subtitle: 20px;
+  --fs-body: 14px;
+  --fs-caption: 12px;
+  --font: "Segoe UI Variable Text", "Segoe UI Variable", "Segoe UI", "Malgun Gothic", "맑은 고딕", sans-serif;
+  --font-icon: "Segoe Fluent Icons", "Segoe MDL2 Assets";
+  /* 레이아웃 (2.4, 2.5.4) */
+  --titlebar-h: 32px;
+  --nav-w: 240px;
+  --nav-row-h: 40px;
+  --page-pad-x: 36px;
+  --page-pad-top: 24px;
+  --list-row-h: 48px;
+  --table-row-h: 40px;
+  --actionbar-h: 64px;
+  --infobar-h: 48px;
+  --radius: 4px;
+  --radius-lg: 8px;
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-6: 24px;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  background: #111;
+  color: var(--text);
+  font: 400 var(--fs-body)/20px var(--font);
+  display: flex; flex-direction: column; align-items: center;
+}
+
+/* 목업 상단 도구줄(실제 앱에는 없음) */
+.mock-bar {
+  width: 100%; background: #111; color: #ddd; font-size: 12px;
+  padding: 6px 12px; display: flex; gap: 16px; align-items: center; justify-content: center;
+}
+.mock-bar a { color: #9cf; }
+.mock-bar button { font: inherit; padding: 2px 10px; cursor: pointer; }
+
+/* 창 1280x720 */
+.window {
+  width: 1280px; height: 720px; background: var(--bg-window);
+  display: flex; flex-direction: column; overflow: hidden; position: relative;
+}
+.titlebar {
+  height: var(--titlebar-h); display: flex; align-items: center; justify-content: space-between;
+  padding-left: 12px; font-size: var(--fs-caption);
+}
+.titlebar .ctl { letter-spacing: 16px; color: var(--text-secondary); padding-right: 0; }
+.body { flex: 1; display: flex; min-height: 0; }
+
+.gi { font-family: var(--font-icon); font-size: 16px; line-height: 1; display: inline-block; width: 20px; text-align: center; }
+.gi-nav { font-size: 20px; }
+
+/* 내비게이션 */
+.nav { width: var(--nav-w); padding: 0 var(--sp-2); display: flex; flex-direction: column; }
+.nav a {
+  height: var(--nav-row-h); display: flex; align-items: center; gap: var(--sp-3);
+  padding: 0 var(--sp-3); border-radius: var(--radius); color: var(--text); text-decoration: none;
+  position: relative;
+}
+.nav a:hover { background: var(--bg-row-hover); }
+.nav a[aria-current="page"] { background: var(--bg-row-selected); }
+.nav a[aria-current="page"]::before {
+  content: ""; position: absolute; left: 0; top: 10px; bottom: 10px; width: 3px; border-radius: 2px; background: var(--accent);
+}
+.nav .spacer { flex: 1; }
+.nav .pro { font-size: var(--fs-caption); color: var(--text-secondary); margin-left: auto; }
+
+/* 페이지 */
+.page {
+  flex: 1; min-width: 0; background: var(--bg-surface); border: 1px solid var(--line);
+  border-bottom: 0; border-right: 0; border-top-left-radius: var(--radius-lg);
+  display: flex; flex-direction: column; min-height: 0;
+}
+.page-head { padding: var(--page-pad-top) var(--page-pad-x) 0; display: flex; align-items: flex-start; justify-content: space-between; gap: var(--sp-4); }
+.page-scroll { flex: 1; overflow: auto; padding: 0 var(--page-pad-x); min-height: 0; }
+h1.title { font: 600 var(--fs-title)/36px var(--font); margin: 0; }
+.big { font: 600 var(--fs-title-large)/52px var(--font); margin: 0; }
+.subtitle { font: 600 var(--fs-subtitle)/28px var(--font); }
+.strong { font-weight: 600; }
+.caption { font-size: var(--fs-caption); line-height: 16px; color: var(--text-secondary); }
+.num { font-variant-numeric: tabular-nums; text-align: right; }
+
+/* 버튼: 강조색 면은 화면당 1개 */
+.btn {
+  font: inherit; height: 32px; padding: 0 var(--sp-4); border-radius: var(--radius);
+  border: 1px solid var(--line); background: var(--bg-surface); color: var(--text); cursor: pointer;
+}
+.btn:hover { background: var(--bg-row-hover); }
+.btn.primary { background: var(--accent); color: var(--accent-text); border-color: var(--accent); font-weight: 600; }
+.btn.primary:hover { filter: brightness(0.92); }
+.btn:disabled { color: var(--text-disabled); cursor: not-allowed; }
+.btn:focus-visible, a:focus-visible, button:focus-visible, input:focus-visible, [tabindex]:focus-visible {
+  outline: 2px solid var(--focus); outline-offset: 2px;
+}
+
+/* 인포바: 가장자리·글리프만 상태색 */
+.infobar {
+  min-height: var(--infobar-h); margin: var(--sp-3) 0 0; padding: var(--sp-2) var(--sp-4);
+  border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: var(--radius);
+  display: flex; align-items: center; gap: var(--sp-3); background: var(--bg-window);
+}
+.infobar.warn { border-left-color: var(--warn-edge); }
+.infobar .actions { margin-left: auto; display: flex; gap: var(--sp-2); }
+.st-warn { color: var(--warn); }
+.st-error { color: var(--error); }
+
+/* 용량 막대: 강조색 채움 + 중립 트랙, 막대 안에 글자 없음 */
+.bar { height: 8px; background: var(--bar-track); border-radius: 4px; overflow: hidden; }
+.bar > i { display: block; height: 100%; background: var(--accent); }
+.bar.amber > i { background: var(--warn-edge); }
+
+/* 표 */
+table.dt { width: 100%; border-collapse: collapse; }
+table.dt th {
+  text-align: left; font-weight: 600; height: 32px; padding: 0 var(--sp-3);
+  border-bottom: 1px solid var(--line); color: var(--text); white-space: nowrap;
+}
+table.dt td { height: var(--table-row-h); padding: 0 var(--sp-3); border-bottom: 1px solid var(--line); vertical-align: middle; }
+table.dt tr.row:hover td { background: var(--bg-row-hover); }
+table.dt tr.sel td { background: var(--bg-row-selected); }
+table.dt td.num, table.dt th.num { text-align: right; }
+input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--accent); margin: 0; vertical-align: middle; }
+.muted { color: var(--text-secondary); }
+.cell-bar { display: flex; align-items: center; gap: var(--sp-2); }
+.cell-bar .bar { width: 96px; height: 6px; flex: none; }
+.cell-bar .bar > i { background: var(--accent); opacity: 0.45; }
+
+/* 하단 동작 바 */
+.actionbar {
+  height: var(--actionbar-h); flex: none; border-top: 1px solid var(--line); background: var(--bg-surface);
+  padding: 0 var(--page-pad-x); display: flex; align-items: center; gap: var(--sp-4);
+}
+.actionbar .grow { flex: 1; }

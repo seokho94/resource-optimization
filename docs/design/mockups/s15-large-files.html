@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="light">
+<head>
+<meta charset="utf-8">
+<title>S-15 대용량 파일 탐색 목업</title>
+<meta name="viewport" content="width=1280">
+<link rel="stylesheet" href="mockup.css">
+<script src="theme.js"></script>
+<style>
+  .filters { display: flex; gap: var(--sp-4); align-items: center; margin-top: var(--sp-2); }
+  select { font: inherit; height: 32px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg-surface); color: var(--text); padding: 0 var(--sp-2); }
+  .split { display: flex; flex: 1; min-height: 0; margin-top: var(--sp-3); border-top: 1px solid var(--line); }
+  .tbl { flex: 1; min-width: 0; overflow: auto; }
+  .tm { width: 360px; flex: none; border-left: 1px solid var(--line); padding: var(--sp-3); display: flex; flex-direction: column; gap: var(--sp-3); }
+  .crumb { display: flex; justify-content: space-between; align-items: center; }
+  .treemap { display: grid; gap: 1px; height: 240px; background: var(--line); grid-template-columns: 5fr 2fr 1.5fr; grid-template-rows: 3fr 1.6fr; border: 1px solid var(--line); }
+  .treemap > div { padding: var(--sp-2); font-size: var(--fs-caption); line-height: 16px; color: #111; overflow: hidden; }
+  [data-theme="dark"] .treemap > div { color: #fff; }
+  .tm-video { background: var(--t-video); grid-row: 1 / 3; }
+  .tm-setup { background: var(--t-setup); }
+  .tm-etc { background: var(--t-etc); }
+  .tm-doc { background: var(--t-doc); grid-column: 2 / 4; }
+  .legend { display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-3); }
+  .legend button { font: inherit; font-size: var(--fs-caption); background: none; color: var(--text); border: 1px solid var(--line); border-radius: var(--radius); height: 24px; padding: 0 var(--sp-2); cursor: pointer; display: inline-flex; align-items: center; gap: var(--sp-1); }
+  .legend i { width: 10px; height: 10px; display: inline-block; }
+  .collector { flex: none; border-top: 1px solid var(--line); padding: var(--sp-2) var(--page-pad-x); }
+  .collector .items { display: flex; gap: var(--sp-6); align-items: center; height: 28px; }
+  .gl { font-family: var(--font-icon); }
+  td.tr-name { font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="mock-bar">
+  <a href="index.html">← 목업 목록</a>
+  <span>S-15 대용량 파일 탐색 · 가짜 데이터(ui-ux.md 와이어프레임 예시 수치)</span>
+  <button id="theme-toggle" type="button">다크로 전환</button>
+</div>
+
+<div class="window">
+  <div class="titlebar"><span>{App} 제품명</span><span class="ctl" aria-hidden="true">─ □ ✕</span></div>
+  <div class="body">
+    <nav class="nav" aria-label="주 메뉴">
+      <a href="s02-home.html"><span class="gi gi-nav" aria-hidden="true">&#xE80F;</span>홈</a>
+      <a href="s15-large-files.html" aria-current="page"><span class="gi gi-nav" aria-hidden="true">&#xEA99;</span>공간 정리</a>
+      <a href="#"><span class="gi gi-nav" aria-hidden="true">&#xE7E8;</span>시작 프로그램</a>
+      <a href="#"><span class="gi gi-nav" aria-hidden="true">&#xEA18;</span>프라이버시</a>
+      <a href="#"><span class="gi gi-nav" aria-hidden="true">&#xE895;</span>앱 업데이트</a>
+      <a href="#"><span class="gi gi-nav" aria-hidden="true">&#xEC4A;</span>성능 설정</a>
+      <a href="#"><span class="gi gi-nav" aria-hidden="true">&#xE121;</span>예약 정리<span class="pro">Pro</span></a>
+      <div class="spacer"></div>
+      <a href="#"><span class="gi gi-nav" aria-hidden="true">&#xE81C;</span>변경 기록</a>
+      <a href="#"><span class="gi gi-nav" aria-hidden="true">&#xE713;</span>설정</a>
+    </nav>
+
+    <main class="page">
+      <div class="page-head" style="align-items:center">
+        <div>
+          <h1 class="title">대용량 파일</h1>
+          <div class="caption">500MB 이상 파일 38개 · 합계 71GB</div>
+        </div>
+        <div class="filters">
+          <label>대상 <select><option>C:\Users\jiyeon</option></select></label>
+          <button class="btn" type="button">탐색</button>
+        </div>
+      </div>
+      <div style="padding:0 var(--page-pad-x)" class="filters">
+        <label>최소 크기 <select><option>500MB</option></select></label>
+        <label>형식 <select><option>전체</option></select></label>
+        <label>사용 <select><option>전체</option></select></label>
+      </div>
+
+      <div class="split">
+        <div class="tbl">
+          <table class="dt" aria-label="대용량 파일 표">
+            <thead>
+              <tr>
+                <th style="width:40px;padding-left:var(--page-pad-x)"><span hidden>선택</span></th>
+                <th>이름</th><th style="width:220px">크기 ▼</th><th style="width:80px">수정일</th><th style="width:64px">형식</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="row sel"><td style="padding-left:var(--page-pad-x)"><input type="checkbox" checked aria-label="졸업영상.mp4 담기"></td><td>졸업영상.mp4<div class="caption">C:\Users\jiyeon\Videos</div></td><td><div class="cell-bar"><div class="bar"><i style="width:100%"></i></div><span class="num">8.2GB</span></div></td><td class="muted">23-02</td><td class="muted">동영상</td></tr>
+              <tr class="row"><td style="padding-left:var(--page-pad-x)"><input type="checkbox" checked aria-label="Win11.iso 담기"></td><td>Win11.iso<div class="caption">C:\Users\jiyeon\Downloads</div></td><td><div class="cell-bar"><div class="bar"><i style="width:72%"></i></div><span class="num">5.9GB</span></div></td><td class="muted">24-10</td><td class="muted">설치 파일</td></tr>
+              <tr class="row"><td style="padding-left:var(--page-pad-x)"><input type="checkbox" aria-label="backup.zip 담기"></td><td>backup.zip<div class="caption">C:\Users\jiyeon\Documents</div></td><td><div class="cell-bar"><div class="bar"><i style="width:38%"></i></div><span class="num">3.1GB</span></div></td><td class="muted">22-07</td><td class="muted">압축</td></tr>
+              <tr class="row"><td style="padding-left:var(--page-pad-x)"><input type="checkbox" aria-label="game.pak 담기"></td><td>game.pak<div class="caption">C:\Users\jiyeon\AppData\Local</div></td><td><div class="cell-bar"><div class="bar"><i style="width:29%"></i></div><span class="num">2.4GB</span></div></td><td class="muted">24-05</td><td class="muted">기타</td></tr>
+              <tr class="row"><td style="padding-left:var(--page-pad-x)"><input type="checkbox" disabled aria-label="강의녹화, 온라인 전용이라 제외"></td><td class="muted">강의녹화</td><td class="muted">온라인 전용(제외)</td><td></td><td></td></tr>
+              <tr class="row"><td style="padding-left:var(--page-pad-x)"><input type="checkbox" disabled aria-label="Windows, 보호 항목"></td><td class="muted">Windows</td><td class="muted"><span class="gl" aria-hidden="true">&#xE72E;</span> Windows 보호 항목이라 담을 수 없습니다</td><td></td><td></td></tr>
+              <tr class="row"><td style="padding-left:var(--page-pad-x)"></td><td class="muted">표시되지 않은 공간</td><td class="num muted" style="text-align:left">2.1GB</td><td colspan="2"><a href="#" style="color:var(--accent);text-decoration:none">자세히</a></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <aside class="tm" aria-label="트리맵(보조)">
+          <div class="crumb">
+            <span class="caption">C: › Users › jiyeon</span>
+            <button class="btn" type="button" style="height:24px;padding:0 var(--sp-2)">트리맵 숨기기</button>
+          </div>
+          <div class="treemap" role="img" aria-label="트리맵. 동영상 42GB, 설치 파일 18GB, 기타 9GB, 문서 6GB. 같은 정보는 왼쪽 표에 있습니다.">
+            <div class="tm-video"><span class="strong">Videos 42GB</span><br>동영상</div>
+            <div class="tm-setup"><span class="strong">Downloads 18GB</span><br>설치 파일</div>
+            <div class="tm-etc"><span class="strong">AppData 9GB</span><br>기타</div>
+            <div class="tm-doc"><span class="strong">Docs 6GB</span> · 문서 · 기타 4GB</div>
+          </div>
+          <div class="legend" role="group" aria-label="형식 필터">
+            <button type="button"><i style="background:var(--t-video)"></i>동영상</button>
+            <button type="button"><i style="background:var(--t-photo)"></i>사진</button>
+            <button type="button"><i style="background:var(--t-music)"></i>음악</button>
+            <button type="button"><i style="background:var(--t-doc)"></i>문서</button>
+            <button type="button"><i style="background:var(--t-archive)"></i>압축</button>
+            <button type="button"><i style="background:var(--t-setup)"></i>설치 파일</button>
+            <button type="button"><i style="background:var(--t-etc)"></i>기타</button>
+          </div>
+          <div class="caption">범례를 누르면 해당 형식만 표에 표시합니다. 색은 파일 형식 한 가지 의미뿐입니다.</div>
+        </aside>
+      </div>
+
+      <div class="collector">
+        <div class="items">
+          <span class="strong">▾ 정리 목록 2개 · 9.0GB</span>
+          <span>졸업영상.mp4 8.2GB <a href="#" style="color:var(--accent)">빼기</a></span>
+          <span>Win11.iso 5.9GB <a href="#" style="color:var(--accent)">빼기</a></span>
+          <span class="caption">아직 아무것도 지우지 않았습니다. 실행하면 휴지통으로 이동합니다.</span>
+        </div>
+      </div>
+      <div class="actionbar">
+        <span class="caption">접근할 수 없는 폴더 2개 건너뜀 <a href="#" style="color:var(--accent)">보기</a></span>
+        <span class="grow"></span>
+        <button class="btn" type="button">탐색기에서 열기</button>
+        <button class="btn primary" type="button">9.0GB 휴지통으로 이동</button>
+      </div>
+    </main>
+  </div>
+</div>
+</body>
+</html>
