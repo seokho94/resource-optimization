@@ -8,6 +8,9 @@
     <PackageReference Include="xunit.v3" />
   </ItemGroup>
   <ItemGroup>
+    <Content Include="..\..\data\schemas\history.schema.json" Link="schemas\history.schema.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\..\src\Nimbus.Core\Nimbus.Core.csproj" />
   </ItemGroup>
 </Project>
