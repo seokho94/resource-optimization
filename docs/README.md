@@ -12,6 +12,7 @@
 |---|---|---|---|
 | 리서치 | [research/competitors.md](./research/competitors.md) | RO-3 | 국내외 PC 최적화 제품 14종의 기능·가격·수익 모델 비교와 시장 시사점(과장 경고·번들·데이터 논란 등 신뢰 문제) |
 | 리서치 | [research/optimization-techniques.md](./research/optimization-techniques.md) | RO-4 | Windows 최적화 기법별 동작·효과·위험도 조사, Win10/11 차이, MVP 포함·조건부·제외 권고 |
+| 리서치 | [research/ux-benchmark-optimizers.md](./research/ux-benchmark-optimizers.md) | RO-14 | PC 정리·최적화 제품 12종의 UI/UX 웹 조사(첫 화면·CTA·스캔→결과→적용 흐름·결과 표현·다크 패턴), 비교표, 가져올 패턴 10개·피할 패턴 12개 |
 | 기획 | [planning/product-definition.md](./planning/product-definition.md) | RO-5 | 비전, 문제 정의, 페르소나 4명·시나리오 S1~S7, 제품 원칙 P1~P7, 차별화 D1~D7, 수익 모델 권고, KPI K1~K10, 범위 밖 N1~N14 |
 | 기획 | [planning/feature-spec.md](./planning/feature-spec.md) | RO-6 | 기능 38개(F-01~F-38)의 MoSCoW·릴리스·위험도, 공통 규칙 C1~C12, 기능별 상세·인수 조건, 비기능 요구사항(NFR), MVP 25개 범위 |
 | 기획 | [planning/roadmap.md](./planning/roadmap.md) | RO-12 | 마일스톤 M0~M5별 목표·포함 기능·완료 기준, 에픽·스토리 초안, 리스크, 미결정 사항 |
@@ -35,7 +36,7 @@
 | 6 | [modules.md](./design/modules.md) | 담당 모듈의 계약·규칙·테스트 | 모듈 개발자 |
 | 7 | [ui-ux.md](./design/ui-ux.md) | 화면·문구·상태 처리 | UI 개발·디자인·QA |
 | 8 | [security-and-release.md](./design/security-and-release.md) | 보안 대응, 배포·운영 절차 | 개발·릴리스 담당 |
-| 9 | [competitors.md](./research/competitors.md), [optimization-techniques.md](./research/optimization-techniques.md) | 결정의 근거(필요할 때 찾아 읽기) | 기획·모듈 개발자 |
+| 9 | [competitors.md](./research/competitors.md), [optimization-techniques.md](./research/optimization-techniques.md), [ux-benchmark-optimizers.md](./research/ux-benchmark-optimizers.md) | 결정의 근거(필요할 때 찾아 읽기) | 기획·모듈 개발자·디자인 |
 
 - 빠르게 훑을 때는 각 문서의 0장(요약)이나 1장만 읽고, 상세는 담당 영역만 본다.
 - 리서치 문서는 작성 순서로는 가장 앞이지만, 결론이 기획 문서에 반영돼 있으므로 근거 확인용으로 나중에 읽어도 된다. 모듈을 구현할 때는 optimization-techniques.md의 해당 절(예: `T-2.6`)을 함께 본다.
