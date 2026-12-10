@@ -134,7 +134,7 @@ public static class PathNormalizer
             return PathRejection.Wildcard;
         }
 
-        if (segment.AsSpan().IndexOfAny('<', '>', '"', '|') >= 0)
+        if (segment.AsSpan().IndexOfAny("<>\"|") >= 0)
         {
             return PathRejection.InvalidCharacter;
         }
