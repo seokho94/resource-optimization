@@ -1,0 +1,148 @@
+// 설계 근거: docs/design/modules.md 1.3절(플랫폼 추상화 표).
+// Engine은 인터페이스만 선언한다. 구현은 Nimbus.Platform.Windows(실제)와 테스트 페이크에 둔다.
+// 읽기/쓰기 인터페이스를 타입으로 분리해 Scan 단계의 쓰기를 컴파일 수준에서 막는다(P-4).
+// 메서드 표면은 M0 계약 수준의 최소 집합이며 모듈 구현(M1) 시 확장한다.
+using Nimbus.Engine.Model;
+
+namespace Nimbus.Engine.Abstractions;
+
+public interface IClock
+{
+    DateTimeOffset UtcNow { get; }
+}
+
+public sealed class SystemClock : IClock
+{
+    public static readonly SystemClock Instance = new();
+    public DateTimeOffset UtcNow => DateTimeOffset.UtcNow;
+}
+
+public readonly record struct ScanProgress(string ModuleId, int Completed, int? Total, ResourceKey? MessageKey);
+
+public enum LogLevel { Debug, Information, Warning, Error }
+
+/// <summary>모듈용 로그 싱크. 경로·사용자명 등 민감 값을 직접 넣지 않는다.</summary>
+public interface IModuleLog
+{
+    void Write(LogLevel level, string eventId, string? detail = null);
+}
+
+// --- 파일 ---
+public sealed record FileEntry(string RelativePath, long Size, DateTime LastWriteUtc, FileAttributes Attributes, bool IsReparsePoint, int LinkCount);
+
+public interface IFileSystemReader
+{
+    IAsyncEnumerable<FileEntry> EnumerateAsync(string allowedRootId, CancellationToken ct);
+    long GetVolumeFreeSpace(string volume);
+}
+
+public enum DeleteResult { Deleted, Locked, AccessDenied, Changed, Gone }
+
+public interface IFileSystemWriter
+{
+    /// <summary>허용 루트 ID 아래의 항목만 지운다. 경로 문자열 삭제 API는 없다(M-2).</summary>
+    DeleteResult DeleteUnderRoot(string allowedRootId, FileEntry entry, DateTime expectedLastWriteUtc);
+}
+
+// --- 레지스트리 ---
+public sealed record RegValue(bool Exists, string? Kind, byte[]? Bytes);
+
+public interface IRegistryReader
+{
+    RegValue GetValue(string hive, string view, string key, string name);
+}
+
+public interface IRegistryWriter
+{
+    void SetValue(string hive, string view, string key, string name, string kind, byte[] data);
+    void DeleteValue(string hive, string view, string key, string name);
+}
+
+// --- 서비스 · 예약 작업 ---
+public sealed record ServiceConfig(string StartType, bool DelayedAutoStart, bool HasTriggers, bool IsRunning, string ImagePath);
+
+public interface IServiceReader
+{
+    ServiceConfig? QueryConfig(string serviceName);
+}
+
+public interface IServiceController
+{
+    void ChangeStartType(string serviceName, string startType);
+    void Start(string serviceName);
+    void Stop(string serviceName);
+}
+
+public sealed record TaskInfo(string TaskPath, bool Enabled, bool Hidden);
+
+public interface ITaskSchedulerReader
+{
+    IReadOnlyList<TaskInfo> Enumerate(bool includeHidden);
+    string? GetXml(string taskPath);
+}
+
+public interface ITaskSchedulerWriter
+{
+    void SetEnabled(string taskPath, bool enabled);
+}
+
+// --- 조회 전용 ---
+public sealed record SignerInfo(string? Subject, string? Thumbprint, bool IsMicrosoft, bool IsCatalogSigned);
+
+public interface ISignatureInspector
+{
+    SignerInfo? GetSigner(string path);
+}
+
+public interface IProcessInspector
+{
+    /// <summary>이미지 경로 기준 실행 여부 확인만 한다. 종료 기능은 없다(M-5).</summary>
+    bool IsRunning(string imagePath);
+}
+
+public interface IEventLogReader
+{
+    IReadOnlyList<string> Query(string channel, string xpath, int max);
+}
+
+public sealed record EditionInfo(string Name, bool IsHome, bool IsEnterpriseOrEducation);
+
+public interface IEnvironmentInfo
+{
+    string OsBuild { get; }
+    EditionInfo Edition { get; }
+    string Architecture { get; }
+    string UserSid { get; }
+}
+
+/// <summary>서명 검증을 마친 정의 파일 집합(4장). 규칙 형식은 Nimbus.Definitions 몫이다.</summary>
+public interface IDefinitionSet
+{
+    string? Version { get; }
+}
+
+// --- 변경 전용 ---
+public interface IRecoveryFlagStore
+{
+    void Write(string name, string content);
+    void Delete(string name);
+}
+
+public interface IArtifactStore
+{
+    /// <summary>backup\&lt;sessionId&gt;\&lt;itemId&gt; 아래에 저장하고 상대 경로와 SHA-256을 돌려준다.</summary>
+    BackupArtifact Save(string sessionId, string itemId, string kind, ReadOnlySpan<byte> content);
+}
+
+// --- 정책 ---
+public sealed record PolicyVerdict(PolicyDecision Decision, string? ReasonCode);
+
+public interface IPolicyEvaluator
+{
+    /// <summary>보호 목록 L1~L4와 관리되는 PC 규칙(A-6.2)을 평가한다. 순수 함수여야 한다.</summary>
+    PolicyVerdict Evaluate(TargetRef target, ChangeScope scope, RiskLevel risk);
+}
+
+public sealed record ManagedPcState(bool IsManaged);
+
+public sealed record UserSettings(IReadOnlyList<string> UserExclusions, int RecycleBinMinAgeDays);
