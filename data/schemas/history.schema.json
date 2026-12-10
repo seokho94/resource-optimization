@@ -1,0 +1,132 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nimbus.invalid/schemas/history.schema.json",
+  "title": "Nimbus 세션 이력 파일 (schemaVersion 1)",
+  "description": "history\\sessions\\<yyyyMMdd>\\<sessionId>.json. architecture.md 5.3.1. Nimbus.Core.History.SessionRecord와 일치해야 한다.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "sessionId", "scope", "trigger", "kind", "startedAt", "appVersion", "osBuild", "items"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "sessionId": { "type": "string", "minLength": 1 },
+    "scope": { "enum": ["user", "machine"] },
+    "linkedSessionId": { "type": ["string", "null"] },
+    "trigger": { "enum": ["manual", "oneClick", "scheduled", "rollback", "recovery", "uninstall"] },
+    "kind": { "enum": ["apply", "rollback"] },
+    "rollbackOf": { "type": ["string", "null"] },
+    "startedAt": { "type": "string", "format": "date-time" },
+    "endedAt": { "type": ["string", "null"], "format": "date-time" },
+    "appVersion": { "type": "string", "minLength": 1 },
+    "osBuild": { "type": "string", "minLength": 1 },
+    "osEdition": { "type": ["string", "null"] },
+    "isManagedPc": { "type": "boolean" },
+    "planHash": { "type": ["string", "null"] },
+    "restorePoint": {
+      "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/restorePoint" }]
+    },
+    "freeSpace": {
+      "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/freeSpace" }]
+    },
+    "result": {
+      "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/result" }]
+    },
+    "items": { "type": "array", "items": { "$ref": "#/$defs/item" } }
+  },
+  "$defs": {
+    "restorePoint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status"],
+      "properties": {
+        "sequenceNumber": { "type": ["integer", "null"] },
+        "createdAt": { "type": ["string", "null"], "format": "date-time" },
+        "status": { "enum": ["created", "reusedRecent", "disabled", "failed", "skippedByUser"] }
+      }
+    },
+    "freeSpace": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["volume", "beforeBytes", "afterBytes"],
+      "properties": {
+        "volume": { "type": "string" },
+        "beforeBytes": { "type": "integer", "minimum": 0 },
+        "afterBytes": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "result": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["succeeded", "skipped", "failed", "needsAttention"],
+      "properties": {
+        "succeeded": { "type": "integer", "minimum": 0 },
+        "skipped": { "type": "integer", "minimum": 0 },
+        "failed": { "type": "integer", "minimum": 0 },
+        "needsAttention": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["itemId", "moduleId", "operation", "target", "risk", "rollbackKind", "requiredPrivilege", "state"],
+      "properties": {
+        "itemId": { "type": "string", "minLength": 1 },
+        "moduleId": { "type": "string", "minLength": 1 },
+        "operation": { "type": "string", "minLength": 1 },
+        "target": { "$ref": "#/$defs/target" },
+        "displayName": { "type": ["string", "null"] },
+        "risk": { "enum": ["low", "medium", "high"] },
+        "rollbackKind": { "enum": ["full", "partial", "none"] },
+        "requiredPrivilege": { "enum": ["user", "admin"] },
+        "before": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/snapshot" }] },
+        "after": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/snapshot" }] },
+        "state": { "enum": ["planned", "skipped", "prepared", "applied", "verified", "compensating", "rolledBack", "needsAttention", "failed"] },
+        "error": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/error" }] },
+        "appliedAt": { "type": ["string", "null"], "format": "date-time" }
+      }
+    },
+    "error": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code"],
+      "properties": {
+        "code": { "type": "string", "minLength": 1 },
+        "message": { "type": ["string", "null"] }
+      }
+    },
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type"],
+      "properties": {
+        "type": { "enum": ["registryValue", "registryKey", "service", "scheduledTask", "powerScheme", "systemParameter", "appPackage", "fileSet"] },
+        "hive": { "type": "string" },
+        "view": { "type": "string" },
+        "key": { "type": "string" },
+        "valueName": { "type": "string" },
+        "serviceName": { "type": "string" },
+        "taskPath": { "type": "string" },
+        "packageId": { "type": "string" }
+      }
+    },
+    "snapshot": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "exists": { "type": "boolean" },
+        "kind": { "type": "string" },
+        "data": { "type": "string" },
+        "startType": { "type": "string" },
+        "delayedAutoStart": { "type": "boolean" },
+        "triggerStart": { "type": "boolean" },
+        "currentState": { "type": "string" },
+        "imagePathSha256": { "type": "string" },
+        "enabled": { "type": "boolean" },
+        "taskXmlSha256": { "type": "string" },
+        "previousVersion": { "type": "string" },
+        "fileCount": { "type": "integer", "minimum": 0 },
+        "totalBytes": { "type": "integer", "minimum": 0 },
+        "sampleCount": { "type": "integer", "minimum": 0 }
+      }
+    }
+  }
+}
