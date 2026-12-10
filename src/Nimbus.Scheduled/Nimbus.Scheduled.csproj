@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <PublishAot>true</PublishAot>
+    <IsAotCompatible>true</IsAotCompatible>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Nimbus.Core\Nimbus.Core.csproj" />
+    <ProjectReference Include="..\Nimbus.Platform.Windows\Nimbus.Platform.Windows.csproj" />
+    <ProjectReference Include="..\Nimbus.Engine\Nimbus.Engine.csproj" />
+    <ProjectReference Include="..\Nimbus.Storage\Nimbus.Storage.csproj" />
+    <ProjectReference Include="..\Nimbus.Definitions\Nimbus.Definitions.csproj" />
+    <ProjectReference Include="..\Nimbus.Ipc\Nimbus.Ipc.csproj" />
+    <ProjectReference Include="..\Modules\Nimbus.Modules.Startup\Nimbus.Modules.Startup.csproj" />
+  </ItemGroup>
+</Project>

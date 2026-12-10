@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\Nimbus.Core\Nimbus.Core.csproj" />
+    <ProjectReference Include="..\..\Nimbus.Platform.Windows\Nimbus.Platform.Windows.csproj" />
+    <ProjectReference Include="..\..\Nimbus.Engine\Nimbus.Engine.csproj" />
+    <ProjectReference Include="..\..\Nimbus.Definitions\Nimbus.Definitions.csproj" />
+  </ItemGroup>
+</Project>
