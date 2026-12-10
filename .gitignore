@@ -5,3 +5,6 @@ artifacts/
 keys/
 .vs/
 *.user
+# 로컬 SDK 설치(작업 환경 전용)
+.dotnet/
+.dotnet-install.ps1

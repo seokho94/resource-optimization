@@ -14,6 +14,7 @@
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Nimbus.Core.Tests/Nimbus.Core.Tests.csproj" />
+    <Project Path="tests/Nimbus.Engine.Generators.Tests/Nimbus.Engine.Generators.Tests.csproj" />
     <Project Path="tests/Nimbus.Engine.Tests/Nimbus.Engine.Tests.csproj" />
     <Project Path="tests/Nimbus.Ipc.Tests/Nimbus.Ipc.Tests.csproj" />
     <Project Path="tests/Nimbus.Modules.Tests/Nimbus.Modules.Tests.csproj" />

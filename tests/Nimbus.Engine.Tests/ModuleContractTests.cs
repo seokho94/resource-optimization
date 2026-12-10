@@ -148,7 +148,7 @@ public class ModuleContractTests
     public void Interface_Members_MapOneToOneToDocumentedStages()
     {
         // modules.md 1.2절: 5개 단계 메서드 + ReadState + Scan. 파생 편의 멤버(Id 등)는 기본 구현.
-        var methods = typeof(IOptimizationModule).GetMethods().Where(m => m.IsAbstract).Select(m => m.Name).Order().ToArray();
+        var methods = typeof(IOptimizationModule).GetMethods().Where(m => m.IsAbstract).Select(m => m.Name).Order(StringComparer.Ordinal).ToArray();
         Assert.Equal(["ApplyAsync", "CaptureAsync", "PreviewAsync", "ReadStateAsync", "RollbackAsync", "ScanAsync", "VerifyAsync", "get_Descriptor"], methods);
     }
 

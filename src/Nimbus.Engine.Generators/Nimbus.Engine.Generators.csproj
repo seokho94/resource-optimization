@@ -3,5 +3,13 @@
     <TargetFramework>netstandard2.0</TargetFramework>
     <IsRoslynComponent>true</IsRoslynComponent>
     <EnforceExtendedAnalyzerRules>true</EnforceExtendedAnalyzerRules>
+    <IncludeBuildOutput>false</IncludeBuildOutput>
+    <!-- 배포하지 않는 내부 생성기라 진단 릴리스 추적 파일(AnalyzerReleases)은 두지 않는다. -->
+    <NoWarn>$(NoWarn);RS2008</NoWarn>
+    <!-- 분석기 프로젝트는 Roslyn이 netstandard2.0 어셈블리로 로드한다. -->
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
   </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" PrivateAssets="all" />
+  </ItemGroup>
 </Project>
