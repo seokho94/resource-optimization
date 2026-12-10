@@ -3,7 +3,7 @@
     <IsAotCompatible>true</IsAotCompatible>
   </PropertyGroup>
   <ItemGroup>
+    <!-- Engine은 플랫폼 구현(Nimbus.Platform.Windows)을 참조하지 않는다. OS 접근은 Abstractions의 인터페이스로만 한다. -->
     <ProjectReference Include="..\Nimbus.Core\Nimbus.Core.csproj" />
-    <ProjectReference Include="..\Nimbus.Platform.Windows\Nimbus.Platform.Windows.csproj" />
   </ItemGroup>
 </Project>
