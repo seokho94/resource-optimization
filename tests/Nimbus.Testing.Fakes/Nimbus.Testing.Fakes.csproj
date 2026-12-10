@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- 템플릿 기반 클래스가 [Fact]를 선언하므로 xunit 확장 코어만 참조한다(러너 진입점 없음). -->
+    <PackageReference Include="xunit.v3.extensibility.core" />
+    <PackageReference Include="xunit.v3.assert" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- 이 프로젝트는 tests/ 아래 테스트 프로젝트에서만 참조한다(src/ 프로젝트에서 참조 금지). -->
+    <ProjectReference Include="..\..\src\Nimbus.Core\Nimbus.Core.csproj" />
+    <ProjectReference Include="..\..\src\Nimbus.Engine\Nimbus.Engine.csproj" />
+  </ItemGroup>
+</Project>
