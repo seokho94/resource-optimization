@@ -1,0 +1,22 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Modules/Nimbus.Modules.Startup/Nimbus.Modules.Startup.csproj" />
+    <Project Path="src/Nimbus.Core/Nimbus.Core.csproj" />
+    <Project Path="src/Nimbus.Definitions/Nimbus.Definitions.csproj" />
+    <Project Path="src/Nimbus.Elevated/Nimbus.Elevated.csproj" />
+    <Project Path="src/Nimbus.Engine/Nimbus.Engine.csproj" />
+    <Project Path="src/Nimbus.Engine.Generators/Nimbus.Engine.Generators.csproj" />
+    <Project Path="src/Nimbus.Ipc/Nimbus.Ipc.csproj" />
+    <Project Path="src/Nimbus.Platform.Windows/Nimbus.Platform.Windows.csproj" />
+    <Project Path="src/Nimbus.Scheduled/Nimbus.Scheduled.csproj" />
+    <Project Path="src/Nimbus.Storage/Nimbus.Storage.csproj" />
+    <Project Path="src/Nimbus.Ui/Nimbus.Ui.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Nimbus.Core.Tests/Nimbus.Core.Tests.csproj" />
+    <Project Path="tests/Nimbus.Engine.Tests/Nimbus.Engine.Tests.csproj" />
+    <Project Path="tests/Nimbus.Ipc.Tests/Nimbus.Ipc.Tests.csproj" />
+    <Project Path="tests/Nimbus.Modules.Tests/Nimbus.Modules.Tests.csproj" />
+    <Project Path="tests/Nimbus.Storage.Tests/Nimbus.Storage.Tests.csproj" />
+  </Folder>
+</Solution>
