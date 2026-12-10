@@ -24,6 +24,7 @@
 | 설계 | [design/modules.md](./design/modules.md) | RO-9 | 최적화 모듈 공통 인터페이스·데이터 모델, 모듈별 상세(정크·시작 프로그램·서비스·프라이버시·WinGet·대용량·상태·성능), 정리 규칙 JSON Schema, 테스트 전략 |
 | 설계 | [design/ui-ux.md](./design/ui-ux.md) | RO-10, 재구성 RO-18·RO-19 | UX 원칙·디자인 원칙 D1~D5·금지 표현, IA·내비게이션, 시각 언어(아이콘·색·타이포·간격·데이터 시각화), 화면 16개(S-01~S-16) 와이어프레임과 화면별 참고 사례, 상태 처리, 알림·디자인 시스템·접근성·다국어 방침 |
 | 설계 | [design/security-and-release.md](./design/security-and-release.md) | RO-11 | STRIDE 위협 12개와 대응, 코드 서명·오탐 대응, 개인정보 옵트인, CI→서명→패키징→배포 파이프라인, 킬 스위치·규칙 철회 |
+| 설계 | [design/decisions/adr-001-unsigned-trust-model.md](./design/decisions/adr-001-unsigned-trust-model.md) | RO-23 | 코드 서명 없는 개인용 배포의 신뢰 모델(O-1~O-3 대체): 작업자 실행 전 확인·파이프 인증 검사표, IBinaryTrustVerifier(해시 허용 목록, 나중에 Authenticode), 개발 모드·정의 키 분실 절차, SmartScreen 동작, 남는 위험, 서명 전환 방법 |
 
 ---
 
