@@ -13,6 +13,8 @@
     <ProjectReference Include="..\..\src\Nimbus.Storage\Nimbus.Storage.csproj" />
     <ProjectReference Include="..\..\src\Nimbus.Platform.Windows\Nimbus.Platform.Windows.csproj" />
     <ProjectReference Include="..\..\src\Modules\Nimbus.Modules.Startup\Nimbus.Modules.Startup.csproj" />
+    <ProjectReference Include="..\..\src\Modules\Nimbus.Modules.Cleanup\Nimbus.Modules.Cleanup.csproj" />
+    <ProjectReference Include="..\..\src\Nimbus.Definitions\Nimbus.Definitions.csproj" />
     <ProjectReference Include="..\Nimbus.Testing.Fakes\Nimbus.Testing.Fakes.csproj" />
   </ItemGroup>
 </Project>

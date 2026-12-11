@@ -57,6 +57,23 @@
       }
     },
     {
+      "id": "wer.user",
+      "revision": 1,
+      "moduleId": "F-02",
+      "group": "errorReports",
+      "scope": "user",
+      "root": "WerUser",
+      "paths": [""],
+      "filters": { "minAgeHours": 24, "recursive": true, "maxDepth": 8 },
+      "risk": "low",
+      "defaultSelected": true,
+      "schedulable": true,
+      "text": {
+        "ko": { "name": "오류 보고서(사용자)", "description": "프로그램이 멈췄을 때 Windows가 모아 둔 오류 보고서입니다. 24시간 안에 만들어진 파일은 남깁니다." },
+        "en": { "name": "Error reports (user)", "description": "Error reports Windows collected when programs crashed. Files from the last 24 hours are kept." }
+      }
+    },
+    {
       "id": "browser.chrome.cache",
       "revision": 2,
       "moduleId": "F-05",
@@ -74,6 +91,46 @@
       "text": {
         "ko": { "name": "Chrome 캐시", "description": "웹 페이지를 빨리 열려고 저장해 둔 파일입니다. 로그인 정보·방문 기록은 지우지 않습니다." },
         "en": { "name": "Chrome cache", "description": "Files saved to load pages faster. Sign-ins and history are not removed." }
+      }
+    },
+    {
+      "id": "browser.edge.cache",
+      "revision": 1,
+      "moduleId": "F-05",
+      "group": "browserCache",
+      "scope": "user",
+      "root": "LocalAppData",
+      "profiles": { "kind": "chromium", "base": "Microsoft\\Edge\\User Data" },
+      "paths": ["{profile}\\Cache\\Cache_Data", "{profile}\\Code Cache", "{profile}\\GPUCache"],
+      "filters": { "minAgeHours": 0, "recursive": true },
+      "app": { "name": "Microsoft Edge", "detect": { "anyPathExists": ["Microsoft\\Edge\\User Data\\Local State"] } },
+      "requiresClosed": { "processNames": ["msedge.exe"], "lockFiles": ["Microsoft\\Edge\\User Data\\lockfile"] },
+      "risk": "low",
+      "defaultSelected": true,
+      "schedulable": true,
+      "text": {
+        "ko": { "name": "Edge 캐시", "description": "웹 페이지를 빨리 열려고 저장해 둔 파일입니다. 로그인 정보·방문 기록은 지우지 않습니다." },
+        "en": { "name": "Edge cache", "description": "Files saved to load pages faster. Sign-ins and history are not removed." }
+      }
+    },
+    {
+      "id": "browser.firefox.cache",
+      "revision": 1,
+      "moduleId": "F-05",
+      "group": "browserCache",
+      "scope": "user",
+      "root": "LocalAppData",
+      "profiles": { "kind": "firefox", "base": "Mozilla\\Firefox\\Profiles" },
+      "paths": ["{profile}\\cache2"],
+      "filters": { "minAgeHours": 0, "recursive": true },
+      "app": { "name": "Mozilla Firefox", "detect": { "anyPathExists": ["Mozilla\\Firefox\\Profiles"] } },
+      "requiresClosed": { "processNames": ["firefox.exe"] },
+      "risk": "low",
+      "defaultSelected": true,
+      "schedulable": true,
+      "text": {
+        "ko": { "name": "Firefox 캐시", "description": "웹 페이지를 빨리 열려고 저장해 둔 파일입니다. 로그인 정보·방문 기록은 지우지 않습니다." },
+        "en": { "name": "Firefox cache", "description": "Files saved to load pages faster. Sign-ins and history are not removed." }
       }
     },
     {

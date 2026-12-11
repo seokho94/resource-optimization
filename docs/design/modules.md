@@ -566,6 +566,29 @@ feature-spec 2.2절 예외 표를 그대로 따르며, 구현 매핑은 다음�
 | VM 통합(브라우저) | Chrome·Edge·Firefox 설치 이미지, 프로필 2개, 쿠키 DB 해시가 정리 전후 동일. 브라우저 실행 중 정리 시 프로세스 생존 |
 | 장애 주입 | F-03 삭제 중 작업자 프로세스 종료(`Stop-Process`는 테스트 하네스에서만) → 재시작 후 서비스 원복 100%(NFR-R5) |
 
+#### 3.1.10 구현 메모(사용자 범위: F-02·F-04·F-05, RO-57)
+
+`src/Modules/Nimbus.Modules.Cleanup`에 `TempCleanupModule`(F-02), `RecycleBinModule`(F-04), `BrowserCacheModule`(F-05)가 있고 `FileCleanupModuleBase`가 3.1.3·3.1.4의 공통 순서를 맡는다. 테스트: `tests/Nimbus.Modules.Tests/CleanupModuleTests.cs`(메모리 파일 시스템).
+
+- **범위**: 사용자 범위 규칙(`scope: "user"`)만 다룬다. 시스템 범위 규칙(`temp.system`, WER 시스템, 메모리 덤프)과 F-03은 상승 작업자 작업에서 다룬다. 모듈 기술자는 `Scopes = User`, `AllowedHosts = Ui | Scheduled`이며, 상승 호스트에서 온 적용 요청은 `E_NOT_PERMITTED_IN_HOST`로 거부한다.
+- **대상 참조**: `TargetType.FileSet`, `Key` = 허용 루트 이름, `ValueName` = 규칙 ID(휴지통은 `recyclebin.expired`·`recyclebin.all`), `View` = 프로필 폴더 이름. 적용·캡처·확인은 받은 참조를 믿지 않고 지금 정의·스캔으로 다시 만든 대상 목록에 같은 참조가 있을 때만 진행한다(허용 루트 밖 루트, 정의에 없는 규칙, 사라진 프로필은 모두 거부).
+- **규칙 출처**: `CleanupRuleCatalog.Current`(처음엔 `BuiltinDefaults`). 호스트는 서명 검증을 마친 정의를 `CleanupRuleCatalog.Use`로 넣으며, `CleanupRulesPolicyChecker`를 통과하지 못하면 이전 집합을 유지한다. 실제 삭제는 `IFileSystemWriter.DeleteUnderRoot`(Windows 구현은 `HandleFileDeleter`)가 맡고, 모듈은 재분석 지점·하드 링크·`..` 경로·폴더를 후보에서 먼저 뺀다.
+- **필터**: 경과일은 `LastWriteUtc` 기준이다(`FileEntry`에 생성 시각이 없다. 생성 시각 보호는 읽기 어댑터 확장 때 추가). `%TEMP%` 바로 아래 폴더 중 최근에 바뀐 파일이 든 폴더는 폴더째 남긴다. 빈 폴더 삭제(`deleteEmptyDirectories`)는 쓰기 추상화에 폴더 삭제가 없어 아직 하지 않는다.
+- **브라우저 실행 중**: 스캔에서 `AppRunning` 배지(기본 선택 해제), 미리보기에서 `ExcludedItem(Skipped.AppRunning)`, 미리보기 뒤에 브라우저가 열렸다면 적용에서 `E_PRECONDITION`과 건너뜀 집계. 실행 확인은 `IProcessInspector.IsRunning(실행 파일 이름)`과 `requiresClosed.lockFiles`(Chromium `lockfile`) 존재로 한다. 이미지 경로가 아니라 이름을 넘기므로 Windows 어댑터는 파일 이름으로 맞춰야 한다.
+- **휴지통**: `$I`/`$R` 쌍을 `RecycleBin` 루트(본인 SID 폴더 기준 상대 경로)에서 읽는다. 삭제 시각은 `$I` 파일의 수정 시각으로 근사하고, 경과일은 미리보기가 `UserSettings.RecycleBinMinAgeDays`를 `PlannedChange.Parameters["minAgeDays"]`로 넘겨 적용 때 쓴다(스캔 추정치는 기본 7일 기준). '전체 비우기'는 `SHEmptyRecycleBinW` 대신 같은 쌍 삭제를 경과일 0으로 실행하는 별도 항목(`recyclebin.all`, 위험도 중, 기본 선택 안 함)이다. `$R`을 하나라도 못 지우면 해당 `$I`도 남긴다. 위험도 중 항목이 있어 기술자 불변식(예약 가능은 Low만)에 따라 모듈 전체를 예약 대상에서 뺐다.
+- **프로필 탐지**: `IFileSystemReader`는 파일 내용을 읽지 못하므로 `Local State`·`profiles.ini`를 파싱하지 않고, 기준 폴더 아래 폴더 이름으로 찾는다(Chromium `Default`·`Profile N`, Firefox는 프로필 폴더 전부).
+- **미연결**: 이 작업은 모듈과 정의만 만든다. 호스트(UI·예약) 등록과 `CleanupRuleCatalog.Use` 호출, 파일 읽기·쓰기 Windows 어댑터는 후속 작업이다.
+
+##### 브라우저 캐시 경로 근거
+
+| 브라우저 | 경로(`%LOCALAPPDATA%` 기준) | 확인 |
+|---|---|---|
+| Chrome | `Google\Chrome\User Data\<프로필>\Cache\Cache_Data`, `Code Cache`, `GPUCache` | 2026-12-11 개발 PC에서 폴더 존재 실측(`Default\Cache\Cache_Data`, `Code Cache`, `GPUCache`) |
+| Edge | `Microsoft\Edge\User Data\<프로필>\Cache\Cache_Data`, `Code Cache`, `GPUCache` | 2026-12-11 개발 PC에서 폴더 존재 실측 |
+| Firefox | `Mozilla\Firefox\Profiles\<프로필>\cache2` | **미확인.** 개발 PC에 Firefox가 없어 실측하지 못했고 공식 문서 페이지(https://support.mozilla.org/en-US/kb/profiles-where-firefox-stores-user-data)는 2026-12-11에 봇 확인 화면이 떠서 내용을 읽지 못했다. 설계 문서의 기존 경로를 그대로 썼으며 VM 통합 테스트(브라우저)에서 확인한다 |
+
+Chromium 문서(https://chromium.googlesource.com/chromium/src/+/main/docs/user_data_dir.md)는 2026-12-11에 접속하지 못했다(DNS 실패). Edge 정책 문서(https://learn.microsoft.com/en-us/deployedge/microsoft-edge-policies/userdatadir)는 기본 경로 문자열을 담고 있지 않다(`edge://version`에서 확인하라고만 안내).
+
 ---
 
 ### 3.2 시작 프로그램·예약 작업 (F-06 · F-07, F-08 매칭)
