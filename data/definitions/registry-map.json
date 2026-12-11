@@ -1,0 +1,330 @@
+{
+  "schemaVersion": 1,
+  "name": "registry-map",
+  "version": "2026.12.11",
+  "issuedAt": "2026-12-11T00:00:00Z",
+  "minAppVersion": "1.0.0",
+  "notes": [
+    "활동 기록(F-10 항목 8)은 사용자 범위 값 위치를 공식 문서로 확인하지 못해 이번 매핑에서 뺐다. 정책 값은 HKLM이라 F-11 범위다.",
+    "verification=observed 항목은 Microsoft Learn에 사용자 값 키가 없다. 정책 키 문서와 설정 앱 동작을 근거로 두었고 VM에서 설정 앱 토글과 대조해 확정해야 한다(M1 사람 확인 체크리스트).",
+    "출처: Microsoft Learn Policy CSP Privacy·Experience (2026-12-11 확인). policyKeys의 키 경로는 문서의 Registry Key Name과 같다."
+  ],
+  "settings": [
+    {
+      "id": "privacy.advertisingId",
+      "revision": 1,
+      "settingsUri": "ms-settings:privacy-general",
+      "text": {
+        "ko": {
+          "name": "광고 ID",
+          "description": "앱이 광고 ID로 내 활동을 연결해 맞춤 광고를 보여 주지 못하게 합니다.",
+          "loses": "앱의 맞춤 광고 관련성이 낮아집니다. 광고 수는 줄지 않습니다."
+        },
+        "en": {
+          "name": "Advertising ID",
+          "description": "Stops apps from using your advertising ID to personalize ads.",
+          "loses": "Ads in apps become less relevant. The number of ads does not change."
+        }
+      },
+      "entries": [
+        {
+          "minBuild": 19045,
+          "hive": "HKCU",
+          "key": "Software\\Microsoft\\Windows\\CurrentVersion\\AdvertisingInfo",
+          "value": "Enabled",
+          "kind": "REG_DWORD",
+          "off": 0,
+          "sourceUrl": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-privacy",
+          "verifiedAt": "2026-12-11",
+          "verification": "observed"
+        }
+      ],
+      "policyKeys": [
+        {
+          "hive": "HKLM",
+          "key": "SOFTWARE\\Policies\\Microsoft\\Windows\\AdvertisingInfo",
+          "value": "DisabledByGroupPolicy",
+          "sourceUrl": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-privacy",
+          "verifiedAt": "2026-12-11"
+        }
+      ]
+    },
+    {
+      "id": "privacy.tailoredExperiences",
+      "revision": 1,
+      "settingsUri": "ms-settings:privacy-feedback",
+      "text": {
+        "ko": {
+          "name": "맞춤형 환경",
+          "description": "진단 데이터로 팁·광고·추천을 맞추지 못하게 합니다.",
+          "loses": "진단 데이터 기반 팁과 추천이 일반 내용으로 바뀝니다."
+        },
+        "en": {
+          "name": "Tailored experiences",
+          "description": "Stops Windows from using diagnostic data to tailor tips, ads and recommendations.",
+          "loses": "Tips and recommendations become generic."
+        }
+      },
+      "entries": [
+        {
+          "minBuild": 19045,
+          "hive": "HKCU",
+          "key": "Software\\Microsoft\\Windows\\CurrentVersion\\Privacy",
+          "value": "TailoredExperiencesWithDiagnosticDataEnabled",
+          "kind": "REG_DWORD",
+          "off": 0,
+          "sourceUrl": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-experience",
+          "verifiedAt": "2026-12-11",
+          "verification": "observed"
+        }
+      ],
+      "policyKeys": [
+        {
+          "hive": "HKCU",
+          "key": "SOFTWARE\\Policies\\Microsoft\\Windows\\CloudContent",
+          "value": "DisableTailoredExperiencesWithDiagnosticData",
+          "sourceUrl": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-experience",
+          "verifiedAt": "2026-12-11"
+        },
+        {
+          "hive": "HKLM",
+          "key": "SOFTWARE\\Policies\\Microsoft\\Windows\\CloudContent",
+          "value": "DisableTailoredExperiencesWithDiagnosticData",
+          "sourceUrl": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-experience",
+          "verifiedAt": "2026-12-11"
+        }
+      ]
+    },
+    {
+      "id": "privacy.languageList",
+      "revision": 1,
+      "settingsUri": "ms-settings:privacy-general",
+      "text": {
+        "ko": {
+          "name": "언어 목록 접근",
+          "description": "웹사이트가 내 언어 목록을 읽어 현지화하지 못하게 합니다.",
+          "loses": "일부 웹사이트가 내 언어에 맞는 내용을 자동으로 고르지 못할 수 있습니다."
+        },
+        "en": {
+          "name": "Language list access",
+          "description": "Stops websites from reading your language list.",
+          "loses": "Some websites may not pick content in your language automatically."
+        }
+      },
+      "entries": [
+        {
+          "minBuild": 19045,
+          "hive": "HKCU",
+          "key": "Control Panel\\International\\User Profile",
+          "value": "HttpAcceptLanguageOptOut",
+          "kind": "REG_DWORD",
+          "off": 1,
+          "sourceUrl": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-privacy",
+          "verifiedAt": "2026-12-11",
+          "verification": "observed"
+        }
+      ]
+    },
+    {
+      "id": "privacy.settingsSuggestions",
+      "revision": 1,
+      "settingsUri": "ms-settings:privacy-general",
+      "text": {
+        "ko": {
+          "name": "설정 앱 추천 콘텐츠",
+          "description": "설정 앱에서 제안·추천 콘텐츠를 보여 주지 않습니다.",
+          "loses": "설정 앱의 제안 카드가 사라집니다."
+        },
+        "en": {
+          "name": "Suggested content in Settings",
+          "description": "Hides suggested content in the Settings app.",
+          "loses": "Suggestion cards in Settings disappear."
+        }
+      },
+      "entries": [
+        {
+          "minBuild": 19045,
+          "hive": "HKCU",
+          "key": "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+          "value": "SubscribedContent-338393Enabled",
+          "kind": "REG_DWORD",
+          "off": 0,
+          "sourceUrl": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-experience",
+          "verifiedAt": "2026-12-11",
+          "verification": "observed"
+        },
+        {
+          "minBuild": 19045,
+          "hive": "HKCU",
+          "key": "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+          "value": "SubscribedContent-353694Enabled",
+          "kind": "REG_DWORD",
+          "off": 0,
+          "sourceUrl": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-experience",
+          "verifiedAt": "2026-12-11",
+          "verification": "observed"
+        },
+        {
+          "minBuild": 19045,
+          "hive": "HKCU",
+          "key": "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+          "value": "SubscribedContent-353696Enabled",
+          "kind": "REG_DWORD",
+          "off": 0,
+          "sourceUrl": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-experience",
+          "verifiedAt": "2026-12-11",
+          "verification": "observed"
+        }
+      ],
+      "policyKeys": [
+        {
+          "hive": "HKLM",
+          "key": "SOFTWARE\\Policies\\Microsoft\\Windows\\CloudContent",
+          "value": "DisableWindowsConsumerFeatures",
+          "sourceUrl": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-experience",
+          "verifiedAt": "2026-12-11"
+        }
+      ]
+    },
+    {
+      "id": "privacy.startRecommendations",
+      "revision": 1,
+      "settingsUri": "ms-settings:personalization-start",
+      "text": {
+        "ko": {
+          "name": "시작 메뉴 추천",
+          "description": "시작 메뉴의 앱 추천과 팁을 보여 주지 않습니다.",
+          "loses": "시작 메뉴의 추천 영역이 비거나 줄어듭니다."
+        },
+        "en": {
+          "name": "Start menu recommendations",
+          "description": "Hides app recommendations and tips in the Start menu.",
+          "loses": "The recommended area in Start becomes empty or smaller."
+        }
+      },
+      "entries": [
+        {
+          "minBuild": 26100,
+          "hive": "HKCU",
+          "key": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+          "value": "Start_IrisRecommendations",
+          "kind": "REG_DWORD",
+          "off": 0,
+          "sourceUrl": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-experience",
+          "verifiedAt": "2026-12-11",
+          "verification": "observed"
+        },
+        {
+          "minBuild": 19045,
+          "maxBuild": 19045,
+          "hive": "HKCU",
+          "key": "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+          "value": "SubscribedContent-338388Enabled",
+          "kind": "REG_DWORD",
+          "off": 0,
+          "sourceUrl": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-experience",
+          "verifiedAt": "2026-12-11",
+          "verification": "observed"
+        }
+      ],
+      "policyKeys": [
+        {
+          "hive": "HKLM",
+          "key": "SOFTWARE\\Policies\\Microsoft\\Windows\\CloudContent",
+          "value": "DisableWindowsConsumerFeatures",
+          "sourceUrl": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-experience",
+          "verifiedAt": "2026-12-11"
+        }
+      ]
+    },
+    {
+      "id": "privacy.lockScreenTips",
+      "revision": 1,
+      "settingsUri": "ms-settings:lockscreen",
+      "text": {
+        "ko": {
+          "name": "잠금 화면 팁",
+          "description": "잠금 화면의 재미있는 정보와 팁을 보여 주지 않습니다.",
+          "loses": "잠금 화면의 팁 문구가 사라집니다."
+        },
+        "en": {
+          "name": "Lock screen tips",
+          "description": "Hides fun facts and tips on the lock screen.",
+          "loses": "Tip text on the lock screen disappears."
+        }
+      },
+      "entries": [
+        {
+          "minBuild": 19045,
+          "hive": "HKCU",
+          "key": "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+          "value": "RotatingLockScreenOverlayEnabled",
+          "kind": "REG_DWORD",
+          "off": 0,
+          "sourceUrl": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-experience",
+          "verifiedAt": "2026-12-11",
+          "verification": "observed"
+        },
+        {
+          "minBuild": 19045,
+          "hive": "HKCU",
+          "key": "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+          "value": "SubscribedContent-338387Enabled",
+          "kind": "REG_DWORD",
+          "off": 0,
+          "sourceUrl": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-experience",
+          "verifiedAt": "2026-12-11",
+          "verification": "observed"
+        }
+      ],
+      "policyKeys": [
+        {
+          "hive": "HKLM",
+          "key": "SOFTWARE\\Policies\\Microsoft\\Windows\\CloudContent",
+          "value": "DisableWindowsSpotlightFeatures",
+          "sourceUrl": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-experience",
+          "verifiedAt": "2026-12-11"
+        }
+      ]
+    },
+    {
+      "id": "privacy.tipsNotifications",
+      "revision": 1,
+      "settingsUri": "ms-settings:notifications",
+      "text": {
+        "ko": {
+          "name": "사용 팁·제안 알림",
+          "description": "Windows 사용 팁과 제안 알림을 보내지 않습니다.",
+          "loses": "새 기능 소개 알림을 받지 못합니다."
+        },
+        "en": {
+          "name": "Tips and suggestions notifications",
+          "description": "Stops Windows tip and suggestion notifications.",
+          "loses": "You no longer get notifications that introduce new features."
+        }
+      },
+      "entries": [
+        {
+          "minBuild": 19045,
+          "hive": "HKCU",
+          "key": "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+          "value": "SubscribedContent-338389Enabled",
+          "kind": "REG_DWORD",
+          "off": 0,
+          "sourceUrl": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-experience",
+          "verifiedAt": "2026-12-11",
+          "verification": "observed"
+        }
+      ],
+      "policyKeys": [
+        {
+          "hive": "HKLM",
+          "key": "SOFTWARE\\Policies\\Microsoft\\Windows\\CloudContent",
+          "value": "DisableSoftLanding",
+          "sourceUrl": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-experience",
+          "verifiedAt": "2026-12-11"
+        }
+      ]
+    }
+  ]
+}

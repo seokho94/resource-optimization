@@ -56,5 +56,6 @@ public sealed record RuleLocalizedText(string Name, string Description, string? 
     UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow,
     RespectNullableAnnotations = true)]
 [JsonSerializable(typeof(CleanupRulesFile))]
+[JsonSerializable(typeof(RegistryMapFile))]
 [JsonSerializable(typeof(Dictionary<string, string>))]
 internal sealed partial class DefinitionsJsonContext : JsonSerializerContext;

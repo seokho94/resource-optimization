@@ -14,7 +14,11 @@
     <ProjectReference Include="..\..\src\Nimbus.Platform.Windows\Nimbus.Platform.Windows.csproj" />
     <ProjectReference Include="..\..\src\Modules\Nimbus.Modules.Startup\Nimbus.Modules.Startup.csproj" />
     <ProjectReference Include="..\..\src\Modules\Nimbus.Modules.Cleanup\Nimbus.Modules.Cleanup.csproj" />
+    <ProjectReference Include="..\..\src\Modules\Nimbus.Modules.Privacy\Nimbus.Modules.Privacy.csproj" />
     <ProjectReference Include="..\..\src\Nimbus.Definitions\Nimbus.Definitions.csproj" />
     <ProjectReference Include="..\Nimbus.Testing.Fakes\Nimbus.Testing.Fakes.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="..\..\data\definitions\registry-map.json" Link="data\registry-map.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>
