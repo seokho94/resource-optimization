@@ -26,13 +26,6 @@ internal sealed class UnsupportedServices : IServiceReader, IServiceController
     public void Stop(string serviceName) => throw Unsupported.Error("서비스 중지");
 }
 
-internal sealed class UnsupportedTasks : ITaskSchedulerReader, ITaskSchedulerWriter
-{
-    public IReadOnlyList<TaskInfo> Enumerate(bool includeHidden) => throw Unsupported.Error("예약 작업 조회");
-    public string? GetXml(string taskPath) => throw Unsupported.Error("예약 작업 조회");
-    public void SetEnabled(string taskPath, bool enabled) => throw Unsupported.Error("예약 작업 변경");
-}
-
 internal sealed class UnsupportedInspectors : ISignatureInspector, Nimbus.Engine.Abstractions.IProcessInspector, IEventLogReader
 {
     public SignerInfo? GetSigner(string path) => throw Unsupported.Error("서명 조회");

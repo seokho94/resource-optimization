@@ -387,9 +387,40 @@
               <RadioButton GroupName="StartupTab" Margin="0,0,16,8" FontSize="16" IsChecked="{Binding IsScheduledTab, Mode=OneWay}"
                            Checked="OnStartupScheduledTab" Content="{Binding [Startup_Tab_Scheduled], Source={x:Static loc:LocalizationService.Instance}}" />
             </StackPanel>
-            <StackPanel Grid.Row="1" Visibility="{Binding IsScheduledTab, Converter={StaticResource BoolToVisibility}}">
-              <TextBlock FontSize="16" TextWrapping="Wrap" Text="{Binding [Startup_Scheduled_Placeholder], Source={x:Static loc:LocalizationService.Instance}}" />
-            </StackPanel>
+            <DockPanel Grid.Row="1" DataContext="{Binding ScheduledTasks}"
+                       Visibility="{Binding DataContext.IsScheduledTab, RelativeSource={RelativeSource AncestorType=Grid, AncestorLevel=1}, Converter={StaticResource BoolToVisibility}}">
+              <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,8">
+                <Button Margin="0,0,8,0" Command="{Binding RefreshCommand}" Content="{Binding [Startup_Refresh], Source={x:Static loc:LocalizationService.Instance}}" />
+                <Button Command="{Binding UndoCommand}" Content="{Binding [Startup_Undo], Source={x:Static loc:LocalizationService.Instance}}" />
+              </StackPanel>
+              <TextBlock DockPanel.Dock="Top" Margin="0,0,0,8" FontSize="14" TextWrapping="Wrap" Text="{Binding [Scheduled_Note], Source={x:Static loc:LocalizationService.Instance}}" />
+              <TextBlock DockPanel.Dock="Top" Margin="0,0,0,8" FontSize="16" TextWrapping="Wrap" Text="{Binding Message}"
+                         Visibility="{Binding HasMessage, Converter={StaticResource BoolToVisibility}}" AutomationProperties.LiveSetting="Polite" />
+              <TextBlock DockPanel.Dock="Top" FontSize="16" Text="{Binding [Scheduled_Empty], Source={x:Static loc:LocalizationService.Instance}}"
+                         Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVisibility}}" />
+              <ListBox ItemsSource="{Binding Items}" HorizontalContentAlignment="Stretch">
+                <ListBox.ItemTemplate>
+                  <DataTemplate>
+                    <Grid Margin="0,4">
+                      <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                      </Grid.ColumnDefinitions>
+                      <StackPanel>
+                        <TextBlock FontSize="16" FontWeight="SemiBold" Text="{Binding Name}" />
+                        <TextBlock FontSize="14" Text="{Binding Command}" />
+                        <TextBlock FontSize="14" Text="{Binding Path}" />
+                      </StackPanel>
+                      <ToggleButton Grid.Column="1" VerticalAlignment="Center" MinWidth="72"
+                                    IsChecked="{Binding IsEnabled, Mode=OneWay}" IsEnabled="{Binding CanToggle}"
+                                    Command="{Binding DataContext.ToggleCommand, RelativeSource={RelativeSource AncestorType=ListBox}}"
+                                    CommandParameter="{Binding}" Content="{Binding [Scheduled_Disable], Source={x:Static loc:LocalizationService.Instance}}"
+                                    AutomationProperties.Name="{Binding Name}" />
+                    </Grid>
+                  </DataTemplate>
+                </ListBox.ItemTemplate>
+              </ListBox>
+            </DockPanel>
             <DockPanel Grid.Row="1" Visibility="{Binding IsAppsTab, Converter={StaticResource BoolToVisibility}}">
               <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,8">
                 <Button Margin="0,0,8,0" Command="{Binding SortByImpactCommand}" Content="{Binding [Startup_SortImpact], Source={x:Static loc:LocalizationService.Instance}}" />
