@@ -10,5 +10,6 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\Nimbus.Core\Nimbus.Core.csproj" />
     <ProjectReference Include="..\..\src\Nimbus.Engine\Nimbus.Engine.csproj" />
+    <ProjectReference Include="..\Nimbus.Testing.Fakes\Nimbus.Testing.Fakes.csproj" />
   </ItemGroup>
 </Project>
