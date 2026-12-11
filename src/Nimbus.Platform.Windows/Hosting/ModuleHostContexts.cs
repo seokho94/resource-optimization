@@ -17,7 +17,7 @@ public static class ModuleHostContexts
         var reg = new EngineRegistryAdapter(registry);
         var fs = new UnsupportedFileSystem();
         var services = new UnsupportedServices();
-        var tasks = new UnsupportedTasks();
+        var tasks = new Nimbus.Platform.Windows.Tasks.WindowsTaskScheduler();
         var inspectors = new UnsupportedInspectors();
         var artifacts = new UnsupportedRecoveryAndArtifacts();
         return new MutationContext

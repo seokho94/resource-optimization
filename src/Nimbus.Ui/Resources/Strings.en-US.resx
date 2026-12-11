@@ -124,7 +124,14 @@
   <data name="Startup_Title" xml:space="preserve"><value>Startup apps</value></data>
   <data name="Startup_Tab_Apps" xml:space="preserve"><value>Startup apps</value></data>
   <data name="Startup_Tab_Scheduled" xml:space="preserve"><value>Scheduled tasks</value></data>
-  <data name="Startup_Scheduled_Placeholder" xml:space="preserve"><value>Scheduled task management will arrive in a later step.</value></data>
+  <data name="Scheduled_Empty" xml:space="preserve"><value>No scheduled tasks start at sign-in.</value></data>
+  <data name="Scheduled_Disable" xml:space="preserve"><value>Turn off</value></data>
+  <data name="Scheduled_Disabled" xml:space="preserve"><value>Scheduled task turned off. You can undo it.</value></data>
+  <data name="Scheduled_Undone" xml:space="preserve"><value>Scheduled task restored.</value></data>
+  <data name="Scheduled_DisableFailed" xml:space="preserve"><value>Could not turn the task off. Nothing was changed.</value></data>
+  <data name="Scheduled_UndoFailed" xml:space="preserve"><value>Could not undo. Check the change history.</value></data>
+  <data name="Scheduled_LoadFailed" xml:space="preserve"><value>Could not read the scheduled task list.</value></data>
+  <data name="Scheduled_Note" xml:space="preserve"><value>Built-in Windows tasks (Microsoft folder) are not shown.</value></data>
   <data name="Startup_SortImpact" xml:space="preserve"><value>By startup impact</value></data>
   <data name="Startup_SortName" xml:space="preserve"><value>By name</value></data>
   <data name="Startup_Undo" xml:space="preserve"><value>Undo</value></data>

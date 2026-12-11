@@ -16,7 +16,7 @@ public enum StartupTab
 {
     Apps,
 
-    /// <summary>예약 작업(S-17)이 들어올 자리.</summary>
+    /// <summary>로그온 때 시작되는 예약 작업(F-07).</summary>
     ScheduledTasks,
 }
 
@@ -73,7 +73,7 @@ public sealed class StartupEntryViewModel(StartupEntry entry, LocalizationServic
 
 /// <summary>
 /// S-08 시작 프로그램 관리(F-06). 목록 정렬, 즉시 적용 토글(끄기), 실행 취소를 맡는다.
-/// 예약 작업 탭은 자리만 둔다.
+/// 예약 작업 탭은 <see cref="ScheduledTasks"/>가 맡는다.
 /// </summary>
 public sealed class StartupAppsViewModel : ObservableObject
 {
@@ -85,10 +85,11 @@ public sealed class StartupAppsViewModel : ObservableObject
     private bool _isBusy;
     private string? _message;
 
-    public StartupAppsViewModel(LocalizationService localization, IStartupAppsService service)
+    public StartupAppsViewModel(LocalizationService localization, IStartupAppsService service, IScheduledTasksService? scheduledTasks = null)
     {
         _localization = localization;
         _service = service;
+        ScheduledTasks = new ScheduledTasksViewModel(localization, scheduledTasks ?? new EmptyScheduledTasksService());
         RefreshCommand = new RelayCommand(() => _ = LoadAsync(), () => !IsBusy);
         UndoCommand = new RelayCommand(() => _ = UndoAsync(), () => CanUndo && !IsBusy);
         ToggleCommand = new RelayCommand<StartupEntryViewModel>(row => _ = ToggleAsync(row), row => row is { CanToggle: true } && !IsBusy);
@@ -103,6 +104,9 @@ public sealed class StartupAppsViewModel : ObservableObject
     }
 
     public ObservableCollection<StartupEntryViewModel> Items { get; } = [];
+
+    /// <summary>예약 작업 탭(F-07).</summary>
+    public ScheduledTasksViewModel ScheduledTasks { get; }
 
     public ICommand RefreshCommand { get; }
 
@@ -135,6 +139,8 @@ public sealed class StartupAppsViewModel : ObservableObject
         {
             if (SetProperty(ref _tab, value))
             {
+                if (value == StartupTab.ScheduledTasks && ScheduledTasks.Items.Count == 0 && !ScheduledTasks.IsBusy)
+                    _ = ScheduledTasks.LoadAsync();
                 OnPropertyChanged(nameof(IsAppsTab));
                 OnPropertyChanged(nameof(IsScheduledTab));
             }

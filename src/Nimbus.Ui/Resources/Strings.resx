@@ -124,7 +124,14 @@
   <data name="Startup_Title" xml:space="preserve"><value>시작 프로그램</value></data>
   <data name="Startup_Tab_Apps" xml:space="preserve"><value>시작 앱</value></data>
   <data name="Startup_Tab_Scheduled" xml:space="preserve"><value>예약 작업</value></data>
-  <data name="Startup_Scheduled_Placeholder" xml:space="preserve"><value>예약 작업 관리는 이후 단계에서 제공됩니다.</value></data>
+  <data name="Scheduled_Empty" xml:space="preserve"><value>로그온 때 시작되는 예약 작업이 없습니다.</value></data>
+  <data name="Scheduled_Disable" xml:space="preserve"><value>끄기</value></data>
+  <data name="Scheduled_Disabled" xml:space="preserve"><value>예약 작업을 껐습니다. 실행 취소로 되돌릴 수 있습니다.</value></data>
+  <data name="Scheduled_Undone" xml:space="preserve"><value>예약 작업을 되돌렸습니다.</value></data>
+  <data name="Scheduled_DisableFailed" xml:space="preserve"><value>예약 작업을 끄지 못했습니다. 아무것도 바꾸지 않았습니다.</value></data>
+  <data name="Scheduled_UndoFailed" xml:space="preserve"><value>되돌리지 못했습니다. 변경 이력을 확인하세요.</value></data>
+  <data name="Scheduled_LoadFailed" xml:space="preserve"><value>예약 작업 목록을 읽지 못했습니다.</value></data>
+  <data name="Scheduled_Note" xml:space="preserve"><value>Windows 기본 작업(Microsoft 폴더)은 보여 주지 않습니다.</value></data>
   <data name="Startup_SortImpact" xml:space="preserve"><value>시작 영향순</value></data>
   <data name="Startup_SortName" xml:space="preserve"><value>이름순</value></data>
   <data name="Startup_Undo" xml:space="preserve"><value>실행 취소</value></data>
