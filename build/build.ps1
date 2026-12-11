@@ -92,7 +92,7 @@ try {
             $pubArgs = @("src/$($t.Name)", '-c', $Configuration, '-r', $rid, '--nologo', '-o', $out)
             if ($t.SelfContained) { $pubArgs += '--self-contained' }
             Write-Host "publish $($t.Name) ($rid)"
-            dotnet publish @args
+            dotnet publish @pubArgs
             if ($LASTEXITCODE -ne 0) { throw "publish 실패: $($t.Name)" }
         }
         $global:LASTEXITCODE = 0
