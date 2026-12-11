@@ -17,4 +17,15 @@
     <!-- SDK 10.0.100이 내려받는 Microsoft.DotNet.ILCompiler 10.0.0(빌드 시점 도구)의 권고. SDK 갱신 시 제거한다. -->
     <NuGetAuditSuppress Include="https://github.com/advisories/GHSA-p3jp-9v83-76w9" />
   </ItemGroup>
+  <ItemGroup Condition="'$(MSBuildProjectName)' != 'Nimbus.Engine.Generators'">
+    <!-- 금지 API 검사(RO-35): 공통 + Core/Elevated 전용 BannedSymbols -->
+    <PackageReference Include="Microsoft.CodeAnalysis.BannedApiAnalyzers" PrivateAssets="all" />
+    <AdditionalFiles Include="$(MSBuildThisFileDirectory)build\BannedSymbols.txt" Link="BannedSymbols.txt" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(MSBuildProjectName)' == 'Nimbus.Core'">
+    <AdditionalFiles Include="$(MSBuildThisFileDirectory)build\BannedSymbols.Core.txt" Link="BannedSymbols.Core.txt" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(MSBuildProjectName)' == 'Nimbus.Elevated'">
+    <AdditionalFiles Include="$(MSBuildThisFileDirectory)build\BannedSymbols.Elevated.txt" Link="BannedSymbols.Elevated.txt" />
+  </ItemGroup>
 </Project>

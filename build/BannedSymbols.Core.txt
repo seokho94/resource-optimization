@@ -1,0 +1,4 @@
+T:System.IO.File;Core는 순수 로직 계층: 파일 접근은 Platform 인터페이스(IFileSystem 등)로 추상화할 것
+T:Microsoft.Win32.Registry;Core는 순수 로직 계층: 레지스트리 접근은 IRegistry로 추상화할 것
+T:Microsoft.Win32.RegistryKey;Core는 순수 로직 계층: 레지스트리 접근은 IRegistry로 추상화할 것
+T:System.Diagnostics.Process;Core는 순수 로직 계층: 프로세스 접근은 Platform 인터페이스로 추상화할 것
