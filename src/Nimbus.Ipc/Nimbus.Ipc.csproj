@@ -1,9 +1,13 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <IsAotCompatible>true</IsAotCompatible>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\Nimbus.Core\Nimbus.Core.csproj" />
     <ProjectReference Include="..\Nimbus.Platform.Windows\Nimbus.Platform.Windows.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Nimbus.Ipc.Tests" />
   </ItemGroup>
 </Project>
