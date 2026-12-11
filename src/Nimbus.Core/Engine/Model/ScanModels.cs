@@ -45,4 +45,5 @@ public sealed record ScanItem(
     long? EstimatedBytes,
     int? ItemCount,
     IReadOnlyList<string> Badges,
-    string Fingerprint);
+    string Fingerprint,
+    IReadOnlyDictionary<string, string>? Details = null);

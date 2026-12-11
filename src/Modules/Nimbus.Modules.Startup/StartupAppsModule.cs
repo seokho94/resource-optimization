@@ -23,25 +23,32 @@ public sealed class StartupAppsModule : IOptimizationModule
 
     // ---- Scan ----
 
-    public Task<ScanResult> ScanAsync(ScanContext ctx, CancellationToken ct)
+    public async Task<ScanResult> ScanAsync(ScanContext ctx, CancellationToken ct)
     {
         var items = new List<ScanItem>();
         var issues = new List<ScanIssue>();
+        var delays = StartupInfo.LoadStartupDelays(ctx);
         foreach (var loc in StartupLocation.All)
         {
             ct.ThrowIfCancellationRequested();
-            IReadOnlyList<string> names;
+            List<(string Name, string? Path, string Basis)> entries;
             try
             {
-                names = ctx.Registry.GetValueNames(loc.Hive, StartupLocation.View, loc.RunKey);
+                entries = loc.Source == StartupSource.Run ? ReadRunEntries(ctx, loc) : await ReadFolderEntriesAsync(ctx, loc, ct);
             }
             catch (Exception ex) when (ex is UnauthorizedAccessException or System.ComponentModel.Win32Exception or IOException)
             {
                 issues.Add(new ScanIssue("E_ACCESS_DENIED", new ResourceKey("startup.issue.accessDenied"), loc.Id));
                 continue;
             }
+            catch (NotSupportedException)
+            {
+                // 이 호스트에 파일 열거 구현이 없다. 해당 위치만 건너뛰고 부분 결과로 보고한다.
+                issues.Add(new ScanIssue("E_UNSUPPORTED", new ResourceKey("startup.issue.unsupported"), loc.Id));
+                continue;
+            }
 
-            foreach (var name in names.Order(StringComparer.OrdinalIgnoreCase))
+            foreach (var (name, path, basis) in entries.OrderBy(e => e.Name, StringComparer.OrdinalIgnoreCase))
             {
                 if (name.Contains('|'))
                 {
@@ -50,7 +57,6 @@ public sealed class StartupAppsModule : IOptimizationModule
                     continue;
                 }
 
-                var run = ctx.Registry.GetValue(loc.Hive, StartupLocation.View, loc.RunKey, name);
                 var approved = ReadApproved(ctx.Registry, loc, name);
                 var disabled = IsDisabled(approved);
                 items.Add(new ScanItem(
@@ -68,13 +74,93 @@ public sealed class StartupAppsModule : IOptimizationModule
                     EstimatedBytes: null,
                     ItemCount: 1,
                     Badges: disabled ? ["disabled"] : [],
-                    Fingerprint: Hash($"{loc.Id}|{name}|{(run.Bytes is null ? "" : Convert.ToBase64String(run.Bytes))}|{approved.Data}")));
+                    Fingerprint: Hash($"{loc.Id}|{name}|{basis}|{approved.Data}"),
+                    Details: StartupInfo.BuildDetails(ctx, loc.Id, path, delays)));
             }
         }
 
-        return Task.FromResult(new ScanResult(ScanResult.CurrentSchemaVersion, Descriptor.Id, ctx.Clock.UtcNow, ctx.Environment.OsBuild,
+        ReadPackagedTasks(ctx, items, issues, delays);
+
+        return new ScanResult(ScanResult.CurrentSchemaVersion, Descriptor.Id, ctx.Clock.UtcNow, ctx.Environment.OsBuild,
             ctx.Definitions.Version, issues.Count == 0 ? ScanStatus.Completed : ScanStatus.Partial, items,
-            new ScanCoverage(0, ctx.Host == HostKind.Elevated, null), issues));
+            new ScanCoverage(0, ctx.Host == HostKind.Elevated, null), issues);
+    }
+
+    /// <summary>Run 키 값 목록. 변경 감지용 근거는 값 바이트의 base64이다.</summary>
+    private static List<(string Name, string? Path, string Basis)> ReadRunEntries(ScanContext ctx, StartupLocation loc)
+    {
+        var list = new List<(string, string?, string)>();
+        foreach (var name in ctx.Registry.GetValueNames(loc.Hive, StartupLocation.View, loc.RunKey))
+        {
+            var run = ctx.Registry.GetValue(loc.Hive, StartupLocation.View, loc.RunKey, name);
+            var command = run.Bytes is null ? "" : System.Text.Encoding.Unicode.GetString(run.Bytes).TrimEnd('\0');
+            if (run.Kind == "REG_EXPAND_SZ") command = Environment.ExpandEnvironmentVariables(command);
+            list.Add((name, StartupInfo.ExecutablePath(command), run.Bytes is null ? "" : Convert.ToBase64String(run.Bytes)));
+        }
+
+        return list;
+    }
+
+    /// <summary>시작 폴더 파일 목록(바로 아래 파일만, desktop.ini·재분석 지점 제외). .lnk 대상은 해석하지 않아 경로를 알 수 없다.</summary>
+    private static async Task<List<(string Name, string? Path, string Basis)>> ReadFolderEntriesAsync(ScanContext ctx, StartupLocation loc, CancellationToken ct)
+    {
+        var list = new List<(string, string?, string)>();
+        var root = ctx.Files.ResolveRootPath(loc.FolderRoot!);
+        await foreach (var entry in ctx.Files.EnumerateAsync(loc.FolderRoot!, ct))
+        {
+            if (entry.IsReparsePoint || entry.RelativePath.Contains('\\') || entry.RelativePath.Contains('/')
+                || string.Equals(entry.RelativePath, "desktop.ini", StringComparison.OrdinalIgnoreCase))
+                continue;
+
+            var isLink = entry.RelativePath.EndsWith(".lnk", StringComparison.OrdinalIgnoreCase);
+            var path = root is null || isLink ? null : root.TrimEnd('\\') + "\\" + entry.RelativePath;
+            list.Add((entry.RelativePath, path, $"{entry.Size}:{entry.LastWriteUtc.Ticks}"));
+        }
+
+        return list;
+    }
+
+    /// <summary>패키지 앱 StartupTask. [가정] 비공개 State 값이라 표시 전용이며 변경하지 않는다(설정 앱 안내).</summary>
+    private static void ReadPackagedTasks(ScanContext ctx, List<ScanItem> items, List<ScanIssue> issues, IReadOnlyDictionary<string, long> delays)
+    {
+        try
+        {
+            foreach (var family in ctx.Registry.GetSubKeyNames("HKCU", StartupLocation.View, StartupLocation.PackagedRoot).Order(StringComparer.OrdinalIgnoreCase))
+            {
+                foreach (var task in ctx.Registry.GetSubKeyNames("HKCU", StartupLocation.View, $@"{StartupLocation.PackagedRoot}\{family}").Order(StringComparer.OrdinalIgnoreCase))
+                {
+                    var key = $@"{StartupLocation.PackagedRoot}\{family}\{task}";
+                    var state = ctx.Registry.GetValue("HKCU", StartupLocation.View, key, "State");
+                    if (!state.Exists || state.Kind != "REG_DWORD" || state.Bytes is not { Length: >= 4 }) continue;
+
+                    // 0 = 사용 안 함, 1 = 사용자가 끔, 3 = 정책으로 끔, 2·4 = 사용.
+                    var disabled = BitConverter.ToInt32(state.Bytes) is 0 or 1 or 3;
+                    var details = StartupInfo.BuildDetails(ctx, StartupLocation.PackagedLocationId, null, delays);
+                    details["package"] = family;
+                    items.Add(new ScanItem(
+                        TargetId: $"{StartupLocation.PackagedLocationId}:{family}/{task}",
+                        Target: new TargetRef { Type = TargetType.RegistryValue, Hive = "HKCU", View = StartupLocation.View, Key = key, ValueName = "State" },
+                        DisplayNameKey: new ResourceKey("startup.item"),
+                        DisplayNameLiteral: $"{family}/{task}",
+                        DescriptionId: null,
+                        Scope: ChangeScope.User,
+                        Risk: RiskLevel.Low,
+                        Rollback: RollbackKind.None,
+                        DefaultSelected: false,
+                        Current: State(state),
+                        Proposed: null,
+                        EstimatedBytes: null,
+                        ItemCount: 1,
+                        Badges: disabled ? ["disabled", "settingsOnly"] : ["settingsOnly"],
+                        Fingerprint: Hash($"{StartupLocation.PackagedLocationId}|{family}|{task}|{Convert.ToBase64String(state.Bytes)}"),
+                        Details: details));
+                }
+            }
+        }
+        catch (Exception ex) when (ex is UnauthorizedAccessException or System.ComponentModel.Win32Exception or IOException)
+        {
+            issues.Add(new ScanIssue("E_ACCESS_DENIED", new ResourceKey("startup.issue.accessDenied"), StartupLocation.PackagedLocationId));
+        }
     }
 
     // ---- Plan ----
@@ -85,6 +171,13 @@ public sealed class StartupAppsModule : IOptimizationModule
         var excluded = new List<ExcludedItem>();
         foreach (var item in scan.Items.Where(i => selection.SelectedTargetIds.Contains(i.TargetId)))
         {
+            if (item.Badges.Contains("settingsOnly"))
+            {
+                // 표시 전용 항목(StartupTask): 변경은 설정 앱(ms-settings:startupapps)에서 한다.
+                excluded.Add(new ExcludedItem(item.TargetId, "F06.DisplayOnly"));
+                continue;
+            }
+
             if (ctx.Policy.ManagedPc.IsManaged)
             {
                 excluded.Add(new ExcludedItem(item.TargetId, "C8.ManagedPc"));
@@ -123,33 +216,33 @@ public sealed class StartupAppsModule : IOptimizationModule
         return Task.FromResult(new BackupRecord(state, [], ctx.Clock.UtcNow, BackupHash.Compute(state)));
     }
 
-    public Task<ApplyOutcome> ApplyAsync(PlannedChange change, MutationContext ctx, CancellationToken ct)
+    public async Task<ApplyOutcome> ApplyAsync(PlannedChange change, MutationContext ctx, CancellationToken ct)
     {
         if (!TryResolveForHost(change.Target, change.Scope, ctx, out var loc, out var name, out var error))
-            return Task.FromResult(Failed(error!));
+            return Failed(error!);
 
-        // Run 값이 없어졌으면 대상이 사라진 것이다.
-        if (!ctx.Registry.GetValue(loc!.Hive, StartupLocation.View, loc.RunKey, name!).Exists)
-            return Task.FromResult(Failed(new ErrorInfo(ErrorCodes.TargetGone)));
+        // Run 값(또는 시작 폴더 파일)이 없어졌으면 대상이 사라진 것이다.
+        if (!await SourceExistsAsync(ctx, loc!, name!, ct))
+            return Failed(new ErrorInfo(ErrorCodes.TargetGone));
 
-        var current = ReadApproved(ctx.Registry, loc, name!);
+        var current = ReadApproved(ctx.Registry, loc!, name!);
         if (IsDisabled(current))
-            return Task.FromResult(new ApplyOutcome(true, current, null, 0, 1, 0, false, null)); // M-3: 멱등
+            return new ApplyOutcome(true, current, null, 0, 1, 0, false, null); // M-3: 멱등
 
         if (change.ExpectedBefore is not null && current != change.ExpectedBefore)
-            return Task.FromResult(Failed(new ErrorInfo(ErrorCodes.TargetChanged)));
+            return Failed(new ErrorInfo(ErrorCodes.TargetChanged));
 
         var bytes = DisabledBytes(ctx.Clock.UtcNow);
         try
         {
-            ctx.RegistryWriter.SetValue(loc.Hive, StartupLocation.View, loc.ApprovedKey, name!, RegBinary, bytes);
+            ctx.RegistryWriter.SetValue(loc!.Hive, StartupLocation.View, loc.ApprovedKey, name!, RegBinary, bytes);
         }
         catch (Exception ex) when (ex is UnauthorizedAccessException or System.ComponentModel.Win32Exception)
         {
-            return Task.FromResult(Failed(new ErrorInfo(ErrorCodes.AccessDenied)));
+            return Failed(new ErrorInfo(ErrorCodes.AccessDenied));
         }
 
-        return Task.FromResult(new ApplyOutcome(true, State(bytes), null, 1, 0, 0, false, null));
+        return new ApplyOutcome(true, State(bytes), null, 1, 0, 0, false, null);
     }
 
     public Task<VerifyOutcome> VerifyAsync(PlannedChange change, BackupRecord before, MutationContext ctx, CancellationToken ct)
@@ -197,6 +290,17 @@ public sealed class StartupAppsModule : IOptimizationModule
         return Task.FromResult(after == request.Before.State
             ? new RollbackOutcome(RollbackStatus.RolledBack, after, null)
             : new RollbackOutcome(RollbackStatus.Failed, after, new ErrorInfo(ErrorCodes.TargetChanged)));
+    }
+
+    private static async Task<bool> SourceExistsAsync(MutationContext ctx, StartupLocation loc, string name, CancellationToken ct)
+    {
+        if (loc.Source == StartupSource.Run)
+            return ctx.Registry.GetValue(loc.Hive, StartupLocation.View, loc.RunKey, name).Exists;
+
+        await foreach (var entry in ctx.Files.EnumerateAsync(loc.FolderRoot!, ct))
+            if (string.Equals(entry.RelativePath, name, StringComparison.OrdinalIgnoreCase))
+                return true;
+        return false;
     }
 
     // ---- 도우미 ----

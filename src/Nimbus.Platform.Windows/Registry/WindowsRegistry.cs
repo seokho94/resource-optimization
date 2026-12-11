@@ -123,6 +123,34 @@ public sealed unsafe class WindowsRegistry : IRegistry
         }
     }
 
+    public IReadOnlyList<string> GetSubKeyNames(RegistryHiveId hive, RegistryViewId view, string subKey)
+    {
+        WIN32_ERROR open = Native.Open(Root(hive), subKey, 0, REG_SAM_FLAGS.KEY_ENUMERATE_SUB_KEYS | ViewFlag(view), out HKEY key);
+        if (open == WIN32_ERROR.ERROR_FILE_NOT_FOUND || open == WIN32_ERROR.ERROR_PATH_NOT_FOUND)
+            return [];
+        ThrowIfError(open, "RegOpenKeyEx");
+
+        try
+        {
+            var names = new List<string>();
+            char* buffer = stackalloc char[256]; // 키 이름 최대 255자 + NUL
+            for (uint index = 0; ; index++)
+            {
+                uint cch = 256;
+                WIN32_ERROR rc = Native.EnumKey(key, index, buffer, ref cch);
+                if (rc == WIN32_ERROR.ERROR_NO_MORE_ITEMS)
+                    break;
+                ThrowIfError(rc, "RegEnumKeyEx");
+                names.Add(new string(buffer, 0, (int)cch));
+            }
+            return names;
+        }
+        finally
+        {
+            PInvoke.RegCloseKey(key);
+        }
+    }
+
     public bool KeyExists(RegistryHiveId hive, RegistryViewId view, string subKey)
     {
         WIN32_ERROR open = Native.Open(Root(hive), subKey, 0, REG_SAM_FLAGS.KEY_QUERY_VALUE | ViewFlag(view), out HKEY key);

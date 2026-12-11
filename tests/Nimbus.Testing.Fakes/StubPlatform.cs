@@ -23,12 +23,20 @@ public sealed class StubTasks : ITaskSchedulerReader, ITaskSchedulerWriter
 
 public sealed class StubInspectors : ISignatureInspector, IProcessInspector, IEventLogReader
 {
-    public SignerInfo? GetSigner(string path) => null;
+    /// <summary>경로별 서명 결과. 없으면 서명 정보 없음(null)을 돌려준다.</summary>
+    public Dictionary<string, SignerInfo> Signers { get; } = new(StringComparer.OrdinalIgnoreCase);
+
+    public SignerInfo? GetSigner(string path) => Signers.GetValueOrDefault(path);
+
+    /// <summary>채널별로 돌려줄 이벤트(XML 문자열) 목록.</summary>
+    public Dictionary<string, List<string>> Events { get; } = new(StringComparer.OrdinalIgnoreCase);
+
     /// <summary>실행 중인 것으로 취급할 이미지 이름(또는 경로). 비교는 대소문자를 구분하지 않는다.</summary>
     public HashSet<string> RunningImages { get; } = new(StringComparer.OrdinalIgnoreCase);
 
     public bool IsRunning(string imagePath) => RunningImages.Contains(imagePath);
-    public IReadOnlyList<string> Query(string channel, string xpath, int max) => [];
+    public IReadOnlyList<string> Query(string channel, string xpath, int max) =>
+        Events.TryGetValue(channel, out var list) ? [.. list.Take(max)] : [];
 }
 
 public sealed class StubEnvironment : IEnvironmentInfo

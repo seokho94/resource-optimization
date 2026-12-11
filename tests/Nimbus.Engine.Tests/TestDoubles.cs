@@ -46,6 +46,8 @@ public sealed class FakeRegistry(RecordingWrites log) : IRegistryReader, IRegist
 
     public IReadOnlyList<string> GetValueNames(string hive, string view, string key) => [];
 
+    public IReadOnlyList<string> GetSubKeyNames(string hive, string view, string key) => [];
+
     public void SetValue(string hive, string view, string key, string name, string kind, byte[] data)
     {
         log.Calls.Add($"set:{K(hive, view, key, name)}");
