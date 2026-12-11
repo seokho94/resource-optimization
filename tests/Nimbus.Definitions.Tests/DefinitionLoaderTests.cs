@@ -22,7 +22,7 @@ public sealed class DefinitionLoaderTests : IDisposable
         var rules = _env.CreateLoader().Verify(candidate);
 
         Assert.Equal("2026.12.01", rules.Version);
-        Assert.Equal(5, rules.Rules.Count);
+        Assert.Equal(8, rules.Rules.Count);
         Assert.Equal("2026.12.01", _env.HighWater.Get(DefinitionLoader.DefinitionName));
     }
 

@@ -24,7 +24,10 @@ public sealed class StubTasks : ITaskSchedulerReader, ITaskSchedulerWriter
 public sealed class StubInspectors : ISignatureInspector, IProcessInspector, IEventLogReader
 {
     public SignerInfo? GetSigner(string path) => null;
-    public bool IsRunning(string imagePath) => false;
+    /// <summary>실행 중인 것으로 취급할 이미지 이름(또는 경로). 비교는 대소문자를 구분하지 않는다.</summary>
+    public HashSet<string> RunningImages { get; } = new(StringComparer.OrdinalIgnoreCase);
+
+    public bool IsRunning(string imagePath) => RunningImages.Contains(imagePath);
     public IReadOnlyList<string> Query(string channel, string xpath, int max) => [];
 }
 
