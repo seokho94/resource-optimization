@@ -65,7 +65,7 @@ public sealed class SessionRunner(IOptimizationModule module, IJournal journal)
         // 2) 저널 prepared flush. 실패하면 Apply를 호출하지 않는다(C5).
         try
         {
-            Append(ctx, JournalEvent.Prepared, run.ItemId, before: run.Before.State);
+            Append(ctx, JournalEvent.Prepared, run.ItemId, before: run.Before.State, after: change.Desired, target: change.Target);
         }
         catch (Exception ex)
         {
@@ -162,7 +162,7 @@ public sealed class SessionRunner(IOptimizationModule module, IJournal journal)
     }
 
     private void Append(MutationContext ctx, JournalEvent ev, string? itemId = null, string? planHash = null,
-        TargetState? before = null, TargetState? after = null, ItemError? error = null) =>
+        TargetState? before = null, TargetState? after = null, ItemError? error = null, TargetRef? target = null) =>
         journal.Append(new JournalRecord
         {
             Seq = ++_seq,
@@ -170,6 +170,7 @@ public sealed class SessionRunner(IOptimizationModule module, IJournal journal)
             Event = ev,
             PlanHash = planHash,
             ItemId = itemId,
+            Target = target,
             Before = before,
             After = after,
             Error = error,
