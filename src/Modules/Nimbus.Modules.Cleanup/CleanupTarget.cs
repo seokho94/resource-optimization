@@ -25,7 +25,11 @@ internal sealed record CleanupTarget(
     bool DefaultSelected,
     IReadOnlyList<string> ProcessNames,
     IReadOnlyList<string> LockFiles,
-    Func<IReadOnlyList<FileEntry>, DateTimeOffset, IReadOnlyDictionary<string, string>, CleanupSelection> Select);
+    Func<IReadOnlyList<FileEntry>, DateTimeOffset, IReadOnlyDictionary<string, string>, CleanupSelection> Select)
+{
+    /// <summary>시스템 범위 대상은 상승 작업자에서만 지운다(UI 프로세스는 크기 추정까지만).</summary>
+    public ChangeScope Scope { get; init; } = ChangeScope.User;
+}
 
 /// <summary>스캔·적용 한 번 동안 허용 루트별 열거 결과를 한 번만 읽도록 보관한다.</summary>
 internal sealed class RootListings(IFileSystemReader files)

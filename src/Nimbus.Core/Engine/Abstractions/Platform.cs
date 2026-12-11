@@ -53,6 +53,9 @@ public interface IRegistryReader
 
     /// <summary>키 바로 아래 값 이름 목록(기본값 제외, 키가 없으면 빈 목록).</summary>
     IReadOnlyList<string> GetValueNames(string hive, string view, string key);
+
+    /// <summary>키가 있는지(값이 하나도 없는 표지 키 포함). 구현이 없으면 값 이름이 있는 키만 있는 것으로 본다.</summary>
+    bool KeyExists(string hive, string view, string key) => GetValueNames(hive, view, key).Count > 0;
 }
 
 public interface IRegistryWriter
@@ -135,6 +138,41 @@ public interface IArtifactStore
 {
     /// <summary>backup\&lt;sessionId&gt;\&lt;itemId&gt; 아래에 저장하고 상대 경로와 SHA-256을 돌려준다.</summary>
     BackupArtifact Save(string sessionId, string itemId, string kind, ReadOnlySpan<byte> content);
+}
+
+// --- 외부 도구 ---
+
+/// <summary>모듈이 실행할 수 있는 고정 외부 명령. 명령줄은 어댑터가 절대 경로와 고정 인수로 만들며 모듈은 문자열을 넘기지 않는다(M-7).</summary>
+public enum ExternalTool
+{
+    /// <summary>배달 최적화 캐시 삭제(Delete-DeliveryOptimizationCache -Force).</summary>
+    DeliveryOptimizationClear,
+
+    /// <summary>DISM /Online /Cleanup-Image /AnalyzeComponentStore (읽기 전용 분석).</summary>
+    DismAnalyzeComponentStore,
+
+    /// <summary>DISM /Online /Cleanup-Image /StartComponentCleanup. 강제 종료하면 서비싱 상태가 위험하므로 시간이 지나도 끝내지 않는다.</summary>
+    DismStartComponentCleanup,
+}
+
+/// <param name="ExitCode">종료 코드. 시간 초과로 기다리기를 멈췄거나 시작하지 못했으면 null.</param>
+/// <param name="TimedOut">제한 시간이 지나 기다리기를 멈췄다.</param>
+/// <param name="Output">표준 출력(영어 고정). 길이는 어댑터가 제한한다.</param>
+public sealed record ToolRunResult(int? ExitCode, bool TimedOut, string Output);
+
+public interface IExternalToolRunner
+{
+    /// <summary>고정 명령 하나를 실행하고 <paramref name="timeout"/>까지 기다린다. 시작하지 못하면 예외를 던진다.</summary>
+    Task<ToolRunResult> RunAsync(ExternalTool tool, TimeSpan timeout, CancellationToken ct);
+}
+
+/// <summary>실행기를 연결하지 않은 호스트용. 호출하면 예외를 던진다.</summary>
+public sealed class UnsupportedToolRunner : IExternalToolRunner
+{
+    public static readonly UnsupportedToolRunner Instance = new();
+
+    public Task<ToolRunResult> RunAsync(ExternalTool tool, TimeSpan timeout, CancellationToken ct) =>
+        throw new NotSupportedException("외부 도구 실행기가 연결되지 않았습니다.");
 }
 
 // --- 정책 ---

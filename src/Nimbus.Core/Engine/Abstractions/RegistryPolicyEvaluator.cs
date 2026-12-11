@@ -21,6 +21,11 @@ public sealed class RegistryPolicyEvaluator : IPolicyEvaluator
                 Core.EvaluateRegistryKey(target.Hive + "\\" + target.Key),
             TargetType.Service when target.ServiceName is not null => PolicyEvaluator.EvaluateService(target.ServiceName),
             TargetType.ScheduledTask when target.TaskPath is not null => PolicyEvaluator.EvaluateScheduledTask(target.TaskPath),
+            // 정리 모듈의 고정 대상. 파일 집합은 컴파일된 허용 루트 이름이면서 범위가 맞아야 하고(L2), 명령형 대상은 F-03 고정 이름만 통과한다.
+            TargetType.FileSet when Enum.TryParse<AllowedRootId>(target.Key, false, out var root)
+                && AllowedRootCatalog.IsMachineScope(root) == (scope == ChangeScope.Machine) => Nimbus.Core.Policy.PolicyDecision.Allowed,
+            TargetType.SystemParameter when scope == ChangeScope.Machine && target.Key is "DeliveryOptimization" or "ComponentStore" =>
+                Nimbus.Core.Policy.PolicyDecision.Allowed,
             _ => Nimbus.Core.Policy.PolicyDecision.Deny("Policy.UnsupportedTarget"),
         };
 

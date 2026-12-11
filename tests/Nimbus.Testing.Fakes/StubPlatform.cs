@@ -6,12 +6,82 @@ namespace Nimbus.Testing.Fakes;
 // 파일·레지스트리 외 플랫폼 객체의 최소 스텁. 아무것도 하지 않거나 고정 값을 돌려준다.
 // 필요한 모듈 테스트는 이 클래스를 상속하지 않고 직접 구현해 컨텍스트에 끼운다.
 
+/// <summary>서비스 페이크. 등록한 서비스의 실행 상태를 기억하고 중지·시작 호출과 실패 주입을 지원한다. 등록하지 않은 서비스는 조회 결과가 null이다.</summary>
 public sealed class StubServices : IServiceReader, IServiceController
 {
-    public ServiceConfig? QueryConfig(string serviceName) => null;
-    public void ChangeStartType(string serviceName, string startType) { }
-    public void Start(string serviceName) { }
-    public void Stop(string serviceName) { }
+    private readonly Dictionary<string, ServiceConfig> _services = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>호출 순서 기록("stop:wuauserv"). 파일 삭제 등 다른 페이크와 같은 목록을 쓰려면 <see cref="EventSink"/>를 지정한다.</summary>
+    public List<string> Calls { get; } = [];
+    public List<string>? EventSink { get; set; }
+
+    /// <summary>호출하면 예외를 던질 서비스 이름.</summary>
+    public HashSet<string> ThrowOnStop { get; } = new(StringComparer.OrdinalIgnoreCase);
+    public HashSet<string> ThrowOnStart { get; } = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>중지 요청을 받아도 계속 실행 중인 서비스 이름(중지 시간 초과 시험).</summary>
+    public HashSet<string> NeverStops { get; } = new(StringComparer.OrdinalIgnoreCase);
+
+    public StubServices AddService(string name, bool running, string startType = "Manual")
+    {
+        _services[name] = new ServiceConfig(startType, false, false, running, "");
+        return this;
+    }
+
+    public bool IsRunning(string name) => _services.TryGetValue(name, out var c) && c.IsRunning;
+    public string? StartTypeOf(string name) => _services.TryGetValue(name, out var c) ? c.StartType : null;
+
+    public ServiceConfig? QueryConfig(string serviceName) => _services.GetValueOrDefault(serviceName);
+    public void ChangeStartType(string serviceName, string startType) => Record("changeStartType", serviceName);
+
+    public void Start(string serviceName)
+    {
+        Record("start", serviceName);
+        if (ThrowOnStart.Contains(serviceName)) throw new InvalidOperationException("injected start failure");
+        if (_services.TryGetValue(serviceName, out var c)) _services[serviceName] = c with { IsRunning = true };
+    }
+
+    public void Stop(string serviceName)
+    {
+        Record("stop", serviceName);
+        if (ThrowOnStop.Contains(serviceName)) throw new InvalidOperationException("injected stop failure");
+        if (!NeverStops.Contains(serviceName) && _services.TryGetValue(serviceName, out var c)) _services[serviceName] = c with { IsRunning = false };
+    }
+
+    private void Record(string verb, string name)
+    {
+        Calls.Add($"{verb}:{name}");
+        EventSink?.Add($"{verb}:{name}");
+    }
+}
+
+/// <summary>외부 도구 실행기 페이크. 도구별로 정해 둔 결과를 돌려주고 실행한 도구와 제한 시간을 기록한다.</summary>
+public sealed class FakeToolRunner : IExternalToolRunner
+{
+    private readonly Dictionary<ExternalTool, Func<ToolRunResult>> _results = [];
+
+    public List<(ExternalTool Tool, TimeSpan Timeout)> Runs { get; } = [];
+    public List<string>? EventSink { get; set; }
+
+    public FakeToolRunner Returns(ExternalTool tool, int exitCode, string output = "") =>
+        Set(tool, () => new ToolRunResult(exitCode, false, output));
+
+    public FakeToolRunner TimesOut(ExternalTool tool) => Set(tool, () => new ToolRunResult(null, true, ""));
+
+    public FakeToolRunner Throws(ExternalTool tool) => Set(tool, () => throw new InvalidOperationException("injected tool failure"));
+
+    private FakeToolRunner Set(ExternalTool tool, Func<ToolRunResult> result)
+    {
+        _results[tool] = result;
+        return this;
+    }
+
+    public Task<ToolRunResult> RunAsync(ExternalTool tool, TimeSpan timeout, CancellationToken ct)
+    {
+        Runs.Add((tool, timeout));
+        EventSink?.Add($"run:{tool}");
+        return Task.FromResult(_results.TryGetValue(tool, out var r) ? r() : new ToolRunResult(0, false, ""));
+    }
 }
 
 public sealed class StubTasks : ITaskSchedulerReader, ITaskSchedulerWriter

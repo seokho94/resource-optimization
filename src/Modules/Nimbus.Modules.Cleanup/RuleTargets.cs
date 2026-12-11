@@ -7,7 +7,7 @@ using Nimbus.Engine.Model;
 namespace Nimbus.Modules.Cleanup;
 
 /// <summary>
-/// 정리 규칙(F-02·F-05)을 정리 대상으로 바꾼다. 사용자 범위 규칙만 다룬다(시스템 범위 규칙은 상승 작업자 몫).
+/// 정리 규칙(F-02·F-05)을 정리 대상으로 바꾼다. 사용자 범위 규칙은 UI·예약 호스트, 시스템 범위 규칙은 상승 작업자(UI는 크기 추정용)가 다룬다.
 /// 대상 참조: <c>Key</c> = 허용 루트 이름, <c>ValueName</c> = 규칙 ID, <c>View</c> = 프로필 폴더 이름(프로필 규칙만).
 /// </summary>
 internal static class RuleTargets
@@ -17,10 +17,18 @@ internal static class RuleTargets
     {
         var targets = new List<CleanupTarget>();
         var osBuild = ParseBuild(ctx.Environment.OsBuild);
-        foreach (var rule in rules.Rules.Where(r => r.ModuleId == moduleId && r.Scope == "user"))
+        foreach (var rule in rules.Rules.Where(r => r.ModuleId == moduleId))
         {
             ct.ThrowIfCancellationRequested();
-            if (!Enum.TryParse<AllowedRootId>(rule.Root, false, out var root) || AllowedRootCatalog.IsMachineScope(root))
+            if (!Enum.TryParse<AllowedRootId>(rule.Root, false, out var root))
+            {
+                continue;
+            }
+
+            // 규칙 범위와 루트가 어긋나는 규칙, 이 호스트가 지울 수 없는 범위의 규칙은 대상으로 만들지 않는다.
+            var scope = rule.Scope == "machine" ? ChangeScope.Machine : ChangeScope.User;
+            if (rule.Scope is not ("user" or "machine") || AllowedRootCatalog.IsMachineScope(root) != (scope == ChangeScope.Machine)
+                || !HostHandles(ctx.Host, scope))
             {
                 continue;
             }
@@ -38,20 +46,28 @@ internal static class RuleTargets
 
             if (rule.Profiles is null)
             {
-                targets.Add(Create(rule, root, null));
+                targets.Add(Create(rule, root, null, scope));
                 continue;
             }
 
             foreach (var profile in DetectProfiles(rule.Profiles, entries))
             {
-                targets.Add(Create(rule, root, profile));
+                targets.Add(Create(rule, root, profile, scope));
             }
         }
 
         return targets;
     }
 
-    private static CleanupTarget Create(CleanupRule rule, AllowedRootId root, string? profile)
+    /// <summary>UI는 시스템 범위 대상도 크기 추정을 위해 만들고, 상승 작업자는 시스템 범위만, 예약 호스트는 사용자 범위만 다룬다.</summary>
+    internal static bool HostHandles(HostKind host, ChangeScope scope) => host switch
+    {
+        HostKind.Elevated => scope == ChangeScope.Machine,
+        HostKind.Ui => true,
+        _ => scope == ChangeScope.User,
+    };
+
+    private static CleanupTarget Create(CleanupRule rule, AllowedRootId root, string? profile, ChangeScope scope)
     {
         var prefixes = rule.Paths
             .Select(p => Split(rule.Profiles?.Base).Concat(Split(profile is null ? p : p.Replace("{profile}", profile, StringComparison.Ordinal))).ToArray())
@@ -67,7 +83,10 @@ internal static class RuleTargets
             rule.DefaultSelected,
             rule.RequiresClosed?.ProcessNames ?? [],
             rule.RequiresClosed?.LockFiles ?? [],
-            (all, now, _) => Collect(rule.Filters, prefixes, all, now, root is AllowedRootId.UserTemp));
+            (all, now, _) => Collect(rule.Filters, prefixes, all, now, root is AllowedRootId.UserTemp or AllowedRootId.WindowsTemp))
+        {
+            Scope = scope,
+        };
     }
 
     /// <summary>규칙 경로 아래 파일 중 필터를 통과한 것만 고른다. 재분석 지점·하드 링크·폴더·'..' 경로는 후보가 되지 못한다.</summary>

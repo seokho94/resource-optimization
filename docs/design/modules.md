@@ -589,6 +589,19 @@ feature-spec 2.2절 예외 표를 그대로 따르며, 구현 매핑은 다음�
 
 Chromium 문서(https://chromium.googlesource.com/chromium/src/+/main/docs/user_data_dir.md)는 2026-12-11에 접속하지 못했다(DNS 실패). Edge 정책 문서(https://learn.microsoft.com/en-us/deployedge/microsoft-edge-policies/userdatadir)는 기본 경로 문자열을 담고 있지 않다(`edge://version`에서 확인하라고만 안내).
 
+#### 3.1.11 구현 메모(시스템 범위: F-02 시스템 TEMP·WER, F-03, RO-58)
+
+- **F-02 시스템 범위**: `TempCleanupModule` 기술자를 `Scopes = Both`, `AllowedHosts = Ui | Elevated | Scheduled`로 넓혔다. 규칙 `temp.system`(WindowsTemp), `wer.machine`(WerMachine, 정의 파일에 추가, 최소 경과 168시간)은 `ScanItem.Scope = Machine`이다. 호스트별 대상: 상승 작업자는 시스템 범위만, 예약 호스트는 사용자 범위만, UI는 둘 다 만든다(UI의 시스템 항목은 크기 추정용이며 폴더를 못 읽으면 크기 없는 항목 + `E_ACCESS_DENIED` 이슈).
+- **UI 직접 실행 차단**: 적용·캡처·확인은 `change.Scope == ctx.Scope`이고 시스템 범위는 반드시 `HostKind.Elevated`, 사용자 범위는 상승 호스트가 아닐 때만 진행한다. 다시 만든 대상의 범위가 변경 요청과 다르면 `E_NOT_PERMITTED_IN_HOST`. UI는 시스템 범위 항목을 `ApplyBatch`로만 보낸다(`ModuleOrchestrator`가 이미 그렇게 나눈다).
+- **F-03 `UpdateCacheModule`**: 기술자 `Machine`, `Required`, 위험도 중, `Ui | Elevated`, `LockedOnManagedPc`, 순서 120. 위험도 중(구성 요소 정리) 때문에 예약 불가라 `Scheduled`를 뺐다(3.1.1의 'DISM 제외 예약'은 모듈 단위 불변식과 맞지 않아 보류). 대상 3개는 고정이다: `update.download`(FileSet/UpdateDownload), `update.deliveryoptimization`·`update.componentstore`(SystemParameter, 키 `DeliveryOptimization`·`ComponentStore`). 정책 평가기(`RegistryPolicyEvaluator`)는 이 두 유형을 범위·루트가 맞을 때만 허용한다.
+- **서비스 순서(원자 그룹)**: ① `wuauserv`·`bits`의 실행 상태 읽기 → ② 실행 중인 서비스가 있으면 복구 플래그 `pending-<세션>.json`을 먼저 쓴다(쓰기 실패 시 서비스를 건드리지 않고 `E_JOURNAL_WRITE`) → ③ 중지 후 최대 30초 대기(초과 시 `E_TIMEOUT`, 삭제 건너뜀) → ④ `UpdateDownload` 루트 삭제 → ⑤ `finally`에서 원래 실행 중이던 서비스를 다시 시작(삭제 예외·취소·중지 실패 모두 포함) → ⑥ 모두 성공하면 플래그 삭제, 재시작 실패가 있으면 플래그를 남기고 `E_PRECONDITION`/`ServiceRestartFailed`로 실패 보고. 시작 유형은 바꾸지 않는다. 서비스 조작은 `MutationContext`의 `IServiceReader`·`IServiceController`로 한다.
+- **외부 명령**: `IExternalToolRunner`(`MutationContext.ToolRunner`)가 고정 열거형 `ExternalTool` 3개(`DeliveryOptimizationClear`, `DismAnalyzeComponentStore`, `DismStartComponentCleanup`)만 실행한다. 모듈은 명령줄 문자열을 만들지 않는다. Windows 구현 `WindowsExternalToolRunner`는 System32 절대 경로·고정 인수를 쓴다.
+- **시간 제한**: 배달 최적화 10분, DISM 분석 10분, DISM 정리 30분. 제한 시간이 지나면 `ToolRunResult.TimedOut`을 `E_TIMEOUT`(`StillRunningInBackground`) **실패**로 보고한다. 설계 3.1.4의 '강제 종료하지 않음'을 따라 DISM 정리는 시간이 지나도 프로세스를 끝내지 않고 기다리기만 멈춘다(분석·배달 최적화는 끝낸다). DISM 종료 코드 3010은 성공 + 재부팅 필요, 그 밖의 0 아님은 `E_EXTERNAL_TOOL`.
+- **DISM 순서·진행**: 스캔에서는 DISM을 실행하지 않는다. 적용에서 `AnalyzeComponentStore` 출력(영어 고정)의 `Component Store Cleanup Recommended : Yes`일 때만 정리를 실행하고, 단계마다 `ctx.Progress`로 진행을 알린다(0/2, 1/2).
+- **재부팅 대기**: `RebootRequired`·`RebootPending` 키(`IRegistryReader.KeyExists`, 기본 구현은 값 이름 유무)가 있으면 F-03 항목 전부 `RebootPending` 배지·기본 선택 해제, 미리보기에서 제외(`Skipped.RebootPending`), 적용에서도 재확인해 `E_PRECONDITION`. 'wuauserv 실행 중 + WUA `IsBusy`' 검사는 WUA COM이 없어 아직 하지 않았다.
+- **금지 문자열 검사**: `ForbiddenCommandTests`가 모듈·Platform.Windows·Elevated 소스에 `/ResetBase`와 DataStore 경로가 없음을 확인한다(Core의 L1 거부 목록은 막기 위해 갖고 있어 제외).
+- **미연결**: 실제 서비스 제어(`IServiceController`의 Windows 구현은 아직 자리표시자), 파일 어댑터 연결, UI 호스트의 정의 파일 로드는 후속 작업이다. 상승 작업자 레지스트리에는 Cleanup 카탈로그를 등록했다(F-02·F-03이 `ApplyBatch` 대상이 된다).
+
 ---
 
 ### 3.2 시작 프로그램·예약 작업 (F-06 · F-07, F-08 매칭)
