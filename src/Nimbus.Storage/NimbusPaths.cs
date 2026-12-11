@@ -8,6 +8,7 @@ public static class NimbusPaths
     public const string SessionsFolder = "sessions";
     public const string JournalFolder = "journal";
     public const string CorruptFolder = "corrupt";
+    public const string RecoveryFolder = "recovery";
 
     /// <summary>%LocalAppData%\Nimbus\history</summary>
     public static string UserHistoryRoot() => Combine(Environment.SpecialFolder.LocalApplicationData);

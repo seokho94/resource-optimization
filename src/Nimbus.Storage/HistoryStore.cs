@@ -170,6 +170,45 @@ public sealed class HistoryStore
         return result;
     }
 
+    // ---- 복구 필요 플래그 ----
+
+    private string RecoveryFlagPath(string sessionId) =>
+        Path.Combine(_root, NimbusPaths.RecoveryFolder, ValidateId(sessionId) + ".flag");
+
+    /// <summary>중단 세션에 복구 필요 플래그를 세운다. 이미 있으면 그대로 둔다(멱등).</summary>
+    public void MarkRecoveryNeeded(string sessionId)
+    {
+        EnsureRoot();
+        var path = RecoveryFlagPath(sessionId);
+        if (File.Exists(path))
+        {
+            return;
+        }
+
+        var bytes = Encoding.UTF8.GetBytes(_options.TimeProvider.GetUtcNow().ToString("O", CultureInfo.InvariantCulture));
+        AtomicFile.WriteAllBytes(path, bytes, _options.BeforeAtomicCommit);
+    }
+
+    public bool IsRecoveryNeeded(string sessionId) => File.Exists(RecoveryFlagPath(sessionId));
+
+    public IReadOnlyList<string> ListRecoveryFlags()
+    {
+        var dir = Path.Combine(_root, NimbusPaths.RecoveryFolder);
+        return Directory.Exists(dir)
+            ? Directory.EnumerateFiles(dir, "*.flag").Select(f => Path.GetFileNameWithoutExtension(f)).ToList()
+            : [];
+    }
+
+    /// <summary>사용자가 복구를 처리(롤백 또는 무시)한 뒤 플래그를 지운다.</summary>
+    public void ClearRecoveryFlag(string sessionId)
+    {
+        var path = RecoveryFlagPath(sessionId);
+        if (File.Exists(path))
+        {
+            File.Delete(path);
+        }
+    }
+
     // ---- 보존 ----
 
     /// <summary>
