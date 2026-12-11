@@ -13,6 +13,7 @@ public sealed class MemoryRegistry : IRegistryReader, IRegistryWriter
     private static readonly string[] Views = ["64", "32"];
 
     private readonly Dictionary<string, (string Kind, byte[] Data)> _values = [];
+    private readonly Dictionary<string, string> _names = [];
     private readonly FaultInjector _faults;
 
     public MemoryRegistry(FaultInjector? faults = null) => _faults = faults ?? new FaultInjector();
@@ -30,11 +31,18 @@ public sealed class MemoryRegistry : IRegistryReader, IRegistryWriter
     public RegValue GetValue(string hive, string view, string key, string name) =>
         _values.TryGetValue(K(hive, view, key, name), out var v) ? new RegValue(true, v.Kind, v.Data.ToArray()) : new RegValue(false, null, null);
 
+    public IReadOnlyList<string> GetValueNames(string hive, string view, string key)
+    {
+        var prefix = K(hive, view, key, "");
+        return _values.Keys.Where(k => k.StartsWith(prefix, StringComparison.Ordinal)).Select(k => _names[k]).ToArray();
+    }
+
     public void SetValue(string hive, string view, string key, string name, string kind, byte[] data)
     {
         var k = K(hive, view, key, name);
         _faults.BeforeWrite();
         _values[k] = (kind, data.ToArray());
+        _names[k] = name;
         WriteLog.Add($"set:{k}");
     }
 
@@ -49,7 +57,9 @@ public sealed class MemoryRegistry : IRegistryReader, IRegistryWriter
     /// <summary>시드용 설정. 장애 주입·쓰기 기록의 대상이 아니다.</summary>
     public MemoryRegistry Seed(string hive, string view, string key, string name, string kind, byte[] data)
     {
-        _values[K(hive, view, key, name)] = (kind, data.ToArray());
+        var k = K(hive, view, key, name);
+        _values[k] = (kind, data.ToArray());
+        _names[k] = name;
         return this;
     }
 

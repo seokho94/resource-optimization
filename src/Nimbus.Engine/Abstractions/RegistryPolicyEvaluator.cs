@@ -1,0 +1,31 @@
+// 설계 근거: architecture.md 6.2절(L1 거부 → L2 허용 목록). 호스트가 PolicyContext에 넣는 기본 평가기.
+using Nimbus.Core.Paths;
+using Nimbus.Core.Policy;
+using Nimbus.Engine.Model;
+
+namespace Nimbus.Engine.Abstractions;
+
+/// <summary>
+/// 레지스트리 값·서비스·예약 작업 대상을 Nimbus.Core의 L1·L2 규칙으로 평가한다. 지원하지 않는 대상 유형은 거부한다.
+/// 순수 함수이며 파일 경로 대상은 허용 루트 정보가 필요하므로 이 평가기에서 다루지 않는다.
+/// </summary>
+public sealed class RegistryPolicyEvaluator : IPolicyEvaluator
+{
+    private static readonly PolicyEvaluator Core = new(AllowedRootSet.Empty);
+
+    public PolicyVerdict Evaluate(TargetRef target, ChangeScope scope, RiskLevel risk)
+    {
+        Nimbus.Core.Policy.PolicyDecision decision = target.Type switch
+        {
+            TargetType.RegistryValue or TargetType.RegistryKey when target.Hive is not null && target.Key is not null =>
+                Core.EvaluateRegistryKey(target.Hive + "\\" + target.Key),
+            TargetType.Service when target.ServiceName is not null => PolicyEvaluator.EvaluateService(target.ServiceName),
+            TargetType.ScheduledTask when target.TaskPath is not null => PolicyEvaluator.EvaluateScheduledTask(target.TaskPath),
+            _ => Nimbus.Core.Policy.PolicyDecision.Deny("Policy.UnsupportedTarget"),
+        };
+
+        return decision.IsDenied
+            ? new PolicyVerdict(Model.PolicyDecision.Denied, decision.ReasonCode)
+            : new PolicyVerdict(Model.PolicyDecision.Allowed, null);
+    }
+}

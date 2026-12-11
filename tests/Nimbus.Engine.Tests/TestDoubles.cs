@@ -44,6 +44,8 @@ public sealed class FakeRegistry(RecordingWrites log) : IRegistryReader, IRegist
     public RegValue GetValue(string hive, string view, string key, string name) =>
         Values.TryGetValue(K(hive, view, key, name), out var b) ? new RegValue(true, "REG_BINARY", b) : new RegValue(false, null, null);
 
+    public IReadOnlyList<string> GetValueNames(string hive, string view, string key) => [];
+
     public void SetValue(string hive, string view, string key, string name, string kind, byte[] data)
     {
         log.Calls.Add($"set:{K(hive, view, key, name)}");

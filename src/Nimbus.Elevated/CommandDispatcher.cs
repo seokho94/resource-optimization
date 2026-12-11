@@ -17,7 +17,7 @@ public interface IBatchExecutor
 /// 명령 → 모듈 레지스트리 → SessionRunner 경로(architecture.md 3.2.5). IPC 서버가 이미 화이트리스트·seq·토큰을 확인했고,
 /// 여기서는 페이로드 형식과 모듈 허용 여부를 다시 확인한다. 경로를 받는 명령은 없다.
 /// </summary>
-public sealed class CommandDispatcher(ModuleRegistry registry, IBatchExecutor batchExecutor, IProcessInspector inspector)
+public sealed class CommandDispatcher(ModuleRegistry registry, IBatchExecutor batchExecutor, IProcessInspector inspector, IRollbackExecutor? rollbackExecutor = null)
 {
     public async Task<IpcResponse> DispatchAsync(IpcRequest request, Func<IpcProgress, Task> reportProgress, CancellationToken ct)
     {
@@ -27,6 +27,8 @@ public sealed class CommandDispatcher(ModuleRegistry registry, IBatchExecutor ba
                 return QueryInfo(request);
             case IpcCommand.ApplyBatch:
                 return await ApplyBatchAsync(request, reportProgress, ct).ConfigureAwait(false);
+            case IpcCommand.RollbackItems:
+                return await RollbackItemsAsync(request, ct).ConfigureAwait(false);
             default:
                 // M1에서 명령별 처리기를 추가한다. 구현 전 명령은 실행하지 않고 거부한다.
                 return Fail(request, IpcErrorCode.OperationFailed, $"명령 {request.Command}은(는) 아직 지원하지 않습니다.");
@@ -68,6 +70,27 @@ public sealed class CommandDispatcher(ModuleRegistry registry, IBatchExecutor ba
         }
 
         return await batchExecutor.ApplyAsync(payload, registry, reportProgress, ct).ConfigureAwait(false);
+    }
+
+    private async Task<IpcResponse> RollbackItemsAsync(IpcRequest request, CancellationToken ct)
+    {
+        if (rollbackExecutor is null)
+            return Fail(request, IpcErrorCode.OperationFailed, "RollbackItems는 이 작업자에서 지원하지 않습니다.");
+
+        RollbackItemsPayload? payload;
+        try
+        {
+            payload = request.Payload?.Deserialize(NimbusJsonContext.Default.RollbackItemsPayload);
+        }
+        catch (JsonException)
+        {
+            payload = null;
+        }
+
+        if (payload is null || payload.ItemIds.Count == 0 || string.IsNullOrWhiteSpace(payload.SessionId))
+            return Fail(request, IpcErrorCode.InvalidRequest, "RollbackItems 페이로드가 올바르지 않습니다.");
+
+        return await rollbackExecutor.RollbackAsync(payload, registry, ct).ConfigureAwait(false);
     }
 
     private static IpcResponse Fail(IpcRequest request, IpcErrorCode code, string message) =>

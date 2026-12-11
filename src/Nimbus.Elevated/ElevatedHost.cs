@@ -27,7 +27,7 @@ public static class ExitCodes
 /// 상승 작업자 본체. 파이프를 만들고 UI 한 개의 연결을 처리한 뒤 끝난다.
 /// UI 프로세스가 끝나거나 연결 후 요청이 유휴 시간 동안 없으면 스스로 종료한다(architecture.md 3.1).
 /// </summary>
-public sealed class ElevatedHost(IBinaryTrustVerifier verifier, IProcessInspector inspector, ModuleRegistry registry, IBatchExecutor batchExecutor)
+public sealed class ElevatedHost(IBinaryTrustVerifier verifier, IProcessInspector inspector, ModuleRegistry registry, IBatchExecutor batchExecutor, IRollbackExecutor? rollbackExecutor = null)
 {
     public TimeSpan IdleTimeout { get; init; } = TimeSpan.FromSeconds(60);
     public TimeSpan ConnectTimeout { get; init; } = TimeSpan.FromSeconds(60);
@@ -53,7 +53,7 @@ public sealed class ElevatedHost(IBinaryTrustVerifier verifier, IProcessInspecto
         using Process parent = Process.GetProcessById(launch.UiProcessId);
         Task parentExit = WatchParentAsync(parent, cts);
 
-        var dispatcher = new CommandDispatcher(registry, batchExecutor, inspector);
+        var dispatcher = new CommandDispatcher(registry, batchExecutor, inspector, rollbackExecutor);
         using var server = new IpcServer(new IpcServerOptions
         {
             PipeName = launch.PipeName,
