@@ -994,6 +994,12 @@ F-17 복원 항목만 롤백 대상(서비스 시작 유형·정책 값 원복, 
 | CPU 목록에 없음 | '목록 업데이트 필요 — PC 상태 검사 앱으로 확인' |
 | 이벤트 로그 채널 비활성 | boot 타일 '기록 없음', 로그를 켜지 않음 |
 
+#### 3.7.7a 구현 메모: 상태 스냅숏(RO-60, F-16 요약·F-22 안정성·F-18 데이터)
+
+- `Nimbus.Modules.Health`의 `HealthSnapshotCollector`가 디스크 여유(`ISystemStatsReader`), 메모리, 업타임, 시작 프로그램 수(Run 키 중 StartupApproved로 '사용 안 함'이 아닌 것), 최근 30일 이벤트 건수(예기치 않은 종료·디스크 오류·앱 충돌)를 모은 `HealthSnapshot`을 만든다. 이벤트 로그를 읽지 못하면 해당 건수는 0이 아니라 null이다.
+- 적용 전후 스냅숏은 `SessionRecord.Health`(`HealthSnapshotPair`)에 저장하고(`history.schema.json`의 `health`), `HealthSnapshotDiff.Compare`가 After - Before를 계산한다. 나빠진 값도 그대로 음수·양수로 둔다(UX-2).
+- IHealthCollector 타일 수집기 묶음(타임아웃·등급)과 UI 연결은 이 작업에 포함하지 않았다.
+
 #### 3.7.8 테스트 방법
 
 - 단위: 수집기 페이크로 한 수집기 예외·시간 초과 시 다른 타일 결과 유지, 등급 경계값(10% 직전·직후), 감지 실패 시 관리되는 PC 판정, Windows 11에서 F-17 모듈 비활성.
