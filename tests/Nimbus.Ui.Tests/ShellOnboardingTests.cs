@@ -134,7 +134,8 @@ public sealed class ShellOnboardingTests : IDisposable
 
         shell.SelectedNavigation = shell.Navigation[3];
         Assert.Equal(PageId.Privacy, shell.CurrentPage);
-        Assert.True(shell.IsPlaceholderPage);
+        Assert.False(shell.IsPlaceholderPage);
+        Assert.True(shell.IsPrivacyPage);
         Assert.Equal("프라이버시", shell.CurrentTitle);
         Assert.Null(shell.SelectedFooterNavigation);
 

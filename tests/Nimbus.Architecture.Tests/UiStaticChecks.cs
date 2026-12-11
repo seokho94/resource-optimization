@@ -64,6 +64,18 @@ internal static class UiStaticChecks
         }
     }
 
+    // Run.Text의 기본 바인딩은 TwoWay라, 읽기 전용 인덱서(LocalizationService[...])에 붙이면 시작할 때 XamlParseException으로 죽는다.
+    public static IEnumerable<string> FindTwoWayRunBindings(string xaml, string label)
+    {
+        foreach (var e in Parse(xaml).Descendants().Where(e => e.Name.LocalName == "Run"))
+        {
+            var text = e.Attributes().FirstOrDefault(a => a.Name.LocalName == "Text")?.Value;
+            if (text is null || !text.StartsWith("{Binding", StringComparison.Ordinal)) continue;
+            if (text.Contains("Mode=OneWay", StringComparison.Ordinal) || text.Contains("Mode=OneTime", StringComparison.Ordinal)) continue;
+            yield return $"{label}: <Run Text=\"{text}\"> (줄 {Line(e)}) Mode=OneWay가 없다";
+        }
+    }
+
     public static IEnumerable<string> FindForbiddenPhrases(IEnumerable<(string Where, string Text)> strings)
     {
         foreach (var (where, text) in strings)
