@@ -16,6 +16,7 @@
     <Project Path="tools/Nimbus.DevCli/Nimbus.DevCli.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/Nimbus.Architecture.Tests/Nimbus.Architecture.Tests.csproj" />
     <Project Path="tests/Nimbus.Core.Tests/Nimbus.Core.Tests.csproj" />
     <Project Path="tests/Nimbus.Elevated.Tests/Nimbus.Elevated.Tests.csproj" />
     <Project Path="tests/Nimbus.Engine.Generators.Tests/Nimbus.Engine.Generators.Tests.csproj" />

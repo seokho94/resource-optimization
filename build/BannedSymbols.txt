@@ -1,0 +1,4 @@
+M:System.Diagnostics.Process.Start(System.String);무검증 Process.Start 금지: 경로·서명 검증을 거친 래퍼(Platform.Windows)를 쓸 것
+M:System.Diagnostics.Process.Start(System.String,System.String);무검증 Process.Start 금지: 경로·서명 검증을 거친 래퍼(Platform.Windows)를 쓸 것
+M:System.Diagnostics.Process.Start(System.Diagnostics.ProcessStartInfo);무검증 Process.Start 금지: 경로·서명 검증을 거친 래퍼(Platform.Windows)를 쓸 것
+M:System.Diagnostics.Process.Start(System.String,System.Collections.Generic.IEnumerable{System.String});무검증 Process.Start 금지: 경로·서명 검증을 거친 래퍼(Platform.Windows)를 쓸 것

@@ -1,0 +1,9 @@
+M:System.Reflection.Assembly.Load(System.String);상승 프로세스는 동적 어셈블리 로드 금지
+M:System.Reflection.Assembly.Load(System.Reflection.AssemblyName);상승 프로세스는 동적 어셈블리 로드 금지
+M:System.Reflection.Assembly.Load(System.Byte[]);상승 프로세스는 동적 어셈블리 로드 금지
+M:System.Reflection.Assembly.Load(System.Byte[],System.Byte[]);상승 프로세스는 동적 어셈블리 로드 금지
+M:System.Reflection.Assembly.LoadFrom(System.String);상승 프로세스는 동적 어셈블리 로드 금지
+M:System.Reflection.Assembly.LoadFile(System.String);상승 프로세스는 동적 어셈블리 로드 금지
+M:System.Reflection.Assembly.UnsafeLoadFrom(System.String);상승 프로세스는 동적 어셈블리 로드 금지
+M:System.Runtime.Loader.AssemblyLoadContext.LoadFromAssemblyPath(System.String);상승 프로세스는 동적 어셈블리 로드 금지
+M:System.Runtime.Loader.AssemblyLoadContext.LoadFromStream(System.IO.Stream);상승 프로세스는 동적 어셈블리 로드 금지
