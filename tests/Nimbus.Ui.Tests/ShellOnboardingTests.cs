@@ -132,11 +132,22 @@ public sealed class ShellOnboardingTests : IDisposable
             shell.Navigation.Select(n => n.Page));
         Assert.Equal(PageId.Settings, Assert.Single(shell.FooterNavigation).Page);
 
+        shell.SelectedNavigation = shell.Navigation[3];
+        Assert.Equal(PageId.Privacy, shell.CurrentPage);
+        Assert.True(shell.IsPlaceholderPage);
+        Assert.Equal("프라이버시", shell.CurrentTitle);
+        Assert.Null(shell.SelectedFooterNavigation);
+
+        // 정리·시작 프로그램은 화면이 있어 자리 표시가 아니다.
+        shell.SelectedNavigation = shell.Navigation[1];
+        Assert.False(shell.IsPlaceholderPage);
+        Assert.True(shell.IsCleanupPage);
+
         shell.SelectedNavigation = shell.Navigation[2];
         Assert.Equal(PageId.Startup, shell.CurrentPage);
-        Assert.True(shell.IsPlaceholderPage);
+        Assert.False(shell.IsPlaceholderPage);
+        Assert.True(shell.IsStartupPage);
         Assert.Equal("시작 프로그램", shell.CurrentTitle);
-        Assert.Null(shell.SelectedFooterNavigation);
     }
 
     [Fact]

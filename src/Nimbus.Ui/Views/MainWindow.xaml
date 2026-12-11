@@ -374,6 +374,59 @@
                      Visibility="{Binding IsPlaceholderPage, Converter={StaticResource BoolToVisibility}}"
                      Text="{Binding [Page_Placeholder], Source={x:Static loc:LocalizationService.Instance}}" />
 
+          <!-- S-08 시작 프로그램 관리 -->
+          <Grid DataContext="{Binding StartupApps}" MaxWidth="900" HorizontalAlignment="Left"
+                Visibility="{Binding DataContext.IsStartupPage, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolToVisibility}}">
+            <Grid.RowDefinitions>
+              <RowDefinition Height="Auto" />
+              <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+            <StackPanel Orientation="Horizontal">
+              <RadioButton GroupName="StartupTab" Margin="0,0,16,8" FontSize="16" IsChecked="{Binding IsAppsTab, Mode=OneWay}"
+                           Checked="OnStartupAppsTab" Content="{Binding [Startup_Tab_Apps], Source={x:Static loc:LocalizationService.Instance}}" />
+              <RadioButton GroupName="StartupTab" Margin="0,0,16,8" FontSize="16" IsChecked="{Binding IsScheduledTab, Mode=OneWay}"
+                           Checked="OnStartupScheduledTab" Content="{Binding [Startup_Tab_Scheduled], Source={x:Static loc:LocalizationService.Instance}}" />
+            </StackPanel>
+            <StackPanel Grid.Row="1" Visibility="{Binding IsScheduledTab, Converter={StaticResource BoolToVisibility}}">
+              <TextBlock FontSize="16" TextWrapping="Wrap" Text="{Binding [Startup_Scheduled_Placeholder], Source={x:Static loc:LocalizationService.Instance}}" />
+            </StackPanel>
+            <DockPanel Grid.Row="1" Visibility="{Binding IsAppsTab, Converter={StaticResource BoolToVisibility}}">
+              <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,8">
+                <Button Margin="0,0,8,0" Command="{Binding SortByImpactCommand}" Content="{Binding [Startup_SortImpact], Source={x:Static loc:LocalizationService.Instance}}" />
+                <Button Margin="0,0,8,0" Command="{Binding SortByNameCommand}" Content="{Binding [Startup_SortName], Source={x:Static loc:LocalizationService.Instance}}" />
+                <Button Margin="0,0,8,0" Command="{Binding RefreshCommand}" Content="{Binding [Startup_Refresh], Source={x:Static loc:LocalizationService.Instance}}" />
+                <Button Command="{Binding UndoCommand}" Content="{Binding [Startup_Undo], Source={x:Static loc:LocalizationService.Instance}}" />
+              </StackPanel>
+              <TextBlock DockPanel.Dock="Top" Margin="0,0,0,8" FontSize="16" TextWrapping="Wrap" Text="{Binding Message}"
+                         Visibility="{Binding HasMessage, Converter={StaticResource BoolToVisibility}}" AutomationProperties.LiveSetting="Polite" />
+              <TextBlock DockPanel.Dock="Top" FontSize="16" Text="{Binding [Startup_Empty], Source={x:Static loc:LocalizationService.Instance}}"
+                         Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVisibility}}" />
+              <ListBox ItemsSource="{Binding Items}" HorizontalContentAlignment="Stretch">
+                <ListBox.ItemTemplate>
+                  <DataTemplate>
+                    <Grid Margin="0,4">
+                      <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                      </Grid.ColumnDefinitions>
+                      <StackPanel>
+                        <TextBlock FontSize="16" FontWeight="SemiBold" Text="{Binding Name}" />
+                        <TextBlock FontSize="14" Text="{Binding PublisherText}" />
+                        <TextBlock FontSize="14" Text="{Binding Location}" />
+                        <TextBlock FontSize="14" Text="{Binding ImpactText}" />
+                      </StackPanel>
+                      <ToggleButton Grid.Column="1" VerticalAlignment="Center" MinWidth="72"
+                                    IsChecked="{Binding IsEnabled, Mode=OneWay}" IsEnabled="{Binding CanToggle}"
+                                    Command="{Binding DataContext.ToggleCommand, RelativeSource={RelativeSource AncestorType=ListBox}}"
+                                    CommandParameter="{Binding}" Content="{Binding [Startup_Disable], Source={x:Static loc:LocalizationService.Instance}}"
+                                    AutomationProperties.Name="{Binding Name}" />
+                    </Grid>
+                  </DataTemplate>
+                </ListBox.ItemTemplate>
+              </ListBox>
+            </DockPanel>
+          </Grid>
+
           <!-- 설정 -->
           <ScrollViewer VerticalScrollBarVisibility="Auto"
                         Visibility="{Binding IsSettingsSelected, Converter={StaticResource BoolToVisibility}}">
