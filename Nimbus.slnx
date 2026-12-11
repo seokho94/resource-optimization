@@ -1,5 +1,6 @@
 <Solution>
   <Folder Name="/src/">
+    <Project Path="src/Modules/Nimbus.Modules.AppUpdate/Nimbus.Modules.AppUpdate.csproj" />
     <Project Path="src/Modules/Nimbus.Modules.Startup/Nimbus.Modules.Startup.csproj" />
     <Project Path="src/Modules/Nimbus.Modules.Health/Nimbus.Modules.Health.csproj" />
     <Project Path="src/Modules/Nimbus.Modules.Cleanup/Nimbus.Modules.Cleanup.csproj" />
