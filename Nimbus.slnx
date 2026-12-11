@@ -16,6 +16,7 @@
     <Project Path="tests/Nimbus.Core.Tests/Nimbus.Core.Tests.csproj" />
     <Project Path="tests/Nimbus.Engine.Tests/Nimbus.Engine.Tests.csproj" />
     <Project Path="tests/Nimbus.Ipc.Tests/Nimbus.Ipc.Tests.csproj" />
+    <Project Path="tests/Nimbus.Platform.Windows.Tests/Nimbus.Platform.Windows.Tests.csproj" />
     <Project Path="tests/Nimbus.Modules.Tests/Nimbus.Modules.Tests.csproj" />
     <Project Path="tests/Nimbus.Storage.Tests/Nimbus.Storage.Tests.csproj" />
     <Project Path="tests/Nimbus.Testing.Fakes/Nimbus.Testing.Fakes.csproj" />
