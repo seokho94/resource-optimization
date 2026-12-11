@@ -122,6 +122,35 @@ devcli startup cleanup-machine --name NimbusDevDummy.manual1
 
 - [ ] `HKLM\...\Run`과 `...\StartupApproved\Run`에서 `NimbusDevDummy.*` 값이 남아 있지 않다.
 
+## 7. F-22 관리되는 PC·에디션 감지, F-21 복원 지점
+
+### 7.1 감지 결과 출력(읽기 전용, 일반 권한 터미널)
+
+```powershell
+devcli env detect
+```
+
+- [ ] `[신호별 조회]`에 도메인 가입·Entra ID 가입·MDM 등록·그룹 정책 이력이 각각 `예`/`아니요`로 나온다.
+- [ ] `[판정 결과]`의 `관리되는 PC`가 신호와 맞다. 신호가 하나라도 `예`면 `예`이고 `근거`에 해당 항목(`Domain`, `EntraJoined`, `MdmEnrolled`, `GroupPolicy`)이 나온다.
+- [ ] 에디션(`Core`=Home, `Professional`, `Enterprise` 등)과 빌드가 `winver`·설정 앱과 일치한다.
+- [ ] 개인 PC(가입·등록 없음)에서는 `관리되는 PC: 아니요`, `근거: None`이다. 회사·학교 계정을 연결한 PC에서는 `MdmEnrolled`나 `EntraJoined`가 나오는지 가능하면 한 번 확인한다.
+- [ ] 어느 신호라도 `조회 실패`로 나오면 판정은 `예`이고 `근거`에 `DetectionFailed`가 포함된다(P-6).
+
+### 7.2 복원 지점 정책(관리자 권한 터미널)
+
+```powershell
+devcli restore-point check
+```
+
+복원 지점을 **실제로 만든다**(설명 `Nimbus DevCli 확인`). 시스템 보호가 켜진 PC에서 실행한다.
+
+- [ ] 처음 실행: `결과 Created`, `순번`이 0이 아니다. 시스템 복원(`rstrui.exe`) 목록에 지점이 보인다.
+- [ ] 24시간 안에 다시 실행: `결과 NeedsUserConfirmation`, `건너뜀 사유 FrequencyLimited`, 선택지 `UseRecentRestorePoint, ContinueWithoutRestorePoint, Cancel`. 빈도 제한 레지스트리 값(`SystemRestorePointCreationFrequency`)은 바꾸지 않는다.
+- [ ] 시스템 보호를 끈 드라이브(제어판 → 시스템 보호)에서 실행: `NeedsUserConfirmation`, `SystemProtectionDisabled`, 선택지 `EnableSystemProtection, ContinueWithoutRestorePoint, Cancel`. 확인 후 시스템 보호를 원래대로 되돌린다.
+- [ ] 일반 권한 터미널에서 실행하면 실패 사유(`Failed`)와 선택지 `ContinueWithoutRestorePoint, Cancel`이 나온다.
+
+> 빈도 제한 판정은 'API 성공 + 순번 0'을 근거로 한다. 이 응답이 Windows 빌드별로 다른지는 위 두 번째 항목 결과로 확인하고, 다르면 결과란에 빌드와 출력 값을 적는다.
+
 ## 결과
 
 - 통과 / 실패 / 보류:
