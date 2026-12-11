@@ -5,6 +5,10 @@
     <IsAotCompatible>true</IsAotCompatible>
   </PropertyGroup>
   <ItemGroup>
+    <!-- O-3: 가져오기 테이블 DLL도 System32에서만 로드(DLL 하이재킹 방어). 검사: build/verify-pe-flags.ps1 -->
+    <LinkerArg Include="/DEPENDENTLOADFLAG:0x800" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\Nimbus.Core\Nimbus.Core.csproj" />
     <ProjectReference Include="..\Nimbus.Platform.Windows\Nimbus.Platform.Windows.csproj" />
     <ProjectReference Include="..\Nimbus.Engine\Nimbus.Engine.csproj" />

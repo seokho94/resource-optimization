@@ -102,6 +102,12 @@ try {
         $global:LASTEXITCODE = 0
     }
 
+    Invoke-Step 'pe-flags' {
+        # O-3: AOT exe의 DependentLoadFlags(0x800) 검사
+        & (Join-Path $PSScriptRoot 'verify-pe-flags.ps1') -PublishRoot (Join-Path $artifacts 'publish') -Rid $rid
+        if ($LASTEXITCODE -ne 0) { throw 'DependentLoadFlags 검사 실패' }
+    }
+
     Invoke-Step 'manifest' {
         foreach ($t in $publishTargets) {
             & (Join-Path $PSScriptRoot 'new-trust-manifest.ps1') -PublishDir (Join-Path $artifacts "publish\$($t.Name)\release_$rid")

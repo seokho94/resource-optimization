@@ -41,7 +41,7 @@
 **항목별 메모**
 
 - PoC 3은 자동 테스트가 메모리 레지스트리로 같은 로직을 확인하지만, UAC·파이프 ACL·부모 종료 시 작업자 종료 같은 OS 동작은 실기가 아니면 확인되지 않는다.
-- **O-3(`/DEPENDENTLOADFLAG` 링커 전달)**은 ADR-001이 'M0 PoC에서 그대로 확인'하기로 한 항목이다. 이 보고서 작성 시점에 `.csproj`·빌드 스크립트에서 해당 설정이나 확인 기록을 찾지 못했다. 미확인으로 둔다.
+- **O-3(`/DEPENDENTLOADFLAG` 링커 전달)**은 ADR-001이 'M0 PoC에서 그대로 확인'하기로 한 항목이다. RO-52(2026-12-11)에서 `Nimbus.Elevated`·`Nimbus.Scheduled` csproj에 `<LinkerArg Include="/DEPENDENTLOADFLAG:0x800" />`를 추가하고, `build/verify-pe-flags.ps1`(build.ps1 `pe-flags` 단계)이 산출 exe의 Load Config `DependentLoadFlags`가 0x800인지 검사하게 했다. **적용 여부의 실행 결과는 6장 참고(이 PC에 .NET SDK가 없어 미실행)**.
 
 ---
 
@@ -99,3 +99,18 @@
 8. 위 결과로 이 보고서의 2·3·4장 '미측정'·'보류'를 갱신하고 M0 완료를 선언한다. 미통과 항목이 남으면 M1에 들어가지 않고 해당 항목의 대안을 먼저 결정한다.
 
 M1(기능 구현·화면 S-01~S-16)은 사용자가 따로 요청하기로 했으므로 이 보고서에서 계획하지 않는다.
+
+---
+
+## 6. 빌드·테스트 실행 기록 (RO-52)
+
+| 날짜 | 명령 | 결과 |
+|---|---|---|
+| 2026-12-11 | `pwsh build/build.ps1` | **미실행** — 작업 PC에 .NET SDK(`dotnet`)가 없다(PATH·`C:\Program Files\dotnet`·사용자 폴더 모두 확인). 빌드·전체 테스트 통과 여부는 확인하지 못했다. SDK 10.0.100 이상이 있는 PC에서 실행해 이 표를 채운다 |
+| 2026-12-11 | `pwsh build/verify-pe-flags.ps1 -Path <exe>` (검사기 자체 동작 확인) | 실행함. 설치된 `pwsh.exe`(DependentLoadFlags 미설정)에서 `0x0`을 읽고 기대값 불일치로 종료 코드 1을 반환 — 파서 동작 확인. AOT exe 대상 검사는 미실행 |
+
+### O-3(`/DEPENDENTLOADFLAG`) 결과
+
+- **적용(코드)**: `src/Nimbus.Elevated`, `src/Nimbus.Scheduled`의 csproj에 `LinkerArg`로 `/DEPENDENTLOADFLAG:0x800` 추가(2026-12-11). Native AOT는 `LinkerArg` 항목을 링커에 전달한다.
+- **자동 검사**: `build/verify-pe-flags.ps1`이 publish 산출 exe의 PE Load Config(`DependentLoadFlags`, x64 오프셋 0x4E)를 읽어 0x800이 아니면 종료 코드 1. `build.ps1`의 publish 직후 `pe-flags` 단계에서 자동 실행한다.
+- **실측 결과**: **미확인** — SDK가 없어 publish하지 못했다. 처음 실행할 때 `pe-flags` 단계가 실패하면 `LinkerArg` 전달이 안 된 것이므로 `CustomLinkerArgs` 속성으로 바꿔 본다. 통과가 확인되면 기준 ⑥을 닫는다.
