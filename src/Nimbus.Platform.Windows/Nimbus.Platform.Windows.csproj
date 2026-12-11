@@ -8,6 +8,5 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Nimbus.Core\Nimbus.Core.csproj" />
-    <ProjectReference Include="..\Nimbus.Engine\Nimbus.Engine.csproj" />
   </ItemGroup>
 </Project>

@@ -5,7 +5,5 @@
   <ItemGroup>
     <ProjectReference Include="..\Nimbus.Core\Nimbus.Core.csproj" />
     <ProjectReference Include="..\Nimbus.Platform.Windows\Nimbus.Platform.Windows.csproj" />
-    <!-- 세션 실행 결과를 이력 파일로 옮기는 Sessions\ 폴더가 엔진 모델을 쓴다. 엔진은 Storage를 참조하지 않는다. -->
-    <ProjectReference Include="..\Nimbus.Engine\Nimbus.Engine.csproj" />
   </ItemGroup>
 </Project>
