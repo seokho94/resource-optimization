@@ -25,6 +25,7 @@
 | 설계 | [design/ui-ux.md](./design/ui-ux.md) | RO-10, 재구성 RO-18·RO-19 | UX 원칙·디자인 원칙 D1~D5·금지 표현, IA·내비게이션, 시각 언어(아이콘·색·타이포·간격·데이터 시각화), 화면 16개(S-01~S-16) 와이어프레임과 화면별 참고 사례, 상태 처리, 알림·디자인 시스템·접근성·다국어 방침 |
 | 설계 | [design/security-and-release.md](./design/security-and-release.md) | RO-11 | STRIDE 위협 12개와 대응, 코드 서명·오탐 대응, 개인정보 옵트인, CI→서명→패키징→배포 파이프라인, 킬 스위치·규칙 철회 |
 | 설계 | [design/decisions/adr-001-unsigned-trust-model.md](./design/decisions/adr-001-unsigned-trust-model.md) | RO-23 | 코드 서명 없는 개인용 배포의 신뢰 모델(O-1~O-3 대체): 작업자 실행 전 확인·파이프 인증 검사표, IBinaryTrustVerifier(해시 허용 목록, 나중에 Authenticode), 개발 모드·정의 키 분실 절차, SmartScreen 동작, 남는 위험, 서명 전환 방법 |
+| 개발 | [development/getting-started.md](./development/getting-started.md) | RO-46 | 개발 시작 가이드: 필요 도구, 빌드·테스트, 정의 파일 키 생성, 개발 모드 상승 테스트, 프로젝트 구조, 새 모듈 추가 절차 |
 | 보고서 | [reports/m0-poc-report.md](./reports/m0-poc-report.md) | RO-45 | M0 PoC 5개 항목 결과 표(PoC 4만 실측 통과, 나머지 미측정), M0 완료 기준 ①~⑥ 판정(④⑤⑥은 서명 없음 결정으로 대체), R1 잠정 판정, 남은 위험과 M1 착수 전 할 일 |
 
 ---
@@ -187,12 +188,29 @@ RO-12에서 모든 문서를 교차 점검했다. 바로잡은 내용과 의도�
 - **확인이 필요한 가정**(synthesis 5장): F-16 '타일 7개'를 상태 목록 7행으로 읽는 해석, C4 '되돌릴 수 없음' 표시 단위(범주·작업), F-27 '도움말 화면'을 S-13 도움말 섹션으로 읽는 해석, C2의 S-15 정리 목록 해석. feature-spec.md 본문은 이번에 고치지 않았다.
 - 간격·크기 수치는 정적 목업(T7, 우선순위 LOW) 확인 전의 초안이다.
 
+### 6.1.2 M0 반영(2026-12) (2026-12-11, RO-46: RO-21 M0 기반 구축의 문서 정합성)
+
+M0 구현 결과와 사용자 결정(제품명 Nimbus, 개인용·코드 서명 없음, 원격 CI 없이 로컬 빌드)을 설계 문서에 반영했다. 근거는 [ADR-001](./design/decisions/adr-001-unsigned-trust-model.md)과 [m0-poc-report.md](./reports/m0-poc-report.md)다. 서명·CI·CDN 전제의 설계는 삭제하지 않고 **[향후 배포 시]** 로 표시해 남겼다.
+
+| # | 문서·위치 | 바꾼 내용 | 기준 |
+|---|---|---|---|
+| CH-13 | architecture.md·modules.md·security-and-release.md·feature-spec.md | 제품명 자리 표기를 Nimbus로 교체(경로·파이프 `\.\pipe\Nimbus.*`·`%ProgramData%\Nimbus` 등). 1장 제품명 문구 갱신 | roadmap.md Q-5 |
+| CH-14 | architecture.md 8장 외 설계·기획 문서 전반 | `App.*` → `Nimbus.*`. 8장 폴더 구조를 실제 저장소(`src/`·`tests/`·`tools/`·`build/`)에 맞추고 `ResourceOptimizer.slnx` → `Nimbus.slnx`, `.github/workflows`·`sign.ps1` → 로컬 `build/build.ps1` | 실제 저장소 구조 |
+| CH-15 | architecture.md 3.1·3.2절, 7장 머리말 | 작업자 실행 전 '서명자 지문 확인' → `IBinaryTrustVerifier`(경로·ACL·SHA-256 허용 목록). 사용자 범위 설치 미지원. 7장(CDN·업데이터·Authenticode)은 '향후 배포 시'로 표시 | ADR-001 3장 |
+| CH-16 | tech-stack.md 0장·5.3절·R2·R3 | 서명 행·5.3절을 '서명 안 함'으로 바꾸고 원안은 5.3.1 '향후 배포 시'로 이동. 자동 업데이트는 향후 배포 시 | ADR-001 2장 |
+| CH-17 | security-and-release.md 0장·2.2(M-1.3)·2.3(M-2.1)·3.1·7장 | 3.1절을 '서명하지 않는다' 결정으로 바꾸고 기존 비교표는 3.1.1 '향후 배포 시'로 이동. O-1·O-2를 결정됨으로, O-3은 '미확인'으로 표시 | ADR-001 1·6장 |
+| CH-18 | roadmap.md M0 산출물·완료 기준, E-01-4·5, E-02, RK-8, 5장 | Q-5(Nimbus)·Q-6(서명 안 함)을 결정됨으로 표시, O-1~O-3 행 추가, 완료 기준 ④⑤⑥을 서명 없는 기준으로 바꿈 | ADR-001, m0-poc-report.md |
+| CH-19 | [development/getting-started.md](./development/getting-started.md) 신설 | 필요 도구, 빌드·테스트, 정의 파일 키 생성, 개발 모드 상승 테스트, 프로젝트 구조, 새 모듈 추가 절차 | — |
+
+- **고치지 않은 것**: ui-ux.md·feature-spec.md·product-definition.md의 코드 서명·EV 언급(NFR-R8 등)은 요구사항 원문이라 그대로 두었다. 현재 유효한 기준은 ADR-001이며 6.2절 '코드 서명 방식' 행을 같이 본다. 위 6.1·6.1.1절과 6.2절의 `App.*` 표기는 당시 변경 내역의 역사적 인용이다.
+- **남은 확인**: O-3(`/DEPENDENTLOADFLAG`)은 확인 기록이 없다. 서명 전제로 쓴 feature-spec.md NFR-R8·product-definition.md의 서명 문구는 외부 배포를 시작할 때 다시 본다.
+
 ### 6.2 의도된 차이 (수정하지 않음)
 
 | 주제 | 앞 문서 | 뒤 문서 | 정리 |
 |---|---|---|---|
 | MVP 범위 | optimization-techniques.md 5.1절은 예약 작업을 '조건부', 게임/작업 모드 일시 전환을 'MVP'로 권고 | feature-spec.md는 F-07(예약 작업)을 MVP Should, F-30(게임/작업 세션 모드)을 v1.x로 결정 | 리서치는 권고, **feature-spec.md 결정이 기준** |
-| 코드 서명 방식 | tech-stack.md 0장·5.3절: EV + 클라우드 HSM, Trusted Signing은 병행 검토 | security-and-release.md 0장·3.1절: Trusted Signing 1순위, 불가 시 EV/OV + 클라우드 HSM | 뒤 문서가 구체화. 최종 결정은 roadmap.md Q-6(O-1) |
+| 코드 서명 방식 (2026-12 갱신: 서명 안 함으로 결정, 6.1.2절·ADR-001. 아래는 원안 비교) | tech-stack.md 0장·5.3절: EV + 클라우드 HSM, Trusted Signing은 병행 검토 | security-and-release.md 0장·3.1절: Trusted Signing 1순위, 불가 시 EV/OV + 클라우드 HSM | 뒤 문서가 구체화. 최종 결정은 roadmap.md Q-6(O-1) |
 | IPC 토큰 전달 | tech-stack.md 4.2절: 토큰은 파이프로만 전달 | architecture.md AD-5: 토큰 해시를 명령줄로 넘기고 양방향 인증 | architecture.md가 명시적으로 보완 |
 | 모듈 타입 이름 | architecture.md 4.1절 `ChangePlan`·`PlanItem`·동기 `Preview` | modules.md `ChangeSet`·`PlannedChange`·`PreviewAsync` | modules.md 0.3절 대응표가 기준 |
 | 모듈 프로젝트 | architecture.md 8장에 `App.Modules.Services`·`App.Modules.Storage` 없음 | modules.md 0.1절에서 추가 | modules.md가 명시적으로 추가 |

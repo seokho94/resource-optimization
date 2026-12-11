@@ -5,7 +5,7 @@
 - 작업: RO-8 (상위: RO-2 PC 최적화 서비스 시스템 설계)
 - 입력 자료: [기능 명세서(RO-6)](../planning/feature-spec.md), [기술 스택 선정(RO-7)](./tech-stack.md), [Windows 최적화 기법 조사(RO-4)](../research/optimization-techniques.md)
 - 참조 표기: `F-06`, `C5`, `NFR-S3` 등은 feature-spec.md의 ID, `TS-4.2`는 tech-stack.md 4.2절, `R3`은 tech-stack.md 8.3절 리스크, `AD-n`은 이 문서의 아키텍처 결정(1.3절)을 뜻한다.
-- 제품명은 아직 정해지지 않았으므로 경로·이름에 `<Product>`(예: `RO`)를 쓴다.
+- 제품명은 **Nimbus**로 확정됐다(roadmap.md Q-5). 프로젝트·네임스페이스 접두사는 `Nimbus.`, 경로·파이프 이름도 같은 이름을 쓴다.
 
 ---
 
@@ -13,14 +13,14 @@
 
 ### 1.1 개요
 
-제품은 **일반 권한으로 실행되는 UI 앱**과, 관리자 권한이 필요한 변경만 처리하는 **최적화 엔진 호스트**로 나뉜다. 최적화 로직(스캔·미리보기·적용·검증·롤백)은 호스트에 독립적인 라이브러리 `App.Engine`에 있고, 이 라이브러리를 아래 호스트들이 같은 코드로 실행한다.
+제품은 **일반 권한으로 실행되는 UI 앱**과, 관리자 권한이 필요한 변경만 처리하는 **최적화 엔진 호스트**로 나뉜다. 최적화 로직(스캔·미리보기·적용·검증·롤백)은 호스트에 독립적인 라이브러리 `Nimbus.Engine`에 있고, 이 라이브러리를 아래 호스트들이 같은 코드로 실행한다.
 
 | 호스트 | 권한 | 실행 시점 | 처리 범위 | 릴리스 |
 |---|---|---|---|---|
-| `App.Ui` (WPF) | 일반(Medium IL) | 사용자가 실행 | 모든 스캔, 사용자 범위 변경(HKCU, 사용자 폴더, 휴지통, 브라우저 캐시) | MVP |
-| `App.Elevated` (Native AOT) | 관리자(High IL) | 적용 시점에 UAC 1회로 실행, 작업 후 종료 | 시스템 범위 변경(HKLM, 서비스, 시스템 폴더, 시스템 예약 작업, 복원 지점) | MVP |
-| `App.Scheduled` (Native AOT) | 일반 또는 '가장 높은 권한' | 작업 스케줄러 트리거 | 위험도 '하' 삭제형 정리만(F-19) | MVP |
-| `App.ServiceHost` (Windows Service) | LocalSystem + 서비스 SID | 상시(지연 시작) | `App.Elevated`와 같음 + 원격 정책 적용 | v2(B2B, F-38) |
+| `Nimbus.Ui` (WPF) | 일반(Medium IL) | 사용자가 실행 | 모든 스캔, 사용자 범위 변경(HKCU, 사용자 폴더, 휴지통, 브라우저 캐시) | MVP |
+| `Nimbus.Elevated` (Native AOT) | 관리자(High IL) | 적용 시점에 UAC 1회로 실행, 작업 후 종료 | 시스템 범위 변경(HKLM, 서비스, 시스템 폴더, 시스템 예약 작업, 복원 지점) | MVP |
+| `Nimbus.Scheduled` (Native AOT) | 일반 또는 '가장 높은 권한' | 작업 스케줄러 트리거 | 위험도 '하' 삭제형 정리만(F-19) | MVP |
+| `Nimbus.ServiceHost` (Windows Service) | LocalSystem + 서비스 SID | 상시(지연 시작) | `Nimbus.Elevated`와 같음 + 원격 정책 적용 | v2(B2B, F-38) |
 
 모든 데이터는 로컬에 저장하고(NFR-S1), 클라우드는 배포물(앱·정의 파일) 전달, 라이선스, 동의한 텔레메트리만 맡는다.
 
@@ -29,7 +29,7 @@
 | # | 원칙 | 구체적 규칙 | 근거 |
 |---|---|---|---|
 | P-1 | **최소 권한** | UI는 항상 `asInvoker`로 실행한다. 관리자 권한은 시스템 범위 항목이 있는 적용 세션에만, 세션당 1회만 얻는다. 상승 프로세스는 상주하지 않고(MVP), 열거형 화이트리스트 명령만 받는다. 사용자 범위 변경은 상승 프로세스에서 하지 않는다(다른 관리자 계정으로 상승한 경우 HKCU가 달라지기 때문, 3.1절) | C6, NFR-S3 |
-| P-2 | **UI와 권한 엔진 분리** | 뷰·뷰모델은 엔진을 인터페이스(`IEngineClient`)로만 호출한다. 시스템 범위 명령은 프로세스 경계(Named Pipe)를 넘어서만 실행된다. 상승 쪽은 UI가 보낸 값(경로, 변경 전 값)을 믿지 않고 `App.Core` 정책으로 다시 검증·캡처한다(이중 검증) | NFR-R8, TS-3.2 |
+| P-2 | **UI와 권한 엔진 분리** | 뷰·뷰모델은 엔진을 인터페이스(`IEngineClient`)로만 호출한다. 시스템 범위 명령은 프로세스 경계(Named Pipe)를 넘어서만 실행된다. 상승 쪽은 UI가 보낸 값(경로, 변경 전 값)을 믿지 않고 `Nimbus.Core` 정책으로 다시 검증·캡처한다(이중 검증) | NFR-R8, TS-3.2 |
 | P-3 | **모든 변경의 트랜잭션화·롤백** | Windows에는 레지스트리·서비스·파일을 묶는 트랜잭션이 없으므로(TxF/TxR은 사용 중단 권고 API라 쓰지 않음) **보상 트랜잭션(saga)**으로 구현한다. 항목마다 '변경 전 값 캡처 → 저널에 먼저 기록(flush) → 적용 → 검증 → 실패 시 보상(롤백)' 순서를 지킨다 | C5, C11, F-20 |
 | P-4 | **읽기와 쓰기의 분리** | Scan은 어떤 상태도 바꾸지 않는다. 쓰기 API는 Apply/Rollback 단계에서만 호출할 수 있게 모듈 인터페이스를 나눈다(Scan 단계 컨텍스트에는 쓰기 객체를 주지 않음) | C1 |
 | P-5 | **데이터로 범위를 넓힐 수 없음** | 정의 파일(정리 규칙 DB 등)은 서명 검증 후 쓰지만, 코드에 컴파일된 보호 목록과 허용 루트를 **넓힐 수 없다**(좁히기만 가능). 서명 키가 유출돼도 피해 범위가 제한된다 | NFR-R8, C10 |
@@ -40,10 +40,10 @@
 
 | ID | 결정 | 대안과 기각 사유 |
 |---|---|---|
-| AD-1 | MVP의 최적화 엔진은 **작업 단위 상승 프로세스**(`App.Elevated`)로 호스팅한다. Windows Service 호스트(`App.ServiceHost`)는 v2(B2B)에서 추가한다 | 상주 서비스: NFR-P4(상주 0개)·NFR-S3 위반, SYSTEM IPC 엔드포인트가 항상 열려 공격 표면이 큼(TS-3.1). 단, 컴포넌트 구조에는 서비스 호스트 자리를 미리 두고 3.3절에 설치·통신 방식을 정의한다 |
+| AD-1 | MVP의 최적화 엔진은 **작업 단위 상승 프로세스**(`Nimbus.Elevated`)로 호스팅한다. Windows Service 호스트(`Nimbus.ServiceHost`)는 v2(B2B)에서 추가한다 | 상주 서비스: NFR-P4(상주 0개)·NFR-S3 위반, SYSTEM IPC 엔드포인트가 항상 열려 공격 표면이 큼(TS-3.1). 단, 컴포넌트 구조에는 서비스 호스트 자리를 미리 두고 3.3절에 설치·통신 방식을 정의한다 |
 | AD-2 | 모듈(플러그인)은 **컴파일 시점에 등록되는 정적 모듈**로 만든다. 외부 DLL 동적 로드는 지원하지 않는다 | 동적 플러그인: Native AOT에서 불가, DLL 심기 공격 표면, 서명되지 않은 코드가 상승 프로세스에 들어올 위험. '확장'은 서명된 정의 파일(데이터)로 한다 |
 | AD-3 | 변경 이력은 **세션 단위 JSON + 추가 전용 JSONL 저널**로 저장한다. SQLite는 쓰지 않는다 | SQLite: 네이티브 DLL(e_sqlite3) 동반으로 AOT 단일 파일·DLL 하이재킹 표면(R3)과 충돌, 보존량(최대 500세션)이 작아 색인 DB가 필요 없음. feature-spec F-20의 'JSON 레코드' 정의와도 일치. F-35(기간별 리포트, v1.x)에서 조회 성능 문제가 생기면 UI 쪽에만 SQLite 색인을 추가하는 것을 재검토 |
-| AD-4 | 시스템 범위 이력·복구 플래그·정의 파일 기준본은 `%ProgramData%\<Product>\`에 **쓰기는 관리자 전용 ACL**로 둔다 | 사용자 폴더에 두면 일반 권한 악성 코드가 변경 전 값을 조작해 롤백 시 임의 값을 HKLM에 쓰게 만들 수 있음 |
+| AD-4 | 시스템 범위 이력·복구 플래그·정의 파일 기준본은 `%ProgramData%\Nimbus\`에 **쓰기는 관리자 전용 ACL**로 둔다 | 사용자 폴더에 두면 일반 권한 악성 코드가 변경 전 값을 조작해 롤백 시 임의 값을 HKLM에 쓰게 만들 수 있음 |
 | AD-5 | IPC는 Named Pipe + 길이 접두 JSON(TS-4.2)을 쓰되, **양방향 인증**(작업자는 UI를, UI는 작업자를 확인)과 **토큰 해시 전달** 방식으로 보완한다(3.2절) | TS-4.2 원안은 토큰을 명령줄에 넣지 않아 작업자가 토큰을 검증할 기준이 없음. 해시만 명령줄로 넘기면 명령줄이 노출돼도 토큰은 안전하다 |
 
 ---
@@ -57,19 +57,19 @@ flowchart TB
     USER(["사용자"])
 
     subgraph MED["일반 권한 · Medium IL · 로그온 사용자"]
-        UI["App.Ui (WPF)<br/>뷰 · 뷰모델"]
-        UENG["엔진 호스트 · 사용자 범위<br/>App.Engine in-proc<br/>HKCU · 사용자 폴더 · 휴지통"]
+        UI["Nimbus.Ui (WPF)<br/>뷰 · 뷰모델"]
+        UENG["엔진 호스트 · 사용자 범위<br/>Nimbus.Engine in-proc<br/>HKCU · 사용자 폴더 · 휴지통"]
         UPD["업데이트 에이전트<br/>UI 내장 · 상주 없음"]
-        SCHU["스케줄러 실행기<br/>App.Scheduled · Native AOT"]
+        SCHU["스케줄러 실행기<br/>Nimbus.Scheduled · Native AOT"]
     end
 
     subgraph HIGH["관리자 권한 · High IL / SYSTEM"]
-        EW["최적화 엔진 · 시스템 범위<br/>MVP: App.Elevated 작업 단위 프로세스"]
-        SVC["최적화 엔진 · Windows Service<br/>v2: App.ServiceHost (SYSTEM)"]
+        EW["최적화 엔진 · 시스템 범위<br/>MVP: Nimbus.Elevated 작업 단위 프로세스"]
+        SVC["최적화 엔진 · Windows Service<br/>v2: Nimbus.ServiceHost (SYSTEM)"]
     end
 
     subgraph LIB["공유 라이브러리 · 모든 호스트에 정적 포함"]
-        CORE["App.Core<br/>정책 · 보호 목록 · 경로 검증 · IPC 계약"]
+        CORE["Nimbus.Core<br/>정책 · 보호 목록 · 경로 검증 · IPC 계약"]
         MREG["모듈 레지스트리<br/>컴파일 시점 등록 모듈 F-02 ~ F-26"]
         TXN["트랜잭션 실행기<br/>저널 · 검증 · 보상 롤백"]
         LOGC["로깅<br/>파일 로그 · ETW EventSource"]
@@ -99,7 +99,7 @@ flowchart TB
 
     USER --> UI
     UI --> UENG
-    UI ==>|"runas · UAC 1회<br/>Named Pipe: ACL · PID · 서명 · 토큰"| EW
+    UI ==>|"runas · UAC 1회<br/>Named Pipe: ACL · PID · 해시 허용 목록 · 토큰"| EW
     UI -.->|"v2: 서비스 파이프"| SVC
     UI -.->|"일반 권한에서 호출"| WG
     UI --> UPD
@@ -139,14 +139,14 @@ flowchart TB
 
 | 컴포넌트 | 책임 | 하지 않는 것 |
 |---|---|---|
-| **App.Ui** | 화면, 사용자 입력, 스캔 실행, 미리보기(ChangePlan) 표시, 사용자 범위 적용, 상승 작업자 실행·연결, 이력 화면, WinGet 호출(F-12) | 관리자 권한 획득·유지, HKLM·서비스 직접 변경 |
-| **App.Engine (사용자 범위 호스트)** | UI 프로세스 안에서 사용자 범위 모듈의 Scan~Rollback 실행 | 시스템 범위 항목 실행(요청 시 `NotPermittedInHost` 오류) |
-| **App.Elevated** | 시스템 범위 명령 배치 실행, 복원 지점 생성, 시스템 범위 변경 전 값 캡처·저장, 복구 플래그 처리, 검증된 정의 파일을 `%ProgramData%`에 기준본으로 복사 | UI·창 표시, 네트워크 접속, 임의 경로·임의 명령 실행, HKCU 변경 |
-| **App.ServiceHost (v2)** | `App.Elevated`와 같은 명령 처리 + 관리 콘솔 정책 수신. 명령 처리부(`CommandDispatcher`)는 `App.Elevated`와 공유 | MVP에서 설치되지 않음 |
-| **스케줄러 (App.Scheduled + 작업 스케줄러)** | F-19 예약 정리. 작업 스케줄러에 `\<Product>\ScheduledCleanup` 1개 등록, 트리거 시 조건·라이선스·서명 확인 후 위험도 '하' 삭제형 항목만 실행 | 설정 변경형 모듈 실행(시작 프로그램·프라이버시·서비스·앱 업데이트), 상주 |
+| **Nimbus.Ui** | 화면, 사용자 입력, 스캔 실행, 미리보기(ChangePlan) 표시, 사용자 범위 적용, 상승 작업자 실행·연결, 이력 화면, WinGet 호출(F-12) | 관리자 권한 획득·유지, HKLM·서비스 직접 변경 |
+| **Nimbus.Engine (사용자 범위 호스트)** | UI 프로세스 안에서 사용자 범위 모듈의 Scan~Rollback 실행 | 시스템 범위 항목 실행(요청 시 `NotPermittedInHost` 오류) |
+| **Nimbus.Elevated** | 시스템 범위 명령 배치 실행, 복원 지점 생성, 시스템 범위 변경 전 값 캡처·저장, 복구 플래그 처리, 검증된 정의 파일을 `%ProgramData%`에 기준본으로 복사 | UI·창 표시, 네트워크 접속, 임의 경로·임의 명령 실행, HKCU 변경 |
+| **Nimbus.ServiceHost (v2)** | `Nimbus.Elevated`와 같은 명령 처리 + 관리 콘솔 정책 수신. 명령 처리부(`CommandDispatcher`)는 `Nimbus.Elevated`와 공유 | MVP에서 설치되지 않음 |
+| **스케줄러 (Nimbus.Scheduled + 작업 스케줄러)** | F-19 예약 정리. 작업 스케줄러에 `\Nimbus\ScheduledCleanup` 1개 등록, 트리거 시 조건·라이선스·서명 확인 후 위험도 '하' 삭제형 항목만 실행 | 설정 변경형 모듈 실행(시작 프로그램·프라이버시·서비스·앱 업데이트), 상주 |
 | **모듈 레지스트리** | 모듈 목록과 기술자(ModuleDescriptor: ID, 범위, 위험도, 롤백 가능 여부, 필요 권한, 호스트 허용 목록)를 소스 생성기로 등록, 호스트별로 실행 가능한 모듈만 노출 | 런타임 플러그인 로드(AD-2) |
 | **트랜잭션 실행기** | 세션·항목 상태 머신, 저널 기록, Verify 호출, 실패 시 자동 롤백, 중단 세션 복구 | 모듈별 변경 로직 |
-| **App.Core** | 보호 목록, 허용 루트, 경로 정규화·재분석 지점 검사, 관리되는 PC 정책(C8), IPC 메시지 계약, 이력 스키마 | OS 호출(플랫폼 계층 `App.Platform.Windows`가 담당) |
+| **Nimbus.Core** | 보호 목록, 허용 루트, 경로 정규화·재분석 지점 검사, 관리되는 PC 정책(C8), IPC 메시지 계약, 이력 스키마 | OS 호출(플랫폼 계층 `Nimbus.Platform.Windows`가 담당) |
 | **변경 이력 저장소** | 세션 JSON, 저널 JSONL, 백업 레코드, 색인 파일 쓰기·읽기, 보존 기간 정리, 손상 파일 격리(`corrupt\`) | 암호화(로컬 전용, OS ACL로 보호) |
 | **로깅** | 호스트별 롤링 파일 로그(7일), ETW 성능 마커(NFR-P3), 오류 코드 매핑 | 텔레메트리 전송(동의한 경우 별도 모듈이 집계 지표만 전송, NFR-S2) |
 | **업데이트 에이전트** | UI 실행 시 하루 1회 이하 매니페스트 확인, 앱 업데이트 알림·설치, 정의 파일 무중단 교체(7장) | 상주·백그라운드 서비스, 강제 설치 |
@@ -163,19 +163,19 @@ flowchart TB
 | UI 매니페스트 | `requestedExecutionLevel = asInvoker`. 관리자 계정이 '관리자 권한으로 실행'해도 UI는 시작 시 토큰 상승 여부를 확인해 **상승 상태면 경고 후 일반 권한으로 재실행**(`explorer.exe` 토큰 기반 재실행은 하지 않고 안내만, `[가정]` PoC로 방법 결정) |
 | 작업자 매니페스트 | `requireAdministrator`, `uiAccess=false` |
 | 상승 시점 | 미리보기에서 '적용'을 누른 뒤, 세션의 시스템 범위 항목이 1개 이상일 때 **세션당 1회**. 스캔 단계에서는 상승하지 않는다(시스템 폴더 크기는 '관리자 권한이 있으면 추가 확인 가능'으로만 표시, F-01). 예외: F-17 TPM 조회처럼 사용자가 '관리자 권한으로 확인'을 누른 경우 |
-| 실행 방법 | `ShellExecuteEx`(`lpVerb="runas"`, `SEE_MASK_NOCLOSEPROCESS`)로 실행하고 반환된 프로세스 핸들로 작업자 PID를 얻는다. 실행 전 UI가 작업자 파일의 Authenticode 서명자 지문을 확인한다(R3) |
+| 실행 방법 | `ShellExecuteEx`(`lpVerb="runas"`, `SEE_MASK_NOCLOSEPROCESS`)로 실행하고 반환된 프로세스 핸들로 작업자 PID를 얻는다. 실행 전 UI가 `IBinaryTrustVerifier`로 경로·ACL·SHA-256 허용 목록을 확인한다(R3, [ADR-001](./decisions/adr-001-unsigned-trust-model.md) 3.1절. 코드 서명은 하지 않는다. 서명 방식은 '향후 배포 시' security-and-release.md 3.1절) |
 | UAC 거부 | `ERROR_CANCELLED(1223)` → 시스템 범위 항목을 '권한 없음으로 건너뜀'으로 표시하고 사용자 범위 항목은 계속(C6) |
 | 표준 사용자 + 관리자 자격 증명 입력 | 작업자는 **다른 사용자 계정**으로 실행된다. 그래서 (1) 작업자는 HKCU·사용자 폴더를 바꾸지 않고, (2) 파이프 ACL은 작업자 자신이 아니라 **UI 사용자 SID**(명령줄 인수)를 허용하며, (3) 시스템 범위 이력은 계정과 무관한 `%ProgramData%`에 쓴다 |
-| 작업자 실행 위치 | 컴퓨터 범위 설치: `%ProgramFiles%\<Product>\`. 사용자 범위 설치: 첫 상승 시 서명 확인한 작업자를 `%ProgramFiles%\<Product>\`로 복사하고 이후 그곳에서만 실행(R3). 사용자 쓰기 가능 경로의 작업자는 실행하지 않는다 |
+| 작업자 실행 위치 | 컴퓨터 범위 설치: `%ProgramFiles%\Nimbus\`. 사용자 범위 설치는 지원하지 않는다(ADR-001 3.3절). 사용자 쓰기 가능 경로의 작업자는 실행하지 않는다. [향후 배포 시: 서명 확인한 작업자를 `%ProgramFiles%\Nimbus\`로 복사하는 사용자 범위 설치를 다시 열 수 있다(원안 R3)] |
 | 작업자 수명 | 배치 완료 후 UI가 `Shutdown` 전송 → 종료. UI 연결이 끊기거나 유휴 60초면 스스로 종료(세션 진행 중에는 UI가 사용자 범위 항목을 처리하는 동안에도 15초마다 `Heartbeat`를 보낸다). 진행 중 항목은 저널 상태에 따라 보상 처리 후 종료 |
 | DLL 탐색 제한 | 작업자 시작 직후 `SetDefaultDllDirectories(LOAD_LIBRARY_SEARCH_SYSTEM32)`, 단일 파일 AOT로 동반 DLL 없음 |
 
-### 3.2 IPC 인증 (UI ↔ App.Elevated)
+### 3.2 IPC 인증 (UI ↔ Nimbus.Elevated)
 
 #### 3.2.1 명령줄 인수
 
 ```
-App.Elevated.exe --pipe <GUID> --ui-pid <PID> --ui-start <프로세스 시작 FILETIME>
+Nimbus.Elevated.exe --pipe <GUID> --ui-pid <PID> --ui-start <프로세스 시작 FILETIME>
                  --ui-sid <S-1-5-21-...> --token-hash <SHA-256(token), base64url>
 ```
 
@@ -186,7 +186,7 @@ App.Elevated.exe --pipe <GUID> --ui-pid <PID> --ui-start <프로세스 시작 FI
 
 | 설정 | 값 | 목적 |
 |---|---|---|
-| 이름 | `\\.\pipe\<Product>.elev.<GUID>` (실행마다 새 GUID) | 이름 예측·선점 방지 |
+| 이름 | `\\.\pipe\Nimbus.elev.<GUID>` (실행마다 새 GUID) | 이름 예측·선점 방지 |
 | 플래그 | `FILE_FLAG_FIRST_PIPE_INSTANCE`, `PIPE_REJECT_REMOTE_CLIENTS`, 최대 인스턴스 1 | 파이프 선점(squatting)·원격 접속 차단, 두 번째 클라이언트 차단 |
 | DACL | `D:P(A;;GA;;;SY)(A;;GA;;;BA)(A;;GRGW;;;<ui-sid>)` | SYSTEM·Administrators·UI 사용자만 접근. Everyone·Anonymous 없음 |
 | SACL(무결성 레이블) | `S:(ML;;NW;;;ME)` | High IL 프로세스가 만든 객체는 기본으로 Medium 쓰기가 막히므로 **Medium 쓰기만 명시적으로 허용**. Low IL(브라우저 샌드박스 등)은 차단 |
@@ -196,30 +196,30 @@ App.Elevated.exe --pipe <GUID> --ui-pid <PID> --ui-start <프로세스 시작 FI
 ```mermaid
 sequenceDiagram
     autonumber
-    participant UI as App.Ui (Medium)
-    participant W as App.Elevated (High)
-    UI->>UI: 작업자 파일 서명자 지문 확인
+    participant UI as Nimbus.Ui (Medium)
+    participant W as Nimbus.Elevated (High)
+    UI->>UI: 작업자 파일 경로·ACL·SHA-256 허용 목록 확인(IBinaryTrustVerifier)
     UI->>W: ShellExecuteEx runas · 인수에 pipe GUID · UI PID · 토큰 해시
     Note over UI,W: UAC 동의 화면 (거부 시 1223 → 시스템 항목 건너뜀)
     W->>W: 파이프 생성 · DACL · Medium 레이블 · 첫 인스턴스 전용
     UI->>W: 파이프 연결
     W->>W: GetNamedPipeClientProcessId == UI PID 그리고 생성 시각 일치
     W->>W: ProcessIdToSessionId 일치 · 클라이언트 토큰 SID == ui-sid
-    W->>W: 클라이언트 이미지 WinVerifyTrust · 서명자 지문 허용 목록
+    W->>W: 클라이언트 이미지 경로·ACL·SHA-256 허용 목록(IBinaryTrustVerifier)
     UI->>UI: GetNamedPipeServerProcessId == ShellExecuteEx로 얻은 PID
     UI->>W: Hello · 토큰 원문 · 프로토콜 버전
     W->>W: SHA-256(토큰) == token-hash 고정 시간 비교
     W-->>UI: HelloAck · 서버 nonce · 허용 명령 목록
     loop 명령마다
         UI->>W: Request · seq 증가 · 명령 열거형 · 인수
-        W->>W: 명령 화이트리스트 · App.Core 정책 재검증
+        W->>W: 명령 화이트리스트 · Nimbus.Core 정책 재검증
         W-->>UI: Progress 여러 건 · Result 1건
     end
     UI->>W: Shutdown
     W-->>UI: Bye 후 종료
 ```
 
-- 하나라도 실패하면 작업자는 **즉시 연결을 끊고 종료**하며 이유를 `%ProgramData%\<Product>\logs\`에 남긴다. 재시도는 UI가 새 GUID·새 토큰으로 처음부터 한다.
+- 하나라도 실패하면 작업자는 **즉시 연결을 끊고 종료**하며 이유를 `%ProgramData%\Nimbus\logs\`에 남긴다. 재시도는 UI가 새 GUID·새 토큰으로 처음부터 한다.
 - `seq`가 1씩 증가하지 않는 메시지, 최대 크기(1 MiB) 초과 메시지, 알 수 없는 필드가 있는 메시지는 거부한다(`System.Text.Json` 소스 생성기 + `UnmappedMemberHandling.Disallow`).
 
 #### 3.2.4 위협 모델과 한계
@@ -248,15 +248,15 @@ sequenceDiagram
 | `QueryElevatedInfo` | F-17, 시스템 폴더 크기 | 읽기 전용 |
 | `InstallDefinitions` | 7장 | 서명·버전 검증 후 `%ProgramData%` 기준본 갱신 |
 
-### 3.3 서비스 설치·통신 (v2, `App.ServiceHost`)
+### 3.3 서비스 설치·통신 (v2, `Nimbus.ServiceHost`)
 
 MVP는 서비스를 설치하지 않는다(AD-1). v2 B2B에서 추가할 때의 규칙을 미리 정해 두어 MVP 코드가 이 구조를 막지 않게 한다.
 
 | 항목 | 규칙 |
 |---|---|
-| 설치 | Inno Setup(또는 v2 MSI)이 컴퓨터 범위 설치 시에만 `sc create`에 해당하는 `CreateService` 호출. 시작 유형 '자동(지연 시작)', 실행 계정 `LocalSystem`, `SERVICE_SID_TYPE_UNRESTRICTED`로 서비스 SID(`NT SERVICE\<Product>Svc`) 부여, 필요한 권한만 남기도록 `SERVICE_CONFIG_REQUIRED_PRIVILEGES_INFO` 설정(`SeBackupPrivilege`, `SeRestorePrivilege`, `SeShutdownPrivilege` 등 목록은 v2 설계에서 확정) |
+| 설치 | Inno Setup(또는 v2 MSI)이 컴퓨터 범위 설치 시에만 `sc create`에 해당하는 `CreateService` 호출. 시작 유형 '자동(지연 시작)', 실행 계정 `LocalSystem`, `SERVICE_SID_TYPE_UNRESTRICTED`로 서비스 SID(`NT SERVICE\NimbusSvc`) 부여, 필요한 권한만 남기도록 `SERVICE_CONFIG_REQUIRED_PRIVILEGES_INFO` 설정(`SeBackupPrivilege`, `SeRestorePrivilege`, `SeShutdownPrivilege` 등 목록은 v2 설계에서 확정) |
 | 복구 | 서비스 실패 시 재시작 2회 후 중지(`SERVICE_CONFIG_FAILURE_ACTIONS`). 서비스 시작 시 `ProcessRecoveryFlags`를 먼저 실행 |
-| 통신 | 고정 이름 파이프 `\\.\pipe\<Product>.svc`. DACL은 SYSTEM·Administrators + `INTERACTIVE`(대화형 사용자) 연결 허용, `PIPE_REJECT_REMOTE_CLIENTS`. 클라이언트 검증은 3.2.3절과 같다(PID·세션·서명). 토큰 대신 **클라이언트 토큰의 상승 여부와 그룹**으로 명령별 권한을 구분: 일반 사용자는 읽기·자기 세션 사용자 범위 명령만, 시스템 범위 변경은 사용자의 명시 동의 UI(보안 데스크톱 대체로 `CredUIPromptForWindowsCredentials` 또는 UAC 상승한 UI 인스턴스) 후에만 `[가정]` |
+| 통신 | 고정 이름 파이프 `\\.\pipe\Nimbus.svc`. DACL은 SYSTEM·Administrators + `INTERACTIVE`(대화형 사용자) 연결 허용, `PIPE_REJECT_REMOTE_CLIENTS`. 클라이언트 검증은 3.2.3절과 같다(PID·세션·서명). 토큰 대신 **클라이언트 토큰의 상승 여부와 그룹**으로 명령별 권한을 구분: 일반 사용자는 읽기·자기 세션 사용자 범위 명령만, 시스템 범위 변경은 사용자의 명시 동의 UI(보안 데스크톱 대체로 `CredUIPromptForWindowsCredentials` 또는 UAC 상승한 UI 인스턴스) 후에만 `[가정]` |
 | 관리 콘솔 | 서비스가 아웃바운드 HTTPS(mTLS, 장치 인증서)로 정책을 가져온다. 인바운드 포트를 열지 않는다(9장) |
 | 제거 | 제거 프로그램이 서비스 중지 → `DeleteService` → 파이프·파일 정리 |
 
@@ -264,7 +264,7 @@ MVP는 서비스를 설치하지 않는다(AD-1). v2 B2B에서 추가할 때의 
 
 일반 사용자가 쓸 수 있는 시스템 폴더(`C:\Windows\Temp` 등)를 관리자 권한으로 지우는 작업은 링크를 이용한 임의 파일 삭제 취약점의 대표 경로다. 다음을 모두 지킨다.
 
-1. 허용 루트는 `App.Core`에 컴파일된 목록만 쓴다(예: `%WINDIR%\Temp`, `%WINDIR%\SoftwareDistribution\Download`, `%ProgramData%\Microsoft\Windows\WER\ReportArchive`·`ReportQueue`). 정의 파일은 이 루트 아래의 하위 범위·경과일 필터만 지정할 수 있다(P-5).
+1. 허용 루트는 `Nimbus.Core`에 컴파일된 목록만 쓴다(예: `%WINDIR%\Temp`, `%WINDIR%\SoftwareDistribution\Download`, `%ProgramData%\Microsoft\Windows\WER\ReportArchive`·`ReportQueue`). 정의 파일은 이 루트 아래의 하위 범위·경과일 필터만 지정할 수 있다(P-5).
 2. 디렉터리·파일을 **핸들로 열고**(`FILE_FLAG_OPEN_REPARSE_POINT | FILE_FLAG_BACKUP_SEMANTICS`) 재분석 지점이면 건너뛴다. 하위 탐색은 열린 디렉터리 핸들 기준(`NtQueryDirectoryFile` 또는 `GetFileInformationByHandleEx`)으로 한다.
 3. 삭제 직전 `GetFinalPathNameByHandle`로 최종 경로가 허용 루트 안인지 다시 확인하고, **같은 핸들로** 삭제(`FileDispositionInfoEx`, `FILE_DISPOSITION_FLAG_DELETE | POSIX_SEMANTICS`)한다. 경로 문자열로 다시 열어 지우지 않는다.
 4. 하드 링크 수가 1보다 큰 파일(`FILE_STANDARD_INFO.NumberOfLinks > 1`)은 지우지 않는다.
@@ -278,7 +278,7 @@ MVP는 서비스를 설치하지 않는다(AD-1). v2 B2B에서 추가할 때의 
 > 상세 시그니처·데이터 모델은 [modules.md](./modules.md) 1~2장이 기준이다(RO-9에서 `Preview`→`PreviewAsync`, `ChangePlan`→`ChangeSet`, `PlanItem`→`PlannedChange`로 이름을 바꾸고 `ReadStateAsync`·`RollbackRequest`를 추가함, modules.md 0.3절).
 
 ```csharp
-// App.Engine — 모든 모듈이 구현한다. 단계별 컨텍스트가 달라 Scan에서는 쓰기 API에 접근할 수 없다(P-4).
+// Nimbus.Engine — 모든 모듈이 구현한다. 단계별 컨텍스트가 달라 Scan에서는 쓰기 API에 접근할 수 없다(P-4).
 public interface IOptimizationModule
 {
     ModuleDescriptor Descriptor { get; }   // Id("F-06"), Scope(User|Machine|Both), Risk, RollbackKind(Full|Partial|None), AllowedHosts
@@ -328,16 +328,16 @@ stateDiagram-v2
 
 ### 4.3 시퀀스 다이어그램: Scan → Preview → Apply → Verify → Rollback
 
-`모듈`은 사용자 범위 항목이면 UI 프로세스 안의 엔진, 시스템 범위 항목이면 `App.Elevated` 안의 엔진에서 실행된다. 두 경우 모두 같은 트랜잭션 실행기·저널 규칙을 따른다.
+`모듈`은 사용자 범위 항목이면 UI 프로세스 안의 엔진, 시스템 범위 항목이면 `Nimbus.Elevated` 안의 엔진에서 실행된다. 두 경우 모두 같은 트랜잭션 실행기·저널 규칙을 따른다.
 
 ```mermaid
 sequenceDiagram
     autonumber
     actor U as 사용자
-    participant UI as App.Ui
+    participant UI as Nimbus.Ui
     participant M as 모듈 (엔진)
     participant J as 변경 저널 · 이력 저장소
-    participant W as App.Elevated
+    participant W as Nimbus.Elevated
     participant SR as 시스템 복원
     participant OS as Windows
 
@@ -430,17 +430,17 @@ sequenceDiagram
 
 | 위치 | 내용 | 쓰기 주체 | ACL |
 |---|---|---|---|
-| `%ProgramFiles%\<Product>\` | 실행 파일(UI, Elevated, Scheduled), 내장 기본 정의 파일(`defs-baseline\`) | 설치 프로그램 | 기본(관리자 쓰기, 사용자 읽기·실행) |
-| `%LocalAppData%\<Product>\settings.json` | 사용자 설정 | UI | 사용자 프로필 기본 ACL |
-| `%LocalAppData%\<Product>\history\` | **사용자 범위** 세션·저널·백업, 세션 색인 | UI 엔진, App.Scheduled(사용자 범위) | 사용자 프로필 기본 ACL |
-| `%LocalAppData%\<Product>\cache\` | 스캔 결과 캐시, WinGet 조회 캐시, 부팅 시간 기준값 | UI | 사용자 프로필 기본 ACL |
-| `%LocalAppData%\<Product>\defs\` | UI가 내려받은 정의 파일(서명 포함) | 업데이트 에이전트 | 사용자 프로필 기본 ACL |
-| `%LocalAppData%\<Product>\logs\` | UI 로그(7일 롤링) | UI | 사용자 프로필 기본 ACL |
-| `%ProgramData%\<Product>\history\` | **시스템 범위** 세션·저널·백업(레지스트리 export, 서비스 원본값, 작업 XML), 복원 지점 순번 | App.Elevated | `D:P(A;OICI;FA;;;SY)(A;OICI;FA;;;BA)(A;OICI;FR;;;BU)` — 쓰기는 SYSTEM·Administrators만, 사용자는 읽기(이력 화면 표시용) |
-| `%ProgramData%\<Product>\recovery\` | 복구 플래그(`pending-*.json`) | App.Elevated | history와 같음 |
-| `%ProgramData%\<Product>\defs\` | 시스템 범위 작업이 쓰는 정의 파일 기준본, 버전 최고 기록(`highwater.json`) | App.Elevated(`InstallDefinitions`) | history와 같음 |
-| `%ProgramData%\<Product>\scheduler.json` | 예약 정리 설정(최상위 권한 작업이 읽음) | App.Elevated(`RegisterScheduledCleanup`) | history와 같음 |
-| `%ProgramData%\<Product>\logs\` | 작업자·예약 정리기(시스템 범위) 로그 | App.Elevated, App.Scheduled | history와 같음 |
+| `%ProgramFiles%\Nimbus\` | 실행 파일(UI, Elevated, Scheduled), 내장 기본 정의 파일(`defs-baseline\`) | 설치 프로그램 | 기본(관리자 쓰기, 사용자 읽기·실행) |
+| `%LocalAppData%\Nimbus\settings.json` | 사용자 설정 | UI | 사용자 프로필 기본 ACL |
+| `%LocalAppData%\Nimbus\history\` | **사용자 범위** 세션·저널·백업, 세션 색인 | UI 엔진, Nimbus.Scheduled(사용자 범위) | 사용자 프로필 기본 ACL |
+| `%LocalAppData%\Nimbus\cache\` | 스캔 결과 캐시, WinGet 조회 캐시, 부팅 시간 기준값 | UI | 사용자 프로필 기본 ACL |
+| `%LocalAppData%\Nimbus\defs\` | UI가 내려받은 정의 파일(서명 포함) | 업데이트 에이전트 | 사용자 프로필 기본 ACL |
+| `%LocalAppData%\Nimbus\logs\` | UI 로그(7일 롤링) | UI | 사용자 프로필 기본 ACL |
+| `%ProgramData%\Nimbus\history\` | **시스템 범위** 세션·저널·백업(레지스트리 export, 서비스 원본값, 작업 XML), 복원 지점 순번 | Nimbus.Elevated | `D:P(A;OICI;FA;;;SY)(A;OICI;FA;;;BA)(A;OICI;FR;;;BU)` — 쓰기는 SYSTEM·Administrators만, 사용자는 읽기(이력 화면 표시용) |
+| `%ProgramData%\Nimbus\recovery\` | 복구 플래그(`pending-*.json`) | Nimbus.Elevated | history와 같음 |
+| `%ProgramData%\Nimbus\defs\` | 시스템 범위 작업이 쓰는 정의 파일 기준본, 버전 최고 기록(`highwater.json`) | Nimbus.Elevated(`InstallDefinitions`) | history와 같음 |
+| `%ProgramData%\Nimbus\scheduler.json` | 예약 정리 설정(최상위 권한 작업이 읽음) | Nimbus.Elevated(`RegisterScheduledCleanup`) | history와 같음 |
+| `%ProgramData%\Nimbus\logs\` | 작업자·예약 정리기(시스템 범위) 로그 | Nimbus.Elevated, Nimbus.Scheduled | history와 같음 |
 
 - NFR-S4 '관리자 전용 ACL'은 **쓰기 권한**을 관리자 전용으로 해석했다. 읽기까지 막으면 이력 화면을 볼 때마다 UAC가 필요해 F-20 사용성이 크게 떨어진다. 시스템 범위 변경 전 값은 HKLM의 공개 설정 값이며 비밀 정보가 아니다. 이 해석은 RO-2 리뷰에서 확정한다.
 - 폴더는 작업자가 처음 만들 때 위 ACL로 만들고, 이미 있으면 소유자가 SYSTEM·Administrators인지 확인한다(일반 사용자가 미리 만들어 둔 폴더를 쓰지 않음 — 폴더 선점 공격 방지).
@@ -614,8 +614,8 @@ sequenceDiagram
 
 | 계층 | 출처 | 변경 가능 여부 | 내용 |
 |---|---|---|---|
-| L1 컴파일 거부 규칙 | `App.Core` 소스 코드 | 앱 업데이트로만 | Microsoft 서명 서비스, `\Microsoft\` 예약 작업, TrustedInstaller 보호 대상, Windows Update·Defender·SmartScreen·VBS/HVCI 관련 키·서비스, `DiagTrack`, hosts·방화벽, `SoftwareDistribution\DataStore`, `DISM /ResetBase`, `RunOnce`·Winlogon·AppInit_DLLs(C10, N4·N5·N7) |
-| L2 컴파일 허용 루트 | `App.Core` 소스 코드 | 앱 업데이트로만 | 삭제 가능 루트·레지스트리 키 접두어 목록. 이 밖의 대상은 어떤 정의 파일로도 변경 불가(P-5, 3.4절) |
+| L1 컴파일 거부 규칙 | `Nimbus.Core` 소스 코드 | 앱 업데이트로만 | Microsoft 서명 서비스, `\Microsoft\` 예약 작업, TrustedInstaller 보호 대상, Windows Update·Defender·SmartScreen·VBS/HVCI 관련 키·서비스, `DiagTrack`, hosts·방화벽, `SoftwareDistribution\DataStore`, `DISM /ResetBase`, `RunOnce`·Winlogon·AppInit_DLLs(C10, N4·N5·N7) |
+| L2 컴파일 허용 루트 | `Nimbus.Core` 소스 코드 | 앱 업데이트로만 | 삭제 가능 루트·레지스트리 키 접두어 목록. 이 밖의 대상은 어떤 정의 파일로도 변경 불가(P-5, 3.4절) |
 | L3 서명된 보호 정의 | 정의 파일 `protection.json` | 데이터 업데이트(추가만) | '끄지 마세요' 항목(백신, IME, 터치패드·오디오·그래픽 유틸, 접근성 도구, 국내 금융·보안 에이전트 필수 항목). 서명자+파일명+제품명 매칭. **L1·L2를 완화하는 항목은 로더가 거부** |
 | L4 사용자 제외 목록 | `settings.json`의 `userExclusions` | 사용자 | 사용자가 '이 항목은 건드리지 않음'으로 지정한 경로·시작 항목. 거부 방향으로만 작동(사용자가 L1을 풀 수는 없음) |
 | (정책) 관리되는 PC | F-22 감지 결과 | — | 정책·서비스·업데이트 관련 모듈 잠금(C8). 감지 실패 시 잠금 |
@@ -632,7 +632,7 @@ sequenceDiagram
 
 #### 6.3.2 원자 그룹(서비스 상태)
 
-- F-03처럼 서비스를 잠시 멈추는 항목은 `try/finally`로 원래 실행 상태를 복원한다. 멈추기 **전에** `%ProgramData%\<Product>\recovery\pending-<sessionId>.json`에 `{ services: [{ name, startType, wasRunning }] }`를 쓰고 flush한다(NFR-R5).
+- F-03처럼 서비스를 잠시 멈추는 항목은 `try/finally`로 원래 실행 상태를 복원한다. 멈추기 **전에** `%ProgramData%\Nimbus\recovery\pending-<sessionId>.json`에 `{ services: [{ name, startType, wasRunning }] }`를 쓰고 flush한다(NFR-R5).
 - 복원이 끝나면 플래그 파일을 지운다.
 
 #### 6.3.3 중단된 세션 복구(앱·작업자 강제 종료, 전원 차단)
@@ -651,7 +651,7 @@ sequenceDiagram
 
 | 장치 | 위치 |
 |---|---|
-| 기본 선택은 위험도 '하'만, 예약 실행은 삭제형 '하'만 | Preview 정책, App.Scheduled |
+| 기본 선택은 위험도 '하'만, 예약 실행은 삭제형 '하'만 | Preview 정책, Nimbus.Scheduled |
 | 재부팅 대기·업데이트 진행 중 F-03 비활성화 | F-03 모듈 Scan |
 | 실행 중 브라우저·앱 강제 종료 금지 | 모듈 규칙, 코드 검사(`Process.Kill` 사용 금지 분석기 규칙) |
 | `/ResetBase`·`DataStore` 경로 사용 금지 | L1 규칙 + 빌드 시 문자열 검사 + 통합 테스트(F-03 인수 조건) |
@@ -661,6 +661,8 @@ sequenceDiagram
 ---
 
 ## 7. 업데이트·정의 파일 배포 구조
+
+> **현재 범위(2026-12 결정)**: 개인용·로컬 빌드이므로 CDN·자체 업데이터·Authenticode 서명은 구현하지 않는다(ADR-001). 이 장은 **향후 배포 시**의 설계로 남기며, 정의 파일 ECDSA 서명(7.1·7.4절의 정의 파일 부분)만 현재 유효하다. 설치 파일·`signerThumbprints`·Authenticode 확인(7.3·7.5절)은 향후 배포 시 적용한다.
 
 ### 7.1 배포물 종류
 
@@ -686,8 +688,8 @@ https://cdn.<product-domain>/
 │       └── manifest.json.sig
 ├── app/
 │   └── 1.0.3/
-│       ├── <Product>-1.0.3-x64.exe
-│       └── <Product>-1.0.3-arm64.exe
+│       ├── Nimbus-1.0.3-x64.exe
+│       └── Nimbus-1.0.3-arm64.exe
 └── defs/
     ├── cleanup-rules/2026.12.01.json
     ├── cleanup-rules/2026.12.01.json.sig
@@ -709,8 +711,8 @@ https://cdn.<product-domain>/
     "version": "1.0.3",
     "minOsBuild": 19045,
     "installers": [
-      { "arch": "x64", "url": "app/1.0.3/<Product>-1.0.3-x64.exe", "sha256": "…", "size": 58720256 },
-      { "arch": "arm64", "url": "app/1.0.3/<Product>-1.0.3-arm64.exe", "sha256": "…", "size": 57671680 }
+      { "arch": "x64", "url": "app/1.0.3/Nimbus-1.0.3-x64.exe", "sha256": "…", "size": 58720256 },
+      { "arch": "arm64", "url": "app/1.0.3/Nimbus-1.0.3-arm64.exe", "sha256": "…", "size": 57671680 }
     ],
     "signerThumbprints": ["<현재 인증서 지문>", "<다음 인증서 지문>"],
     "releaseNotesUrl": "https://…",
@@ -735,97 +737,94 @@ https://cdn.<product-domain>/
 
 ### 7.4 정의 파일 교체 흐름
 
-1. 업데이트 에이전트(UI 내장)가 매니페스트를 검증하고 바뀐 정의 파일만 `%LocalAppData%\<Product>\defs\staging\`에 받는다.
+1. 업데이트 에이전트(UI 내장)가 매니페스트를 검증하고 바뀐 정의 파일만 `%LocalAppData%\Nimbus\defs\staging\`에 받는다.
 2. 서명·해시·스키마를 검증한 뒤 `defs\<name>\<version>\`로 옮기고 `defs\current.json`(이름 → 버전 포인터)을 원자 교체한다. 이전 버전 1개를 남긴다.
 3. 엔진은 다음 Scan부터 새 버전을 쓴다(진행 중인 세션은 시작 시점 버전 고정, 세션 파일에 `definitionsVersion` 기록).
-4. 로드 실패(스키마 오류 등) → 이전 버전 → `%ProgramFiles%\<Product>\defs-baseline\`(설치 시 내장본) 순서로 대체.
-5. **시스템 범위 작업**: 작업자는 사용자 폴더의 정의 파일을 그대로 믿지 않는다. 다음 상승 세션에서 UI가 `InstallDefinitions`로 경로를 넘기면 작업자가 **직접 서명·버전(최고 기록 이상)을 검증**한 뒤 `%ProgramData%\<Product>\defs\`에 복사하고, 시스템 범위 모듈과 최상위 권한 예약 정리기는 이 기준본만 읽는다.
+4. 로드 실패(스키마 오류 등) → 이전 버전 → `%ProgramFiles%\Nimbus\defs-baseline\`(설치 시 내장본) 순서로 대체.
+5. **시스템 범위 작업**: 작업자는 사용자 폴더의 정의 파일을 그대로 믿지 않는다. 다음 상승 세션에서 UI가 `InstallDefinitions`로 경로를 넘기면 작업자가 **직접 서명·버전(최고 기록 이상)을 검증**한 뒤 `%ProgramData%\Nimbus\defs\`에 복사하고, 시스템 범위 모듈과 최상위 권한 예약 정리기는 이 기준본만 읽는다.
 
 ### 7.5 앱 업데이트 흐름
 
-UI 실행 시(하루 1회 이하) 매니페스트 확인 → 새 버전 알림(강제 없음, 공포 유도 문구 없음) → 동의 시 `%LocalAppData%\<Product>\updates\`에 다운로드 → SHA-256·Authenticode 검증 → UI 종료 후 설치 파일을 `/VERYSILENT /SUPPRESSMSGBOXES`로 실행(설치 파일 자체가 UAC 요청) → 설치 완료 후 UI 재시작. 진행 중 적용 세션이 있으면 업데이트를 미룬다.
+UI 실행 시(하루 1회 이하) 매니페스트 확인 → 새 버전 알림(강제 없음, 공포 유도 문구 없음) → 동의 시 `%LocalAppData%\Nimbus\updates\`에 다운로드 → SHA-256·Authenticode 검증 → UI 종료 후 설치 파일을 `/VERYSILENT /SUPPRESSMSGBOXES`로 실행(설치 파일 자체가 UAC 요청) → 설치 완료 후 UI 재시작. 진행 중 적용 세션이 있으면 업데이트를 미룬다.
 
 ---
 
 ## 8. 솔루션/프로젝트 폴더 구조안
 
+실제 저장소(M0 구현 결과) 기준이다. 개인용·로컬 빌드 결정([ADR-001](./decisions/adr-001-unsigned-trust-model.md))에 따라 `.github/workflows`·`sign.ps1`은 두지 않고 `build/build.ps1`이 빌드·테스트·publish·허용 목록 생성을 맡는다. 빌드 방법은 [getting-started.md](../development/getting-started.md)를 따른다.
+
 ```
-resource-optimizer/
-├── ResourceOptimizer.slnx                 # 솔루션 (XML 솔루션 형식)
+(저장소 루트)/
+├── Nimbus.slnx                            # 솔루션 (XML 솔루션 형식)
 ├── global.json                            # .NET 10 SDK 고정
-├── Directory.Build.props                  # 공통: Nullable, TreatWarningsAsErrors, 분석기, 서명 설정
+├── Directory.Build.props                  # 공통: Nullable, TreatWarningsAsErrors, 분석기, 출력 경로(artifacts/)
 ├── Directory.Packages.props               # 중앙 패키지 버전 관리
 ├── .editorconfig
+├── README.md
 ├── src/
-│   ├── App.Core/                          # 정책·계약 (IsAotCompatible=true, OS 호출 없음)
-│   │   ├── Policy/                        # 보호 목록 L1·L2, PolicyEvaluator, 관리되는 PC 규칙
-│   │   ├── Paths/                         # 허용 루트, 경로 정규화
-│   │   ├── Contracts/                     # IPC 메시지, 명령 열거형, JSON 소스 생성 컨텍스트
-│   │   └── History/                       # 세션·저널·백업 레코드 모델, 스키마 버전
-│   ├── App.Platform.Windows/              # CsWin32 래퍼: 레지스트리, 서비스, 작업 스케줄러 COM, SR, WinVerifyTrust, 파이프 보안
-│   │   └── NativeMethods.txt
-│   ├── App.Engine/                        # 모듈 인터페이스, 트랜잭션 실행기, 상태 머신, 중단 세션 복구
-│   │   ├── Abstractions/                  # IOptimizationModule, ModuleDescriptor, 컨텍스트
-│   │   ├── Transactions/                  # SessionRunner, Journal, Compensator
+│   ├── Nimbus.Core/                       # 정책·계약 (IsAotCompatible=true, OS 호출 없음)
+│   │   ├── Policy/                        # 보호 목록 L1·L2, PolicyEvaluator
+│   │   ├── Paths/                         # 허용 루트, 경로·레지스트리 키 정규화
+│   │   ├── Contracts/                     # IPC 메시지, 명령 열거형, 상승 실행 인수
+│   │   ├── History/                       # 세션·저널·백업 레코드 모델
+│   │   ├── Platform/                      # OS 접근 인터페이스(IRegistry, IProcessInspector, ISignatureInspector 등)
+│   │   ├── Trust/                         # IBinaryTrustVerifier, IAdminOnlyAclChecker
+│   │   └── Serialization/                 # JSON 소스 생성 컨텍스트, 엄격 열거형 변환기
+│   ├── Nimbus.Platform.Windows/           # Win32·레지스트리·WinVerifyTrust·파이프 보안, 신뢰 검증 구현(Trust/)
+│   ├── Nimbus.Engine/                     # 모듈 인터페이스, 트랜잭션 실행기, 상태 머신, 중단 세션 복구
+│   │   ├── Abstractions/                  # IOptimizationModule, ModuleAttribute, ModuleDescriptor, 컨텍스트
+│   │   ├── Transactions/                  # SessionRunner, Compensator, 항목 상태 머신
+│   │   ├── Recovery/                      # 중단 세션 분석, 외부 변경 감지
+│   │   ├── Safety/                        # 복원 지점 정책, 환경 감지
 │   │   └── Registry/                      # 모듈 레지스트리 (소스 생성기 출력 사용)
-│   ├── App.Engine.Generators/             # [Module] 특성 → 모듈 등록 코드 소스 생성기
-│   ├── App.Storage/                       # 이력·설정·캐시 파일 저장소, 원자 쓰기, ACL 생성
-│   ├── App.Definitions/                   # 정의 파일 로더, ECDSA 검증, 버전 최고 기록
-│   ├── App.Ipc/                           # Named Pipe 서버·클라이언트, 인증 핸드셰이크, 프레이밍
+│   ├── Nimbus.Engine.Generators/          # [Module] 특성 → 모듈 등록 코드 소스 생성기
+│   ├── Nimbus.Storage/                    # 이력 파일 저장소, 원자 쓰기, ACL 생성
+│   ├── Nimbus.Definitions/                # 정의 파일 로더, ECDSA 검증, 버전 최고 기록
+│   ├── Nimbus.Ipc/                        # Named Pipe 서버·클라이언트, 인증 핸드셰이크, 프레이밍
 │   ├── Modules/
-│   │   ├── App.Modules.Cleanup/           # F-02 ~ F-05
-│   │   ├── App.Modules.Startup/           # F-06, F-07 (F-08 설명 매칭 포함)
-│   │   ├── App.Modules.Privacy/           # F-10 (v1.x F-11)
-│   │   ├── App.Modules.Performance/       # F-23, F-24, F-25, F-26
-│   │   ├── App.Modules.Health/            # F-16, F-17, F-22 (읽기 위주)
-│   │   └── App.Modules.AppUpdate/         # F-12 (UI 호스트 전용, WinGet COM)
-│   ├── App.Ui/                            # WPF 앱 (asInvoker)
-│   │   ├── Views/
-│   │   ├── ViewModels/
-│   │   ├── Services/                      # IEngineClient 구현, ElevationLauncher, Updater, License
-│   │   ├── Localization/                  # Strings.ko-KR.resx, Strings.en-US.resx
-│   │   └── app.manifest
-│   ├── App.Elevated/                      # Native AOT 콘솔 (requireAdministrator)
-│   │   ├── CommandDispatcher.cs           # 명령 → 모듈 호출 (ServiceHost와 공유)
-│   │   └── app.manifest
-│   ├── App.Scheduled/                     # Native AOT 콘솔, F-19 예약 정리기
-│   └── App.ServiceHost/                   # v2 예약 자리 (MVP 솔루션에서는 빌드 제외)
+│   │   └── Nimbus.Modules.Startup/        # F-06 (M0 구현). 나머지 모듈은 M1 이후 같은 방식으로 추가
+│   ├── Nimbus.Ui/                         # WPF 앱 (asInvoker): Views, ViewModels, Services, Localization, Resources
+│   ├── Nimbus.Elevated/                   # Native AOT 콘솔 (requireAdministrator), CommandDispatcher, app.manifest
+│   └── Nimbus.Scheduled/                  # Native AOT 콘솔, F-19 예약 정리기
+├── tools/
+│   └── Nimbus.DevCli/                     # Debug 전용 개발 도구: 상승 왕복·안전 장치 점검
 ├── data/
-│   ├── definitions/                       # 정의 파일 원본 (cleanup-rules, descriptions, registry-map, protection …)
-│   └── schemas/                           # 정의 파일·이력·설정 JSON Schema
+│   ├── definitions/                       # 정의 파일 원본 (cleanup-rules.json 등)
+│   └── schemas/                           # 정의 파일·이력 JSON Schema
 ├── tests/
-│   ├── App.Core.Tests/                    # 정책·경로 검증 단위 테스트
-│   ├── App.Engine.Tests/                  # 상태 머신·저널·장애 주입(C5) 테스트
-│   ├── App.Storage.Tests/
-│   ├── App.Ipc.Tests/                     # 인증 실패 케이스(PID·서명·토큰·seq)
-│   ├── App.Modules.Tests/                 # 모듈별 Capture→Apply→Verify→Rollback 왕복 테스트
-│   ├── App.Ui.Tests/                      # 뷰모델 단위 테스트
-│   └── System.Tests/                      # Hyper-V VM 행렬 시스템 테스트, FlaUI 접근성 테스트
+│   ├── Nimbus.<프로젝트>.Tests/           # src/ 프로젝트마다 1개: Core, Engine, Engine.Generators, Storage, Definitions,
+│   │                                      #   Ipc, Platform.Windows, Elevated, Modules, Ui, Architecture(참조 규칙 검사)
+│   ├── Nimbus.Testing.Fakes/              # 가짜 OS 구현, ModuleRoundTripTests 기반 클래스 (+ .Tests)
+│   └── System.Tests/                      # VM·Windows Sandbox 시스템 테스트(Invoke-RoundTrip.ps1)
 ├── installer/
-│   ├── setup.iss                          # Inno Setup (컴퓨터/사용자 범위, 제거 시 '되돌리기')
-│   └── winget/                            # WinGet 매니페스트
+│   └── setup.iss                          # Inno Setup (컴퓨터 범위 전용, 제거 시 '되돌리기')
 ├── build/
-│   ├── sign.ps1                           # 클라우드 HSM 서명
-│   ├── sign-definitions.ps1               # 정의 파일 ECDSA 서명 (릴리스 파이프라인 전용)
-│   └── publish.ps1                        # x64·ARM64 publish + 설치 파일 생성
-├── docs/
-│   ├── planning/
-│   ├── research/
-│   └── design/                            # tech-stack.md, architecture.md, modules.md, ui-ux.md, security-and-release.md (색인: docs/README.md)
-└── .github/
-    └── workflows/                         # CI: 빌드·테스트·서명·백신 검사 게이트
+│   ├── build.ps1                          # restore → build → test → publish → trust-manifest.json → (선택) SBOM·설치 파일. 서명 단계 없음
+│   ├── new-trust-manifest.ps1             # SHA-256 허용 목록(trust-manifest.json) 생성
+│   ├── new-definition-key.ps1             # 정의 파일 ECDSA P-256 키 쌍 생성(keys/, 커밋 금지)
+│   ├── sign-definitions.ps1               # 정의 파일 ECDSA 서명 (로컬 전용)
+│   ├── verify-release-no-dev-mode.ps1     # Release 산출물에 개발 모드 코드가 없는지 검사
+│   ├── measure-startup.ps1, measure-scheduled.ps1   # PoC 측정
+│   └── BannedSymbols*.txt                 # 금지 API 목록(분석기)
+├── artifacts/                             # 빌드 결과물 (커밋 안 함)
+├── keys/                                  # 정의 파일 개인 키 (커밋 안 함, .gitignore)
+└── docs/
+    ├── planning/  research/  reports/  testing/  development/
+    └── design/                            # tech-stack.md, architecture.md, modules.md, ui-ux.md, security-and-release.md, decisions/ (색인: docs/README.md)
 ```
+
+**원안 대비 달라진 점**: 솔루션 `ResourceOptimizer.slnx` → `Nimbus.slnx`, 접두사 `App.*` → `Nimbus.*`. `.github/workflows`와 `build/sign.ps1`·`publish.ps1`은 로컬 빌드 `build.ps1`로 대체했다. 모듈 프로젝트는 M0에서 `Nimbus.Modules.Startup`만 있고 나머지(`Cleanup`·`Privacy` 등)는 M1에서 추가한다. `Nimbus.ServiceHost`(v2 예약)와 `installer/winget/`는 아직 만들지 않았다. 설정·캐시 저장소는 M1에서 `Nimbus.Storage`에 추가한다.
 
 **프로젝트 참조 규칙**(분석기로 강제)
 
 | 프로젝트 | 참조 가능 | 참조 금지 |
 |---|---|---|
-| App.Core | (없음) | 모든 프로젝트 |
-| App.Platform.Windows | App.Core | Engine, Ui |
-| App.Engine / Storage / Definitions / Ipc | Core, Platform | Ui, Elevated |
+| Nimbus.Core | (없음) | 모든 프로젝트 |
+| Nimbus.Platform.Windows | Nimbus.Core | Engine, Ui |
+| Nimbus.Engine / Storage / Definitions / Ipc | Core, Platform | Ui, Elevated |
 | Modules.* | Core, Platform, Engine, Definitions | Ui, Ipc, 다른 Modules |
-| App.Elevated / App.Scheduled | 위 전부(AOT 호환 프로젝트만), Modules.*(AppUpdate 제외) | App.Ui, WPF |
-| App.Ui | 전부 | — |
+| Nimbus.Elevated / Nimbus.Scheduled | 위 전부(AOT 호환 프로젝트만), Modules.*(AppUpdate 제외) | Nimbus.Ui, WPF |
+| Nimbus.Ui | 전부 | — |
 
 ---
 
@@ -835,11 +834,11 @@ F-38(v2, Won't)과 PD-6.4 가정 A2에 따라 B2B는 확장 옵션이다. 아래
 
 | # | 연동 포인트 | MVP에서 미리 해 둘 것 | v2에서 할 것 `[가정]` |
 |---|---|---|---|
-| B-1 | **상주 엔진 호스트** | 명령 처리부(`CommandDispatcher`)를 `App.Elevated`의 진입점과 분리, 호스트 독립 엔진(P-7) | `App.ServiceHost`(3.3절) 추가. 관리 콘솔 명령은 UAC 없이 서비스에서 실행 |
+| B-1 | **상주 엔진 호스트** | 명령 처리부(`CommandDispatcher`)를 `Nimbus.Elevated`의 진입점과 분리, 호스트 독립 엔진(P-7) | `Nimbus.ServiceHost`(3.3절) 추가. 관리 콘솔 명령은 UAC 없이 서비스에서 실행 |
 | B-2 | **정책 템플릿** | `ChangePlan`이 사람 입력 없이도 만들어지도록 `Selection`을 직렬화 가능한 모델로 정의 | 콘솔이 서명한 정책(JWS)을 `Selection` + 일정으로 변환해 실행. 서명 키는 조직별 |
 | B-3 | **중앙 리포트** | 이력 스키마에 장치 식별자 없이도 집계 가능한 요약 필드(`result`, `freedBytes`) 유지 | 조직 동의(계약) 범위에서 세션 요약만 전송. 파일 경로·앱 목록은 보내지 않음(NFR-S2 원칙 유지, 조직 관리자 선택 시 앱 목록 허용 여부는 별도 결정) |
 | B-4 | **관리되는 PC 판정과의 관계** | C8 잠금 판정을 `PolicyContext` 한곳에 모음 | 조직 정책이 있으면 '조직이 우리 제품을 정책 도구로 지정'한 것으로 보고 해당 범위만 잠금 해제 |
-| B-5 | **기업 배포** | 설치 파일 무인 옵션(`/VERYSILENT /ALLUSERS`), 설정을 `HKLM\SOFTWARE\Policies\<Product>`에서 우선 읽는 설정 계층 자리 | MSI 래핑(WiX), ADMX 템플릿, Intune Win32 앱 패키지 |
+| B-5 | **기업 배포** | 설치 파일 무인 옵션(`/VERYSILENT /ALLUSERS`), 설정을 `HKLM\SOFTWARE\Policies\Nimbus`에서 우선 읽는 설정 계층 자리 | MSI 래핑(WiX), ADMX 템플릿, Intune Win32 앱 패키지 |
 | B-6 | **통신 방식** | 클라우드 통신을 `ICloudClient` 인터페이스 뒤로 격리 | 서비스 → 콘솔 아웃바운드 HTTPS 폴링(인바운드 포트 없음), 장치 인증서 mTLS, 등록은 조직 등록 토큰 1회 |
 | B-7 | **라이선스** | 라이선스 검증을 `ILicenseProvider`로 추상화 | 좌석 기반 조직 라이선스, 콘솔에서 할당·회수 |
 
