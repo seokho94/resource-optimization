@@ -20,9 +20,10 @@ public sealed class DescriptionsTests
     private static DescriptionMatcher Matcher() => new(DescriptionsLoader.BuiltinFile);
 
     [Fact]
-    public void Builtin_file_has_five_sample_entries()
+    public void Builtin_file_has_sample_and_security_entries()
     {
-        Assert.Equal(5, DescriptionsLoader.BuiltinFile.Entries.Count);
+        Assert.Equal(35, DescriptionsLoader.BuiltinFile.Entries.Count);
+        Assert.Equal(30, DescriptionsLoader.BuiltinFile.Entries.Count(e => e.Id.StartsWith("security.", StringComparison.Ordinal)));
     }
 
     [Fact]
