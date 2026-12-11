@@ -24,12 +24,14 @@ dotnet test Nimbus.slnx               # xUnit v3 + Microsoft.Testing.Platform
 pwsh build/build.ps1                 # x64 전체 파이프라인
 pwsh build/build.ps1 -Arm64          # win-arm64 교차 publish (테스트는 건너뜀)
 pwsh build/build.ps1 -Sbom           # CycloneDX SBOM 추가 생성
+pwsh build/build.ps1 -Installer      # Inno Setup 설치 파일 생성 (ISCC 필요, 없으면 안내 후 건너뜀)
 ```
 
 | 매개변수 | 설명 |
 |---|---|
 | `-Arm64` | x64 대신 `win-arm64`로 교차 publish. 실행할 수 없으므로 테스트는 건너뛴다. |
 | `-Sbom` | CycloneDX(`dotnet tool`, `artifacts/tools`에 설치)로 `artifacts/sbom/`에 SBOM 생성. 첫 실행에는 NuGet 접근이 필요하다. |
+| `-Installer` | 세 publish 결과를 `artifacts/stage/<rid>`에 합치고 설치 루트용 `trust-manifest.json`을 만든 뒤 `installer/setup.iss`를 ISCC로 컴파일해 `artifacts/installer/`에 만든다. 측정은 `build/measure-startup.ps1`, 보고서는 `docs/reports/poc-2-installer.md`. |
 | `-SkipTests` | 테스트 단계를 건너뛴다. |
 | `-Clean` | 시작 전에 `artifacts/`를 지운다. |
 | `-Configuration` | 빌드 구성(기본 `Release`). |

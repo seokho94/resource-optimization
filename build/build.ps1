@@ -14,6 +14,9 @@
   x64 대신 win-arm64로 교차 publish한다. 테스트는 실행할 수 없으므로 건너뛴다(빌드 가능 여부만 확인).
 .PARAMETER Sbom
   CycloneDX(dotnet tool)로 SBOM을 만든다. 도구는 artifacts\tools에 설치한다.
+.PARAMETER Installer
+  Inno Setup(ISCC)로 설치 파일을 만든다(artifacts\installer). 세 publish 결과를 artifacts\stage\<rid>에 합치고
+  설치 루트용 trust-manifest.json을 새로 만들어 넣는다. ISCC가 없으면 안내 후 이 단계만 건너뛴다.
 .PARAMETER SkipTests
   테스트 단계를 건너뛴다.
 .PARAMETER Clean
@@ -25,6 +28,7 @@
 param(
     [switch]$Arm64,
     [switch]$Sbom,
+    [switch]$Installer,
     [switch]$SkipTests,
     [switch]$Clean,
     [string]$Configuration = 'Release'
@@ -39,8 +43,8 @@ $solution = 'Nimbus.slnx'
 $summary = [System.Collections.Generic.List[string]]::new()
 
 # ILCompiler(AOT)가 링커를 찾을 때 vswhere.exe를 PATH에서 찾는다.
-$installer = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\Installer'
-if (Test-Path $installer) { $env:PATH = "$installer;$env:PATH" }
+$vsInstallerDir = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\Installer'
+if (Test-Path $vsInstallerDir) { $env:PATH = "$vsInstallerDir;$env:PATH" }
 
 function Invoke-Step([string]$Name, [scriptblock]$Body) {
     Write-Host "`n== $Name ==" -ForegroundColor Cyan
@@ -116,6 +120,49 @@ try {
                 & (Join-Path $tools 'dotnet-CycloneDX.exe') "src/$($t.Name)/$($t.Name).csproj" -o $sbomDir -fn "$($t.Name).bom.json" -F Json
                 if ($LASTEXITCODE -ne 0) { throw "SBOM 생성 실패: $($t.Name)" }
             }
+        }
+    }
+
+    if ($Installer) {
+        $iscc = (Get-Command ISCC.exe -ErrorAction SilentlyContinue).Source
+        if (-not $iscc) {
+            $iscc = @("${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe", "$env:ProgramFiles\Inno Setup 6\ISCC.exe",
+                      "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1
+        }
+        if (-not $iscc) {
+            Write-Host "`n== installer ==" -ForegroundColor Yellow
+            Write-Host 'ISCC.exe(Inno Setup 6)를 찾지 못해 설치 파일 만들기를 건너뜁니다.' -ForegroundColor Yellow
+            Write-Host '설치: winget install JRSoftware.InnoSetup  (또는 https://jrsoftware.org/isdl.php) 후 다시 실행하세요.' -ForegroundColor Yellow
+            $summary.Add(('{0,-10} 건너뜀 (ISCC 없음)' -f 'installer'))
+        } else {
+            Invoke-Step 'installer' {
+                # 세 publish 결과를 한 폴더에 합치고, 설치 루트 기준 trust-manifest.json을 새로 만든다.
+                $stage = Join-Path $artifacts "stage\$rid"
+                if (Test-Path $stage) { Remove-Item -LiteralPath $stage -Recurse -Force }
+                New-Item -ItemType Directory -Force -Path $stage | Out-Null
+                foreach ($t in $publishTargets) {
+                    $src = Join-Path $artifacts "publish\$($t.Name)\release_$rid"
+                    Get-ChildItem -LiteralPath $src -File -Recurse | Where-Object { $_.Name -ne 'trust-manifest.json' } | ForEach-Object {
+                        $rel = $_.FullName.Substring($src.Length + 1)
+                        $dest = Join-Path $stage $rel
+                        New-Item -ItemType Directory -Force -Path (Split-Path $dest) | Out-Null
+                        if ((Test-Path $dest) -and ((Get-FileHash $dest).Hash -ne (Get-FileHash $_.FullName).Hash)) {
+                            throw "스테이징 충돌(같은 경로, 다른 내용): $rel"
+                        }
+                        Copy-Item -LiteralPath $_.FullName -Destination $dest -Force
+                    }
+                }
+                & (Join-Path $PSScriptRoot 'new-trust-manifest.ps1') -PublishDir $stage
+                $ver = (Get-Item (Join-Path $stage 'Nimbus.Ui.exe')).VersionInfo.ProductVersion
+                if (-not $ver) { $ver = '0.0.0' }
+                $ver = ($ver -split '[+-]')[0]
+                $outDir = Join-Path $artifacts 'installer'
+                New-Item -ItemType Directory -Force -Path $outDir | Out-Null
+                $arch = if ($Arm64) { 'arm64' } else { 'x64' }
+                & $iscc "/DStageDir=$stage" "/DOutDir=$outDir" "/DAppVersion=$ver" "/DArch=$arch" (Join-Path $repoRoot 'installer\setup.iss')
+            }
+            $setup = Get-ChildItem (Join-Path $artifacts 'installer') -Filter 'Nimbus-Setup-*.exe' | Sort-Object LastWriteTime | Select-Object -Last 1
+            if ($setup) { $summary.Add(('           {0} ({1:n1} MB)' -f $setup.FullName, ($setup.Length / 1MB))) }
         }
     }
 
