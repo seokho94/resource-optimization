@@ -1,0 +1,135 @@
+<#
+.SYNOPSIS
+  로컬 빌드 파이프라인: restore → build(Release, 경고=오류) → test(trx) → publish → trust-manifest → (선택) SBOM → 요약.
+.DESCRIPTION
+  원격 CI 대신 쓰는 스크립트다. 결과물은 artifacts\ 아래에만 만들며 커밋하지 않는다.
+    artifacts\test-results\   테스트 결과(trx)
+    artifacts\publish\<프로젝트>\release_<rid>\   publish 결과 (+ trust-manifest.json)
+    artifacts\sbom\           -Sbom 지정 시 CycloneDX SBOM
+  단계가 하나라도 실패하면(테스트 실패 포함) 0이 아닌 종료 코드를 반환한다.
+
+  Authenticode 서명 단계는 두지 않는다(개인용, 서명 안 함). 나중에 넣는다면 publish 직후·trust-manifest 생성 '전'이
+  자리다(서명하면 해시가 바뀌므로). 근거와 절차는 docs/design 의 서명 결정 문서(T2) 5장을 참고한다.
+.PARAMETER Arm64
+  x64 대신 win-arm64로 교차 publish한다. 테스트는 실행할 수 없으므로 건너뛴다(빌드 가능 여부만 확인).
+.PARAMETER Sbom
+  CycloneDX(dotnet tool)로 SBOM을 만든다. 도구는 artifacts\tools에 설치한다.
+.PARAMETER SkipTests
+  테스트 단계를 건너뛴다.
+.PARAMETER Clean
+  시작 전에 artifacts\ 를 지운다.
+.PARAMETER Configuration
+  빌드 구성. 기본 Release.
+#>
+[CmdletBinding()]
+param(
+    [switch]$Arm64,
+    [switch]$Sbom,
+    [switch]$SkipTests,
+    [switch]$Clean,
+    [string]$Configuration = 'Release'
+)
+
+$ErrorActionPreference = 'Stop'
+$repoRoot = Split-Path -Parent $PSScriptRoot
+$artifacts = Join-Path $repoRoot 'artifacts'
+$rid = if ($Arm64) { 'win-arm64' } else { 'win-x64' }
+$cfg = $Configuration.ToLowerInvariant()
+$solution = 'Nimbus.slnx'
+$summary = [System.Collections.Generic.List[string]]::new()
+
+# ILCompiler(AOT)가 링커를 찾을 때 vswhere.exe를 PATH에서 찾는다.
+$installer = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\Installer'
+if (Test-Path $installer) { $env:PATH = "$installer;$env:PATH" }
+
+function Invoke-Step([string]$Name, [scriptblock]$Body) {
+    Write-Host "`n== $Name ==" -ForegroundColor Cyan
+    $watch = [System.Diagnostics.Stopwatch]::StartNew()
+    & $Body
+    if ($LASTEXITCODE -ne 0) { throw "$Name 실패 (종료 코드 $LASTEXITCODE)" }
+    $summary.Add(('{0,-10} 성공 ({1:n1}s)' -f $Name, $watch.Elapsed.TotalSeconds))
+}
+
+# 게시 대상: 이름, 자체 포함 여부(false면 AOT 프로젝트 설정을 따른다)
+$publishTargets = @(
+    @{ Name = 'Nimbus.Ui';        SelfContained = $true }
+    @{ Name = 'Nimbus.Elevated';  SelfContained = $false }
+    @{ Name = 'Nimbus.Scheduled'; SelfContained = $false }
+)
+
+Push-Location $repoRoot
+try {
+    if (-not (Get-Command dotnet -ErrorAction SilentlyContinue)) { throw 'dotnet SDK를 찾을 수 없습니다 (.NET 10 SDK 필요).' }
+    if ($Clean -and (Test-Path $artifacts)) { Remove-Item -LiteralPath $artifacts -Recurse -Force }
+    New-Item -ItemType Directory -Force -Path $artifacts | Out-Null
+
+    Invoke-Step 'restore' { dotnet restore $solution --nologo }
+
+    Invoke-Step 'build' { dotnet build $solution -c $Configuration --no-restore --nologo -warnaserror }
+
+    if ($SkipTests -or $Arm64) {
+        $reason = if ($Arm64) { 'ARM64 교차 빌드' } else { '-SkipTests' }
+        $summary.Add(('{0,-10} 건너뜀 ({1})' -f 'test', $reason))
+    } else {
+        $results = Join-Path $artifacts 'test-results'
+        if (Test-Path $results) { Remove-Item -LiteralPath $results -Recurse -Force }
+        New-Item -ItemType Directory -Force -Path $results | Out-Null
+        Invoke-Step 'test' {
+            dotnet test --solution $solution -c $Configuration --no-build --nologo `
+                --report-xunit-trx --results-directory $results
+        }
+        $trx = @(Get-ChildItem -LiteralPath $results -Recurse -Filter *.trx -ErrorAction SilentlyContinue)
+        if ($trx.Count -eq 0) { throw "테스트 결과(trx)가 $results 에 없습니다." }
+        $summary.Add("           trx $($trx.Count)개: $results")
+    }
+
+    # --- Authenticode 서명 자리: 서명하지 않는다(위 .DESCRIPTION 참고) ---
+
+    Invoke-Step 'publish' {
+        foreach ($t in $publishTargets) {
+            $out = Join-Path $artifacts "publish\$($t.Name)\release_$rid"
+            if (Test-Path $out) { Remove-Item -LiteralPath $out -Recurse -Force }
+            $args = @("src/$($t.Name)", '-c', $Configuration, '-r', $rid, '--nologo', '-o', $out)
+            if ($t.SelfContained) { $args += '--self-contained' }
+            Write-Host "publish $($t.Name) ($rid)"
+            dotnet publish @args
+            if ($LASTEXITCODE -ne 0) { throw "publish 실패: $($t.Name)" }
+        }
+        $global:LASTEXITCODE = 0
+    }
+
+    Invoke-Step 'manifest' {
+        foreach ($t in $publishTargets) {
+            & (Join-Path $PSScriptRoot 'new-trust-manifest.ps1') -PublishDir (Join-Path $artifacts "publish\$($t.Name)\release_$rid")
+        }
+        $global:LASTEXITCODE = 0
+    }
+
+    if ($Sbom) {
+        Invoke-Step 'sbom' {
+            $tools = Join-Path $artifacts 'tools'
+            $sbomDir = Join-Path $artifacts 'sbom'
+            New-Item -ItemType Directory -Force -Path $sbomDir | Out-Null
+            dotnet tool update CycloneDX --tool-path $tools
+            if ($LASTEXITCODE -ne 0) { throw 'CycloneDX 설치 실패' }
+            foreach ($t in $publishTargets) {
+                & (Join-Path $tools 'dotnet-CycloneDX.exe') "src/$($t.Name)/$($t.Name).csproj" -o $sbomDir -fn "$($t.Name).bom.json" -F Json
+                if ($LASTEXITCODE -ne 0) { throw "SBOM 생성 실패: $($t.Name)" }
+            }
+        }
+    }
+
+    Write-Host "`n== 요약 ($rid, $Configuration) ==" -ForegroundColor Green
+    $summary | ForEach-Object { Write-Host $_ }
+    foreach ($t in $publishTargets) {
+        $dir = Join-Path $artifacts "publish\$($t.Name)\release_$rid"
+        $count = (Get-ChildItem -LiteralPath $dir -Recurse -File).Count
+        Write-Host ("{0,-18} {1} ({2}개 파일, trust-manifest.json 포함)" -f $t.Name, $dir, $count)
+    }
+    if ($Sbom) { Write-Host "SBOM               $(Join-Path $artifacts 'sbom')" }
+    exit 0
+} catch {
+    Write-Host "`n빌드 실패: $($_.Exception.Message)" -ForegroundColor Red
+    $summary | ForEach-Object { Write-Host $_ }
+    exit 1
+} finally { Pop-Location }
