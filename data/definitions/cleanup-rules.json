@@ -74,6 +74,23 @@
       }
     },
     {
+      "id": "wer.machine",
+      "revision": 1,
+      "moduleId": "F-02",
+      "group": "errorReports",
+      "scope": "machine",
+      "root": "WerMachine",
+      "paths": [""],
+      "filters": { "minAgeHours": 168, "recursive": true, "maxDepth": 8 },
+      "risk": "low",
+      "defaultSelected": true,
+      "schedulable": false,
+      "text": {
+        "ko": { "name": "오류 보고서(시스템)", "description": "Windows가 시스템 전체에서 모아 둔 오류 보고서입니다. 7일 안에 만들어진 파일은 남깁니다." },
+        "en": { "name": "Error reports (system)", "description": "Error reports Windows collected for the whole system. Files from the last 7 days are kept." }
+      }
+    },
+    {
       "id": "browser.chrome.cache",
       "revision": 2,
       "moduleId": "F-05",

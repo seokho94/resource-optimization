@@ -51,6 +51,22 @@ public sealed class MemoryRegistry : IRegistryReader, IRegistryWriter
         return [.. found.Keys];
     }
 
+    private readonly HashSet<string> _keys = new(StringComparer.Ordinal);
+
+    public bool KeyExists(string hive, string view, string key)
+    {
+        var prefix = K(hive, view, key, "");
+        return _keys.Contains(prefix) || _values.Keys.Any(k => k.StartsWith(prefix, StringComparison.Ordinal));
+    }
+
+    /// <summary>값이 없는 표지 키를 만든다(RebootPending 등). 시드용이라 쓰기 기록에 남지 않는다.</summary>
+    public MemoryRegistry SeedKey(string hive, string view, string key)
+    {
+        _keys.Add(K(hive, view, key, ""));
+        _keyPaths[$"{hive}|{view}|{key.Trim('\\').ToUpperInvariant()}\\"] = key;
+        return this;
+    }
+
     public void SetValue(string hive, string view, string key, string name, string kind, byte[] data)
     {
         var k = K(hive, view, key, name);

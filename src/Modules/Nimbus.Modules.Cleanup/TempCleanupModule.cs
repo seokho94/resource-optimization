@@ -1,12 +1,12 @@
-// 설계 근거: docs/design/modules.md 3.1절. 사용자 임시 파일·WER·썸네일 캐시 등 규칙(moduleId F-02) 중 사용자 범위. 시스템 범위 규칙은 상승 작업자(후속 작업) 몫이라 다루지 않는다.
+// 설계 근거: docs/design/modules.md 3.1절. 임시 파일·WER·썸네일 캐시 등 규칙(moduleId F-02). 사용자 범위는 UI·예약, 시스템 범위(시스템 TEMP·시스템 WER)는 상승 작업자에서만 지운다.
 using Nimbus.Core.History;
 using Nimbus.Definitions;
 using Nimbus.Engine.Abstractions;
 
 namespace Nimbus.Modules.Cleanup;
 
-[Module("F-02", "cleanup.temp", ModuleCategory.Cleanup, ElevationRequirement.None, RiskLevel.Low, RollbackKind.None, 110,
-    Scopes = ScopeSupport.User, AllowedHosts = HostKind.Ui | HostKind.Scheduled, Schedulable = true)]
+[Module("F-02", "cleanup.temp", ModuleCategory.Cleanup, ElevationRequirement.Partial, RiskLevel.Low, RollbackKind.None, 110,
+    Scopes = ScopeSupport.Both, AllowedHosts = HostKind.Ui | HostKind.Elevated | HostKind.Scheduled, Schedulable = true)]
 public sealed class TempCleanupModule : FileCleanupModuleBase
 {
     private readonly Func<CleanupRulesFile> _rules;
@@ -18,8 +18,8 @@ public sealed class TempCleanupModule : FileCleanupModuleBase
     internal TempCleanupModule(Func<CleanupRulesFile> rules) => _rules = rules;
 
     public override ModuleDescriptor Descriptor { get; } = new(
-        "F-02", "cleanup.temp", ModuleCategory.Cleanup, ScopeSupport.User, ElevationRequirement.None,
-        RiskLevel.Low, RollbackKind.None, HostKind.Ui | HostKind.Scheduled, true, false,
+        "F-02", "cleanup.temp", ModuleCategory.Cleanup, ScopeSupport.Both, ElevationRequirement.Partial,
+        RiskLevel.Low, RollbackKind.None, HostKind.Ui | HostKind.Elevated | HostKind.Scheduled, true, false,
         ModuleDescriptor.DefaultScanTimeout, 110);
 
     internal override Task<IReadOnlyList<CleanupTarget>> BuildTargetsAsync(ScanContext ctx, RootListings listings, CancellationToken ct) =>

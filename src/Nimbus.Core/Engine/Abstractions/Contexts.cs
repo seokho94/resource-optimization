@@ -33,6 +33,9 @@ public sealed class MutationContext : ScanContext
     public required ITaskSchedulerWriter TaskWriter { get; init; }
     public required IRecoveryFlagStore RecoveryFlags { get; init; }
     public required IArtifactStore Artifacts { get; init; }
+
+    /// <summary>고정 외부 명령 실행기(DISM 등). 연결하지 않으면 호출 때 예외를 던진다.</summary>
+    public IExternalToolRunner ToolRunner { get; init; } = UnsupportedToolRunner.Instance;
 }
 
 /// <summary>Plan(Preview) 단계. OS 접근 객체가 없다.</summary>

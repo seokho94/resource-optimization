@@ -31,17 +31,33 @@ public abstract class FileCleanupModuleBase : IOptimizationModule
         var listings = new RootListings(ctx.Files);
         var targets = await BuildTargetsAsync(ctx, listings, ct);
         var items = new List<ScanItem>();
+        var issues = new List<ScanIssue>();
         var skippedPaths = 0;
         foreach (var target in targets)
         {
             ct.ThrowIfCancellationRequested();
-            var entries = await listings.GetAsync(target.Root, ct);
+            IReadOnlyList<FileEntry> entries;
+            try
+            {
+                entries = await listings.GetAsync(target.Root, ct);
+            }
+            catch (Exception ex) when (target.Scope == ChangeScope.Machine && ctx.Host != HostKind.Elevated
+                && ex is UnauthorizedAccessException or IOException or System.ComponentModel.Win32Exception)
+            {
+                // UI는 시스템 폴더를 못 읽을 수 있다. 크기를 모르는 항목으로 두고 상승 작업자가 적용 때 다시 센다.
+                issues.Add(new ScanIssue(ErrorCodes.AccessDenied, new ResourceKey("cleanup.issue.elevatedOnly"), target.TargetId));
+                items.Add(new ScanItem(
+                    target.TargetId, target.Ref, target.NameKey, target.NameLiteral, target.DescriptionId, target.Scope, target.Risk,
+                    RollbackKind.None, target.DefaultSelected, null, null, null, null, [IrreversibleBadge], Hash($"{target.TargetId}|unknown")));
+                continue;
+            }
+
             var selection = target.Select(entries, ctx.Clock.UtcNow, new Dictionary<string, string>());
             skippedPaths += selection.SkippedReparsePoints;
             var bytes = selection.Candidates.Sum(c => c.Entry.Size);
             var running = IsRunning(target, ctx, entries);
             items.Add(new ScanItem(
-                target.TargetId, target.Ref, target.NameKey, target.NameLiteral, target.DescriptionId, ChangeScope.User, target.Risk,
+                target.TargetId, target.Ref, target.NameKey, target.NameLiteral, target.DescriptionId, target.Scope, target.Risk,
                 RollbackKind.None, target.DefaultSelected && !running,
                 Counts(selection.Candidates.Count, bytes), Counts(0, 0), bytes, selection.Candidates.Count,
                 running ? [IrreversibleBadge, AppRunningBadge] : [IrreversibleBadge],
@@ -49,7 +65,8 @@ public abstract class FileCleanupModuleBase : IOptimizationModule
         }
 
         return new ScanResult(ScanResult.CurrentSchemaVersion, Descriptor.Id, ctx.Clock.UtcNow, ctx.Environment.OsBuild,
-            ctx.Definitions.Version, ScanStatus.Completed, items, new ScanCoverage(skippedPaths, false, null), []);
+            ctx.Definitions.Version, issues.Count == 0 ? ScanStatus.Completed : ScanStatus.Partial, items,
+            new ScanCoverage(skippedPaths, ctx.Host == HostKind.Elevated, null), issues);
     }
 
     // ---- Plan ----
@@ -131,7 +148,7 @@ public abstract class FileCleanupModuleBase : IOptimizationModule
                 selection.Candidates.Count, selection.Candidates.Sum(c => c.Entry.Size), false, new ErrorInfo(ErrorCodes.Precondition, DetailCode: AppRunningBadge));
         }
 
-        return Delete(target, selection, ctx, ct);
+        return DeleteCandidates(target, selection, ctx, ct);
     }
 
     public async Task<VerifyOutcome> VerifyAsync(PlannedChange change, BackupRecord before, MutationContext ctx, CancellationToken ct)
@@ -155,7 +172,7 @@ public abstract class FileCleanupModuleBase : IOptimizationModule
 
     // ---- 도우미 ----
 
-    private ApplyOutcome Delete(CleanupTarget target, CleanupSelection selection, MutationContext ctx, CancellationToken ct)
+    internal static ApplyOutcome DeleteCandidates(CleanupTarget target, CleanupSelection selection, MutationContext ctx, CancellationToken ct)
     {
         long freed = 0, skippedBytes = 0;
         int processed = 0, skipped = 0, locked = 0, denied = 0;
@@ -239,16 +256,18 @@ public abstract class FileCleanupModuleBase : IOptimizationModule
         return (await BuildTargetsAsync(ctx, listings, ct)).FirstOrDefault(t => TargetKeys.Of(t.Ref) == key);
     }
 
-    /// <summary>변경 단계용: 사용자 범위·UI/예약 호스트에서만, 지금 다시 만든 대상 목록에 있는 참조만 허용한다.</summary>
+    /// <summary>변경 단계용: 범위와 호스트가 맞고 지금 다시 만든 대상 목록에 있는 참조만 허용한다.</summary>
     private async Task<CleanupTarget?> ResolveForApplyAsync(PlannedChange change, MutationContext ctx, RootListings listings, CancellationToken ct)
     {
-        if (change.ModuleId != Descriptor.Id || change.Scope != ChangeScope.User || ctx.Scope != ChangeScope.User
-            || ctx.Host == HostKind.Elevated || !Descriptor.IsAllowedOn(ctx.Host))
+        // 시스템 범위는 상승 작업자에서만, 사용자 범위는 상승 작업자 밖에서만 지운다. UI 프로세스가 시스템 폴더를 직접 지우는 길은 없다.
+        if (change.ModuleId != Descriptor.Id || change.Scope != ctx.Scope || !Descriptor.IsAllowedOn(ctx.Host)
+            || (change.Scope == ChangeScope.Machine) != (ctx.Host == HostKind.Elevated))
         {
             return null;
         }
 
-        return await ResolveAsync(change.Target, ctx, listings, ct);
+        var target = await ResolveAsync(change.Target, ctx, listings, ct);
+        return target?.Scope == change.Scope ? target : null;
     }
 
     private static TargetState Counts(long count, long bytes) => new() { FileCount = count, TotalBytes = bytes };

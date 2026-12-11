@@ -21,6 +21,8 @@ public sealed class EngineRegistryAdapter(IRegistry registry) : IRegistryReader,
     public IReadOnlyList<string> GetSubKeyNames(string hive, string view, string key) =>
         registry.GetSubKeyNames(Hive(hive), View(view), key);
 
+    public bool KeyExists(string hive, string view, string key) => registry.KeyExists(Hive(hive), View(view), key);
+
     public void SetValue(string hive, string view, string key, string name, string kind, byte[] data) =>
         registry.SetValue(Hive(hive), View(view), key, name, Kind(kind), data);
 
