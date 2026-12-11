@@ -44,4 +44,8 @@ public static class EventLogQueries
     /// <summary>디스크 오류: disk 7·11·51, Ntfs 55.</summary>
     public static EventLogQuery DiskErrors(DateTime sinceUtc, int max = 50) =>
         new(EventLogChannel.System, [7, 11, 51, 55], sinceUtc, null, max);
+
+    /// <summary>앱 충돌: Application Error 1000.</summary>
+    public static EventLogQuery AppCrashes(DateTime sinceUtc, int max = 200) =>
+        new(EventLogChannel.Application, [1000], sinceUtc, "Application Error", max);
 }

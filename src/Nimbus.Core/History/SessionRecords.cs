@@ -31,6 +31,9 @@ public sealed record SessionRecord
     public string? PlanHash { get; init; }
     public RestorePointInfo? RestorePoint { get; init; }
     public FreeSpaceInfo? FreeSpace { get; init; }
+
+    /// <summary>F-18 효과 리포트용 적용 전후 상태 스냅숏(F-16·F-22). 없으면 null.</summary>
+    public HealthSnapshotPair? Health { get; init; }
     public SessionResult? Result { get; init; }
     public required IReadOnlyList<ItemRecord> Items { get; init; }
 }
