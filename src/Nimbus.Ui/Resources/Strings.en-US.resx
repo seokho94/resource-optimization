@@ -152,4 +152,14 @@
   <data name="Cleanup_Confirm" xml:space="preserve"><value>Clean up</value></data>
   <data name="Cleanup_Cancel" xml:space="preserve"><value>Cancel</value></data>
   <data name="Cleanup_SelectItem" xml:space="preserve"><value>Select {0}</value></data>
+  <data name="Settings_Cleanup" xml:space="preserve"><value>Cleanup options</value></data>
+  <data name="Settings_UseRecycleBin" xml:space="preserve"><value>Send cleaned files to the Recycle Bin</value></data>
+  <data name="Settings_CreateRestorePoint" xml:space="preserve"><value>Create a restore point before cleaning</value></data>
+  <data name="Settings_License" xml:space="preserve"><value>License</value></data>
+  <data name="Settings_LicensePro" xml:space="preserve"><value>Personal (Pro)</value></data>
+  <data name="Settings_LicenseFree" xml:space="preserve"><value>Free</value></data>
+  <data name="Settings_LicenseLoading" xml:space="preserve"><value>Checking...</value></data>
+  <data name="Settings_LicenseUnknown" xml:space="preserve"><value>Unavailable</value></data>
+  <data name="Settings_About" xml:space="preserve"><value>About</value></data>
+  <data name="Settings_Version" xml:space="preserve"><value>Version</value></data>
 </root>
