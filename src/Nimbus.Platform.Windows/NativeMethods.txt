@@ -46,3 +46,4 @@ WinVerifyTrust
 WTHelperGetProvCertFromChain
 WTHelperGetProvSignerFromChain
 WTHelperProvDataFromStateData
+GetProcessId

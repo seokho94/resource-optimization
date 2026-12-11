@@ -3,7 +3,13 @@
     <OutputType>Exe</OutputType>
     <PublishAot>true</PublishAot>
     <IsAotCompatible>true</IsAotCompatible>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Nimbus.Elevated.Tests" />
+  </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Nimbus.Core\Nimbus.Core.csproj" />
     <ProjectReference Include="..\Nimbus.Platform.Windows\Nimbus.Platform.Windows.csproj" />

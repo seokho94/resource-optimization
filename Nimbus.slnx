@@ -14,6 +14,7 @@
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Nimbus.Core.Tests/Nimbus.Core.Tests.csproj" />
+    <Project Path="tests/Nimbus.Elevated.Tests/Nimbus.Elevated.Tests.csproj" />
     <Project Path="tests/Nimbus.Engine.Generators.Tests/Nimbus.Engine.Generators.Tests.csproj" />
     <Project Path="tests/Nimbus.Engine.Tests/Nimbus.Engine.Tests.csproj" />
     <Project Path="tests/Nimbus.Ipc.Tests/Nimbus.Ipc.Tests.csproj" />
@@ -22,5 +23,6 @@
     <Project Path="tests/Nimbus.Storage.Tests/Nimbus.Storage.Tests.csproj" />
     <Project Path="tests/Nimbus.Testing.Fakes/Nimbus.Testing.Fakes.csproj" />
     <Project Path="tests/Nimbus.Testing.Fakes.Tests/Nimbus.Testing.Fakes.Tests.csproj" />
+    <Project Path="tests/Nimbus.Ui.Tests/Nimbus.Ui.Tests.csproj" />
   </Folder>
 </Solution>
