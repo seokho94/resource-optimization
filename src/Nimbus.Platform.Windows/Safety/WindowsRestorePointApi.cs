@@ -20,8 +20,8 @@ public sealed unsafe class WindowsRestorePointApi : IRestorePointApi
     {
         string text = description.Length > MaxDescriptionLength ? description[..MaxDescriptionLength] : description;
         RESTOREPOINTINFOW info = default;
-        info.dwEventType = BeginSystemChange;
-        info.dwRestorePtType = ModifySettings;
+        info.dwEventType = (RESTOREPOINTINFO_EVENT_TYPE)BeginSystemChange;
+        info.dwRestorePtType = (RESTOREPOINTINFO_TYPE)ModifySettings;
         char* dst = (char*)&info.szDescription;
         for (int i = 0; i < text.Length; i++)
             dst[i] = text[i];
@@ -31,8 +31,8 @@ public sealed unsafe class WindowsRestorePointApi : IRestorePointApi
     public RestorePointApiResult End(long sequenceNumber)
     {
         RESTOREPOINTINFOW info = default;
-        info.dwEventType = EndSystemChange;
-        info.dwRestorePtType = ModifySettings;
+        info.dwEventType = (RESTOREPOINTINFO_EVENT_TYPE)EndSystemChange;
+        info.dwRestorePtType = (RESTOREPOINTINFO_TYPE)ModifySettings;
         info.llSequenceNumber = sequenceNumber;
         return Call(&info);
     }
@@ -50,7 +50,7 @@ public sealed unsafe class WindowsRestorePointApi : IRestorePointApi
         }
 
         // 성공이지만 순번 0이면 24시간 빈도 제한으로 건너뛴 것이다(BEGIN에서만 해당).
-        if (info->dwEventType == BeginSystemChange && status.llSequenceNumber == 0)
+        if ((uint)info->dwEventType == BeginSystemChange && status.llSequenceNumber == 0)
             return new RestorePointApiResult(RestorePointApiStatus.FrequencyLimited, 0, 0);
         return new RestorePointApiResult(RestorePointApiStatus.Created, status.llSequenceNumber, 0);
     }

@@ -28,7 +28,7 @@ public sealed unsafe class WindowsManagementProbe : IManagementProbe
         }
         finally
         {
-            if (!name.IsNull)
+            if (name.Value is not null)
                 PInvoke.NetApiBufferFree(name.Value);
         }
     }
