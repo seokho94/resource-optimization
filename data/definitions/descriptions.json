@@ -5,59 +5,855 @@
   "issuedAt": "2026-12-11T00:00:00Z",
   "minAppVersion": "1.0.0",
   "notes": [
-    "샘플 5개만 넣었다. 콘텐츠 작성과 출처 확인은 T4에서 한다.",
-    "verification=sample 항목의 source.url은 제공자 대표 페이지이며 개별 항목 근거로 확인한 것이 아니다."
+    "startup.* 5개는 샘플이며 verification=sample의 source.url은 제공자 대표 페이지다.",
+    "security.* 30개의 출처는 docs/research/security-agents.md를 따른다. 실행 파일명 근거가 '추정'인 항목은 실기 확인 전까지 매칭이 빗나갈 수 있다."
   ],
   "entries": [
     {
       "id": "startup.onedrive",
-      "match": { "executableNames": ["OneDrive.exe"], "publishers": ["Microsoft Corporation"] },
+      "match": {
+        "executableNames": [
+          "OneDrive.exe"
+        ],
+        "publishers": [
+          "Microsoft Corporation"
+        ]
+      },
       "text": {
-        "ko": { "name": "OneDrive", "description": "폴더를 클라우드와 동기화합니다. 쓰지 않으면 시작 시 끄셔도 됩니다." },
-        "en": { "name": "OneDrive", "description": "Syncs your folders with the cloud. You can turn it off at startup if you do not use it." }
+        "ko": {
+          "name": "OneDrive",
+          "description": "폴더를 클라우드와 동기화합니다. 쓰지 않으면 시작 시 끄셔도 됩니다."
+        },
+        "en": {
+          "name": "OneDrive",
+          "description": "Syncs your folders with the cloud. You can turn it off at startup if you do not use it."
+        }
       },
       "recommendation": "optional",
-      "source": { "url": "https://support.microsoft.com/onedrive", "verifiedAt": "2026-12-11", "verification": "sample" }
+      "source": {
+        "url": "https://support.microsoft.com/onedrive",
+        "verifiedAt": "2026-12-11",
+        "verification": "sample"
+      }
     },
     {
       "id": "startup.teams",
-      "match": { "executableNames": ["ms-teams.exe", "Teams.exe"] },
+      "match": {
+        "executableNames": [
+          "ms-teams.exe",
+          "Teams.exe"
+        ]
+      },
       "text": {
-        "ko": { "name": "Microsoft Teams", "description": "메신저·화상 회의 앱입니다. 자주 쓰지 않으면 시작 시 끄셔도 됩니다." },
-        "en": { "name": "Microsoft Teams", "description": "Chat and meeting app. You can turn it off at startup if you rarely use it." }
+        "ko": {
+          "name": "Microsoft Teams",
+          "description": "메신저·화상 회의 앱입니다. 자주 쓰지 않으면 시작 시 끄셔도 됩니다."
+        },
+        "en": {
+          "name": "Microsoft Teams",
+          "description": "Chat and meeting app. You can turn it off at startup if you rarely use it."
+        }
       },
       "recommendation": "optional",
-      "source": { "url": "https://support.microsoft.com/teams", "verifiedAt": "2026-12-11", "verification": "sample" }
+      "source": {
+        "url": "https://support.microsoft.com/teams",
+        "verifiedAt": "2026-12-11",
+        "verification": "sample"
+      }
     },
     {
       "id": "startup.security-health",
-      "match": { "executableNames": ["SecurityHealthSystray.exe"] },
+      "match": {
+        "executableNames": [
+          "SecurityHealthSystray.exe"
+        ]
+      },
       "text": {
-        "ko": { "name": "Windows 보안 알림 아이콘", "description": "작업 표시줄에 보안 상태를 알려 줍니다. 켜 두는 것을 권장합니다." },
-        "en": { "name": "Windows Security notification icon", "description": "Shows your security status in the taskbar. Keeping it on is recommended." }
+        "ko": {
+          "name": "Windows 보안 알림 아이콘",
+          "description": "작업 표시줄에 보안 상태를 알려 줍니다. 켜 두는 것을 권장합니다."
+        },
+        "en": {
+          "name": "Windows Security notification icon",
+          "description": "Shows your security status in the taskbar. Keeping it on is recommended."
+        }
       },
       "recommendation": "keep",
-      "source": { "url": "https://support.microsoft.com/windows", "verifiedAt": "2026-12-11", "verification": "sample" }
+      "source": {
+        "url": "https://support.microsoft.com/windows",
+        "verifiedAt": "2026-12-11",
+        "verification": "sample"
+      }
     },
     {
       "id": "startup.spotify",
-      "match": { "executableNames": ["Spotify.exe"] },
+      "match": {
+        "executableNames": [
+          "Spotify.exe"
+        ]
+      },
       "text": {
-        "ko": { "name": "Spotify", "description": "음악 재생 앱입니다. 시작 시 자동 실행하지 않아도 앱 사용에는 지장이 없습니다." },
-        "en": { "name": "Spotify", "description": "Music player. You can use it normally without starting it at sign-in." }
+        "ko": {
+          "name": "Spotify",
+          "description": "음악 재생 앱입니다. 시작 시 자동 실행하지 않아도 앱 사용에는 지장이 없습니다."
+        },
+        "en": {
+          "name": "Spotify",
+          "description": "Music player. You can use it normally without starting it at sign-in."
+        }
       },
       "recommendation": "disable",
-      "source": { "url": "https://support.spotify.com/", "verifiedAt": "2026-12-11", "verification": "sample" }
+      "source": {
+        "url": "https://support.spotify.com/",
+        "verifiedAt": "2026-12-11",
+        "verification": "sample"
+      }
     },
     {
       "id": "startup.edge-updater",
-      "match": { "pathPatterns": ["*\\Microsoft\\EdgeUpdate\\*.exe"] },
+      "match": {
+        "pathPatterns": [
+          "*\\Microsoft\\EdgeUpdate\\*.exe"
+        ]
+      },
       "text": {
-        "ko": { "name": "Microsoft Edge 업데이트", "description": "Edge를 최신으로 유지하는 구성 요소입니다. 켜 두는 것을 권장합니다." },
-        "en": { "name": "Microsoft Edge update", "description": "Component that keeps Edge up to date. Keeping it on is recommended." }
+        "ko": {
+          "name": "Microsoft Edge 업데이트",
+          "description": "Edge를 최신으로 유지하는 구성 요소입니다. 켜 두는 것을 권장합니다."
+        },
+        "en": {
+          "name": "Microsoft Edge update",
+          "description": "Component that keeps Edge up to date. Keeping it on is recommended."
+        }
       },
       "recommendation": "keep",
-      "source": { "url": "https://support.microsoft.com/microsoft-edge", "verifiedAt": "2026-12-11", "verification": "sample" }
+      "source": {
+        "url": "https://support.microsoft.com/microsoft-edge",
+        "verifiedAt": "2026-12-11",
+        "verification": "sample"
+      }
+    },
+    {
+      "id": "security.touchen-nxkey",
+      "match": {
+        "executableNames": [
+          "TouchEn_nxKey_32bit.exe"
+        ]
+      },
+      "text": {
+        "ko": {
+          "name": "TouchEn nxKey (키보드 보안)",
+          "description": "은행·증권 사이트에서 키보드 입력(비밀번호·계좌번호)이 해킹 도구에 새지 않게 암호화하는 키보드 보안 프로그램입니다. 해당 사이트를 쓸 때만 필요해 시작 시 꺼도 됩니다."
+        },
+        "en": {
+          "name": "TouchEn nxKey (keyboard security)",
+          "description": "Encrypts keystrokes (passwords, account numbers) on banking and brokerage sites. Only needed on those sites, so turning it off at startup is usually fine."
+        }
+      },
+      "recommendation": "optional",
+      "source": {
+        "url": "https://spot.wooribank.com/pot/Dream?withyou=CQSCT0018",
+        "verifiedAt": "2026-12-11",
+        "verification": "documented"
+      }
+    },
+    {
+      "id": "security.touchenkey-e2e",
+      "match": {
+        "executableNames": [
+          "TouchEnKey.exe"
+        ]
+      },
+      "text": {
+        "ko": {
+          "name": "TouchEn Key (E2E 키보드 보안)",
+          "description": "키 입력을 종단 간 암호화하는 키보드 보안 프로그램입니다. 은행·증권 사이트에서만 필요합니다."
+        },
+        "en": {
+          "name": "TouchEn Key (E2E keyboard security)",
+          "description": "End-to-end keyboard encryption. Only needed on banking and brokerage sites."
+        }
+      },
+      "recommendation": "optional",
+      "source": {
+        "url": "https://biz.kebhana.com/common/installSecurityModule.jsp",
+        "verifiedAt": "2026-12-11",
+        "verification": "documented"
+      }
+    },
+    {
+      "id": "security.crossex",
+      "match": {
+        "executableNames": [
+          "CrossEXService.exe"
+        ]
+      },
+      "text": {
+        "ko": {
+          "name": "CrossEX (웹 보안 모듈)",
+          "description": "금융 사이트의 키보드 보안 같은 보안 모듈과 브라우저를 연결하는 로컬 서비스입니다. 금융 사이트를 쓰지 않으면 시작 시 끄셔도 됩니다."
+        },
+        "en": {
+          "name": "CrossEX (web security module)",
+          "description": "Local service that connects security modules such as keyboard protection to the browser on financial sites. You can turn it off at startup if you do not use those sites."
+        }
+      },
+      "recommendation": "optional",
+      "source": {
+        "url": "https://raonsecure.com/common/ko/downfile/RAON_Brochure_Kor_v.1.5_Spread_20230327(PC).pdf",
+        "verifiedAt": "2026-12-11",
+        "verification": "documented"
+      }
+    },
+    {
+      "id": "security.kscertrelaynx",
+      "match": {
+        "executableNames": [
+          "KSCertRelayNX.exe"
+        ]
+      },
+      "text": {
+        "ko": {
+          "name": "KSCertRelayNX (인증서 복사)",
+          "description": "PC와 휴대폰 사이에서 공동인증서를 옮길 때 쓰는 구성 요소입니다. 인증서를 옮길 때만 필요합니다."
+        },
+        "en": {
+          "name": "KSCertRelayNX (certificate transfer)",
+          "description": "Used to move a certificate between a PC and a phone. Only needed while transferring a certificate."
+        }
+      },
+      "recommendation": "disable",
+      "source": {
+        "url": "https://biz.kebhana.com/common/installSecurityModule.jsp",
+        "verifiedAt": "2026-12-11",
+        "verification": "documented"
+      }
+    },
+    {
+      "id": "security.astx",
+      "match": {
+        "executableNames": [
+          "StSess.exe"
+        ]
+      },
+      "text": {
+        "ko": {
+          "name": "AhnLab Safe Transaction",
+          "description": "금융 거래 중 악성코드와 원격 접속 프로그램을 차단하는 안랩의 보안 프로그램입니다. 은행·증권 사이트에서 필요하며, 자주 쓰지 않으면 시작 시 끄셔도 됩니다."
+        },
+        "en": {
+          "name": "AhnLab Safe Transaction",
+          "description": "AhnLab program that blocks malware and remote-access tools during online transactions. Needed on banking sites; turning it off at startup is fine if you rarely bank online."
+        }
+      },
+      "recommendation": "optional",
+      "source": {
+        "url": "https://ask.ahnlab.com/hc/ko/articles/48420503668505",
+        "verifiedAt": "2026-12-11",
+        "verification": "documented"
+      }
+    },
+    {
+      "id": "security.ahnlab-v3",
+      "match": {
+        "executableNames": [
+          "ASDSvc.exe",
+          "ASDWsc.exe"
+        ]
+      },
+      "text": {
+        "ko": {
+          "name": "안랩 V3 (백신)",
+          "description": "컴퓨터를 실시간으로 검사하는 안랩 백신 구성 요소입니다. 백신으로 쓰고 있다면 켜 두는 것을 권장합니다."
+        },
+        "en": {
+          "name": "AhnLab V3 (antivirus)",
+          "description": "AhnLab antivirus component that scans your PC in real time. Keep it on if it is your antivirus."
+        }
+      },
+      "recommendation": "keep",
+      "source": {
+        "url": "https://ask.ahnlab.com/hc/ko/articles/48420503668505",
+        "verifiedAt": "2026-12-11",
+        "verification": "documented"
+      }
+    },
+    {
+      "id": "security.ahnlab-online-security",
+      "match": {
+        "executableNames": [
+          "AosMgr.exe"
+        ]
+      },
+      "text": {
+        "ko": {
+          "name": "AhnLab Online Security",
+          "description": "개인 방화벽과 실시간 해킹 차단을 맡는 안랩 프로그램으로 은행 사이트가 설치를 요구합니다. 은행 이용 때만 필요합니다."
+        },
+        "en": {
+          "name": "AhnLab Online Security",
+          "description": "AhnLab personal firewall and real-time hacking blocker that banks ask you to install. Only needed while banking."
+        }
+      },
+      "recommendation": "optional",
+      "source": {
+        "url": "https://spot.wooribank.com/pot/Dream?withyou=CQSCT0089",
+        "verifiedAt": "2026-12-11",
+        "verification": "documented"
+      }
+    },
+    {
+      "id": "security.nprotect-keycrypt",
+      "match": {
+        "executableNames": [
+          "npkcmsvc.exe"
+        ]
+      },
+      "text": {
+        "ko": {
+          "name": "nProtect KeyCrypt Manager 서비스",
+          "description": "nProtect 키보드 암호화를 관리하는 서비스입니다. 이를 쓰는 금융·게임 사이트에서만 필요합니다."
+        },
+        "en": {
+          "name": "nProtect KeyCrypt Manager service",
+          "description": "Manages nProtect keyboard encryption. Only needed on financial or game sites that use it."
+        }
+      },
+      "recommendation": "optional",
+      "source": {
+        "url": "https://inca.co.kr/en/products/nprotect/online-security",
+        "verifiedAt": "2026-12-11",
+        "verification": "documented"
+      }
+    },
+    {
+      "id": "security.nprotect-online-security",
+      "match": {
+        "executableNames": [
+          "nosstarter.exe"
+        ]
+      },
+      "text": {
+        "ko": {
+          "name": "nProtect Online Security",
+          "description": "키보드 보안, 악성코드 탐지, 네트워크 보호를 하는 통합 온라인 보안 프로그램입니다. 필요한 사이트가 없다면 시작 시 끄셔도 됩니다."
+        },
+        "en": {
+          "name": "nProtect Online Security",
+          "description": "Integrated online security (keyboard protection, malware detection, network protection). You can turn it off at startup if no site you use needs it."
+        }
+      },
+      "recommendation": "optional",
+      "source": {
+        "url": "https://inca.co.kr/en/products/nprotect/online-security",
+        "verifiedAt": "2026-12-11",
+        "verification": "documented"
+      }
+    },
+    {
+      "id": "security.nprotect-netizen",
+      "match": {
+        "executableNames": [
+          "nnsstarter.exe"
+        ]
+      },
+      "text": {
+        "ko": {
+          "name": "nProtect Netizen",
+          "description": "개인 방화벽과 실시간 해킹 차단을 하는 프로그램입니다. 은행 이용 때만 필요합니다."
+        },
+        "en": {
+          "name": "nProtect Netizen",
+          "description": "Personal firewall and real-time hacking blocker. Only needed while banking."
+        }
+      },
+      "recommendation": "optional",
+      "source": {
+        "url": "https://spot.wooribank.com/pot/Dream?withyou=CQSCT0089",
+        "verifiedAt": "2026-12-11",
+        "verification": "documented"
+      }
+    },
+    {
+      "id": "security.wizin-delfino",
+      "match": {
+        "executableNames": [
+          "DelfinoG3.exe"
+        ]
+      },
+      "text": {
+        "ko": {
+          "name": "WIZVERA Delfino G3 (공동인증서)",
+          "description": "공동인증서로 전자서명을 하는 프로그램입니다. 인증서로 로그인·이체할 때만 필요합니다."
+        },
+        "en": {
+          "name": "WIZVERA Delfino G3 (certificate signing)",
+          "description": "Signs transactions with your shared certificate. Only needed when you log in or transfer with a certificate."
+        }
+      },
+      "recommendation": "optional",
+      "source": {
+        "url": "https://biz.kebhana.com/common/installSecurityModule.jsp",
+        "verifiedAt": "2026-12-11",
+        "verification": "documented"
+      }
+    },
+    {
+      "id": "security.veraport",
+      "match": {
+        "executableNames": [
+          "Veraport20.exe"
+        ]
+      },
+      "text": {
+        "ko": {
+          "name": "Veraport (통합 설치 관리)",
+          "description": "인터넷뱅킹 보안 프로그램을 한꺼번에 설치·관리하는 프로그램입니다. 은행 사이트가 구성 요소를 설치할 때만 필요합니다."
+        },
+        "en": {
+          "name": "Veraport (unified installer)",
+          "description": "Installs and manages banking security programs together. Only needed when a banking site installs components."
+        }
+      },
+      "recommendation": "disable",
+      "source": {
+        "url": "https://spot.wooribank.com/pot/Dream?withyou=CQSCT0089",
+        "verifiedAt": "2026-12-11",
+        "verification": "documented"
+      }
+    },
+    {
+      "id": "security.xecureweb",
+      "match": {
+        "executableNames": [
+          "XecureWeb.exe"
+        ]
+      },
+      "text": {
+        "ko": {
+          "name": "XecureWeb (전자서명)",
+          "description": "공동인증서 전자서명을 지원하는 프로그램입니다. 인증서로 거래할 때만 필요합니다."
+        },
+        "en": {
+          "name": "XecureWeb (digital signature)",
+          "description": "Supports shared-certificate digital signatures. Only needed when you transact with a certificate."
+        }
+      },
+      "recommendation": "optional",
+      "source": {
+        "url": "https://spot.wooribank.com/pot/Dream?withyou=CQSCT0089",
+        "verifiedAt": "2026-12-11",
+        "verification": "documented"
+      }
+    },
+    {
+      "id": "security.inisafe-crossweb",
+      "match": {
+        "executableNames": [
+          "INISAFECrossWebEX.exe"
+        ]
+      },
+      "text": {
+        "ko": {
+          "name": "INISAFE CrossWeb (인증서 보안)",
+          "description": "사용자 인증서를 제출하고 검증하는 프로그램입니다. 인증서 거래 때만 필요합니다."
+        },
+        "en": {
+          "name": "INISAFE CrossWeb (certificate security)",
+          "description": "Submits and validates your user certificate. Only needed for certificate transactions."
+        }
+      },
+      "recommendation": "optional",
+      "source": {
+        "url": "https://www.standardchartered.co.kr/np/kr/cms/cm/cc/PcsecurityProgram9.jsp",
+        "verifiedAt": "2026-12-11",
+        "verification": "documented"
+      }
+    },
+    {
+      "id": "security.inisafe-nexess",
+      "match": {
+        "executableNames": [
+          "INISAFENexess.exe"
+        ]
+      },
+      "text": {
+        "ko": {
+          "name": "INISAFE Nexess (웹 보안)",
+          "description": "구간 암호화와 인증을 맡는 웹 보안 프로그램입니다. 해당 사이트에 접속할 때만 필요합니다."
+        },
+        "en": {
+          "name": "INISAFE Nexess (web security)",
+          "description": "Web security for encrypted sessions and authentication. Only needed on sites that use it."
+        }
+      },
+      "recommendation": "optional",
+      "source": {
+        "url": "https://www.standardchartered.co.kr/np/kr/cms/cm/cc/PcsecurityProgram9.jsp",
+        "verifiedAt": "2026-12-11",
+        "verification": "documented"
+      }
+    },
+    {
+      "id": "security.ipinside-lws",
+      "match": {
+        "executableNames": [
+          "IPinsideLWS.exe"
+        ]
+      },
+      "text": {
+        "ko": {
+          "name": "IPinside LWS (PC 정보 확인)",
+          "description": "전자금융 사기 예방을 위해 접속 IP와 PC 정보를 확인하는 프로그램입니다. 은행 이용 때만 필요합니다."
+        },
+        "en": {
+          "name": "IPinside LWS (PC information check)",
+          "description": "Fraud-prevention program that checks connecting IP and PC information. Only needed while banking."
+        }
+      },
+      "recommendation": "optional",
+      "source": {
+        "url": "https://biz.kebhana.com/common/installSecurityModule.jsp",
+        "verifiedAt": "2026-12-11",
+        "verification": "documented"
+      }
+    },
+    {
+      "id": "security.epagesafer",
+      "match": {
+        "executableNames": [
+          "ePageSAFER.exe"
+        ]
+      },
+      "text": {
+        "ko": {
+          "name": "ePageSAFER (출력물 위변조 방지)",
+          "description": "출력물 위변조를 막는 프로그램입니다. 인증서·확인서를 출력할 때만 필요합니다."
+        },
+        "en": {
+          "name": "ePageSAFER (print forgery prevention)",
+          "description": "Prevents forgery of printed documents. Only needed when printing certificates or statements."
+        }
+      },
+      "recommendation": "disable",
+      "source": {
+        "url": "https://biz.kebhana.com/common/installSecurityModule.jsp",
+        "verifiedAt": "2026-12-11",
+        "verification": "documented"
+      }
+    },
+    {
+      "id": "security.softcamp-wssp",
+      "match": {
+        "executableNames": [
+          "SCWSSP.exe"
+        ]
+      },
+      "text": {
+        "ko": {
+          "name": "Softcamp 웹 표준 보안 패키지",
+          "description": "hosts 파일 변조와 악성코드 설치를 막는 개인 방화벽·백신 연동 프로그램입니다. 은행 이용 때만 필요합니다."
+        },
+        "en": {
+          "name": "Softcamp Web Standard Security Package",
+          "description": "Personal firewall/antivirus package that blocks hosts-file tampering and malware installs. Only needed while banking."
+        }
+      },
+      "recommendation": "optional",
+      "source": {
+        "url": "https://biz.kebhana.com/common/installSecurityModule.jsp",
+        "verifiedAt": "2026-12-11",
+        "verification": "documented"
+      }
+    },
+    {
+      "id": "security.coocon-isas",
+      "match": {
+        "executableNames": [
+          "iSAS.exe"
+        ]
+      },
+      "text": {
+        "ko": {
+          "name": "COOCON i-SAS (기관 정보 수집)",
+          "description": "금융·공공 기관 자료를 가져올 때 쓰는 프로그램입니다. 해당 기능을 쓸 때만 필요합니다."
+        },
+        "en": {
+          "name": "COOCON i-SAS (institution data)",
+          "description": "Retrieves financial and government data from external institutions. Only needed when you use that feature."
+        }
+      },
+      "recommendation": "disable",
+      "source": {
+        "url": "https://biz.kebhana.com/common/installSecurityModule.jsp",
+        "verifiedAt": "2026-12-11",
+        "verification": "documented"
+      }
+    },
+    {
+      "id": "security.anysign4pc",
+      "match": {
+        "executableNames": [
+          "AnySign4PC.exe"
+        ]
+      },
+      "text": {
+        "ko": {
+          "name": "AnySign4PC (인증서 서명)",
+          "description": "공동인증서로 전자서명을 하는 프로그램입니다. 정부·금융 사이트에서 서명할 때만 필요합니다."
+        },
+        "en": {
+          "name": "AnySign4PC (certificate signing)",
+          "description": "Signs with a shared certificate on government and financial sites. Only needed when you sign."
+        }
+      },
+      "recommendation": "optional",
+      "source": {
+        "url": "https://biz.kebhana.com/common/installSecurityModule.jsp",
+        "verifiedAt": "2026-12-11",
+        "verification": "documented"
+      }
+    },
+    {
+      "id": "security.signgate",
+      "match": {
+        "executableNames": [
+          "SignGATE.exe"
+        ]
+      },
+      "text": {
+        "ko": {
+          "name": "SignGATE (인증서 서명)",
+          "description": "전자서명 프로그램입니다. 해당 사이트에서 서명할 때만 필요합니다."
+        },
+        "en": {
+          "name": "SignGATE (certificate signing)",
+          "description": "Digital signature program. Only needed when you sign on supporting sites."
+        }
+      },
+      "recommendation": "optional",
+      "source": {
+        "url": "https://biz.kebhana.com/common/installSecurityModule.jsp",
+        "verifiedAt": "2026-12-11",
+        "verification": "documented"
+      }
+    },
+    {
+      "id": "security.magicline",
+      "match": {
+        "executableNames": [
+          "MagicLine4NX.exe"
+        ]
+      },
+      "text": {
+        "ko": {
+          "name": "MagicLine (인증서 서명)",
+          "description": "전자서명·인증서 보안 프로그램입니다. 해당 사이트를 쓸 때만 필요합니다."
+        },
+        "en": {
+          "name": "MagicLine (certificate signing)",
+          "description": "Digital-signature and certificate security program. Only needed on sites that use it."
+        }
+      },
+      "recommendation": "optional",
+      "source": {
+        "url": "https://biz.kebhana.com/common/installSecurityModule.jsp",
+        "verifiedAt": "2026-12-11",
+        "verification": "documented"
+      }
+    },
+    {
+      "id": "security.magicxsign",
+      "match": {
+        "executableNames": [
+          "MagicXSign.exe"
+        ]
+      },
+      "text": {
+        "ko": {
+          "name": "MagicXSign (전자서명)",
+          "description": "전자서명 프로그램입니다. 해당 사이트에서 서명할 때만 필요합니다."
+        },
+        "en": {
+          "name": "MagicXSign (digital signature)",
+          "description": "Digital signature program. Only needed when you sign on supporting sites."
+        }
+      },
+      "recommendation": "optional",
+      "source": {
+        "url": "https://biz.kebhana.com/common/installSecurityModule.jsp",
+        "verifiedAt": "2026-12-11",
+        "verification": "documented"
+      }
+    },
+    {
+      "id": "security.ksign-access",
+      "match": {
+        "executableNames": [
+          "KSignAccess.exe"
+        ]
+      },
+      "text": {
+        "ko": {
+          "name": "KSign Access (인증서 서명)",
+          "description": "전자서명 보조 프로그램입니다. 해당 사이트에서 서명할 때만 필요합니다."
+        },
+        "en": {
+          "name": "KSign Access (certificate signing)",
+          "description": "Digital-signature helper. Only needed when you sign on supporting sites."
+        }
+      },
+      "recommendation": "optional",
+      "source": {
+        "url": "https://biz.kebhana.com/common/installSecurityModule.jsp",
+        "verifiedAt": "2026-12-11",
+        "verification": "documented"
+      }
+    },
+    {
+      "id": "security.yessign",
+      "match": {
+        "executableNames": [
+          "yessign.exe"
+        ]
+      },
+      "text": {
+        "ko": {
+          "name": "yessign (금융결제원 인증서)",
+          "description": "공동인증서를 관리하는 프로그램입니다. 인증서를 갱신·복사할 때만 필요합니다."
+        },
+        "en": {
+          "name": "yessign (KFTC certificate)",
+          "description": "Manages shared certificates. Only needed when renewing or copying a certificate."
+        }
+      },
+      "recommendation": "disable",
+      "source": {
+        "url": "https://biz.kebhana.com/common/installSecurityModule.jsp",
+        "verifiedAt": "2026-12-11",
+        "verification": "documented"
+      }
+    },
+    {
+      "id": "security.alyac",
+      "match": {
+        "executableNames": [
+          "ALYac.exe",
+          "AYRTSrv.exe"
+        ]
+      },
+      "text": {
+        "ko": {
+          "name": "알약 (백신)",
+          "description": "실시간 감시를 하는 백신입니다. 백신으로 쓰고 있다면 켜 두는 것을 권장합니다."
+        },
+        "en": {
+          "name": "ALYac (antivirus)",
+          "description": "Antivirus with real-time protection. Keep it on if it is your antivirus."
+        }
+      },
+      "recommendation": "keep",
+      "source": {
+        "url": "https://biz.kebhana.com/common/installSecurityModule.jsp",
+        "verifiedAt": "2026-12-11",
+        "verification": "documented"
+      }
+    },
+    {
+      "id": "security.ozreport",
+      "match": {
+        "executableNames": [
+          "OZReport.exe"
+        ]
+      },
+      "text": {
+        "ko": {
+          "name": "오즈리포트 (출력 도구)",
+          "description": "은행 사이트에서 문서를 인쇄할 때 쓰는 리포트 출력 프로그램입니다. 인쇄할 때만 필요합니다."
+        },
+        "en": {
+          "name": "OZ Report (print utility)",
+          "description": "Report-printing utility used by banking sites. Only needed when printing."
+        }
+      },
+      "recommendation": "disable",
+      "source": {
+        "url": "https://biz.kebhana.com/common/installSecurityModule.jsp",
+        "verifiedAt": "2026-12-11",
+        "verification": "documented"
+      }
+    },
+    {
+      "id": "security.sgxaccx",
+      "match": {
+        "executableNames": [
+          "SGXaccx.exe"
+        ]
+      },
+      "text": {
+        "ko": {
+          "name": "SGXaccx (자산 관리)",
+          "description": "통합 자산 관리·재무 설계를 돕는 보조 프로그램입니다. 해당 서비스를 쓸 때만 필요합니다."
+        },
+        "en": {
+          "name": "SGXaccx (asset management)",
+          "description": "Helper for integrated asset management and financial planning. Only needed when you use that service."
+        }
+      },
+      "recommendation": "disable",
+      "source": {
+        "url": "https://spot.wooribank.com/pot/Dream?withyou=CQSCT0089",
+        "verifiedAt": "2026-12-11",
+        "verification": "documented"
+      }
+    },
+    {
+      "id": "security.fwgrid",
+      "match": {
+        "executableNames": [
+          "FWGrid.exe"
+        ]
+      },
+      "text": {
+        "ko": {
+          "name": "FWGrid (대용량 데이터 표)",
+          "description": "기업뱅킹에서 대용량 데이터를 표로 보여 주는 보조 프로그램입니다. 기업뱅킹을 쓸 때만 필요합니다."
+        },
+        "en": {
+          "name": "FWGrid (large data grid)",
+          "description": "Shows large data tables in corporate banking. Only needed when you use corporate banking."
+        }
+      },
+      "recommendation": "disable",
+      "source": {
+        "url": "https://spot.wooribank.com/pot/Dream?withyou=CQSCT0089",
+        "verifiedAt": "2026-12-11",
+        "verification": "documented"
+      }
+    },
+    {
+      "id": "security.nexacro",
+      "match": {
+        "executableNames": [
+          "nexacro.exe"
+        ]
+      },
+      "text": {
+        "ko": {
+          "name": "Nexacro 런타임",
+          "description": "일부 금융 사이트가 쓰는 화면 구성 런타임입니다. 해당 사이트를 쓰지 않으면 시작 시 끄셔도 됩니다."
+        },
+        "en": {
+          "name": "Nexacro runtime",
+          "description": "UI runtime used by some financial sites. You can turn it off at startup if you do not use those sites."
+        }
+      },
+      "recommendation": "optional",
+      "source": {
+        "url": "https://biz.kebhana.com/common/installSecurityModule.jsp",
+        "verifiedAt": "2026-12-11",
+        "verification": "documented"
+      }
     }
   ]
 }
