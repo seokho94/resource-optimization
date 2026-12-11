@@ -16,6 +16,7 @@ public class GeneratorTests
                 or "System.Collections.dll" or "System.Threading.Tasks.dll" or "System.Runtime.InteropServices.dll")
             .Concat([typeof(SampleModuleBase).Assembly.Location,
                      typeof(Nimbus.Engine.Abstractions.IOptimizationModule).Assembly.Location,
+                     typeof(Nimbus.Engine.Registry.ModuleRegistry).Assembly.Location,
                      typeof(Nimbus.Core.History.RiskLevel).Assembly.Location])
             .Select(p => (MetadataReference)MetadataReference.CreateFromFile(p))
             .ToImmutableArray();
