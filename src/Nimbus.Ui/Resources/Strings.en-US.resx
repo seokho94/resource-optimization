@@ -121,4 +121,14 @@
   <data name="Flow_EffectStartup" xml:space="preserve"><value>Startup items</value></data>
   <data name="Flow_EffectUnavailable" xml:space="preserve"><value>Could not read the state before and after, so the effect cannot be compared.</value></data>
   <data name="Flow_Close" xml:space="preserve"><value>Close</value></data>
+  <data name="Cleanup_Title" xml:space="preserve"><value>Space cleanup</value></data>
+  <data name="Cleanup_Empty" xml:space="preserve"><value>Nothing to clean up here.</value></data>
+  <data name="Cleanup_Total" xml:space="preserve"><value>Total {0}</value></data>
+  <data name="Cleanup_AdminTip" xml:space="preserve"><value>Needs administrator permission</value></data>
+  <data name="Cleanup_Refresh" xml:space="preserve"><value>Refresh</value></data>
+  <data name="Cleanup_Clean" xml:space="preserve"><value>Clean up selected</value></data>
+  <data name="Cleanup_ConfirmText" xml:space="preserve"><value>Selected items are deleted permanently and cannot be undone. Continue?</value></data>
+  <data name="Cleanup_Confirm" xml:space="preserve"><value>Clean up</value></data>
+  <data name="Cleanup_Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Cleanup_SelectItem" xml:space="preserve"><value>Select {0}</value></data>
 </root>

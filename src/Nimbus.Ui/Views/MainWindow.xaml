@@ -312,6 +312,63 @@
             </StackPanel>
           </ScrollViewer>
 
+          <!-- S-07 정리 모듈별 상세(공간 정리) -->
+          <ScrollViewer VerticalScrollBarVisibility="Auto"
+                        Visibility="{Binding IsCleanupPage, Converter={StaticResource BoolToVisibility}}">
+            <StackPanel DataContext="{Binding Cleanup}" MaxWidth="900" HorizontalAlignment="Left">
+              <TextBlock FontSize="18" FontWeight="SemiBold" Text="{Binding TotalText}" />
+              <TextBlock Margin="0,4,0,0" FontSize="16" Text="{Binding SelectionText}" />
+              <TextBlock FontSize="14" Text="{Binding AdminText}" />
+              <TextBlock Margin="0,8,0,0" FontSize="16" TextWrapping="Wrap" Text="{Binding ResultText}"
+                         Visibility="{Binding HasResult, Converter={StaticResource BoolToVisibility}}" />
+              <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                <Button MinWidth="96" Command="{Binding CleanCommand}"
+                        Content="{Binding [Cleanup_Clean], Source={x:Static loc:LocalizationService.Instance}}" />
+                <Button Margin="8,0,0,0" MinWidth="96" Command="{Binding RefreshCommand}"
+                        Content="{Binding [Cleanup_Refresh], Source={x:Static loc:LocalizationService.Instance}}" />
+              </StackPanel>
+              <StackPanel Margin="0,8,0,0"
+                          Visibility="{Binding IsConfirming, Converter={StaticResource BoolToVisibility}}">
+                <TextBlock FontSize="16" TextWrapping="Wrap"
+                           Text="{Binding [Cleanup_ConfirmText], Source={x:Static loc:LocalizationService.Instance}}" />
+                <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                  <Button MinWidth="96" Command="{Binding ConfirmCommand}"
+                          Content="{Binding [Cleanup_Confirm], Source={x:Static loc:LocalizationService.Instance}}" />
+                  <Button Margin="8,0,0,0" MinWidth="96" Command="{Binding CancelConfirmCommand}"
+                          Content="{Binding [Cleanup_Cancel], Source={x:Static loc:LocalizationService.Instance}}" />
+                </StackPanel>
+              </StackPanel>
+              <ItemsControl Margin="0,16,0,0" ItemsSource="{Binding Categories}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <StackPanel Margin="0,0,0,16">
+                      <StackPanel Orientation="Horizontal">
+                        <TextBlock FontSize="18" FontWeight="SemiBold" Text="{Binding Name}" />
+                        <TextBlock Margin="8,0,0,0" FontSize="16" Text="&#x1F6E1;"
+                                   ToolTip="{Binding [Cleanup_AdminTip], Source={x:Static loc:LocalizationService.Instance}}"
+                                   AutomationProperties.Name="{Binding [Cleanup_AdminTip], Source={x:Static loc:LocalizationService.Instance}}"
+                                   Visibility="{Binding HasAdminItems, Converter={StaticResource BoolToVisibility}}" />
+                      </StackPanel>
+                      <TextBlock FontSize="14" TextWrapping="Wrap" Text="{Binding ErrorText}"
+                                 Visibility="{Binding HasError, Converter={StaticResource BoolToVisibility}}" />
+                      <ItemsControl ItemsSource="{Binding Items}">
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate>
+                            <StackPanel Margin="0,4,0,0">
+                              <CheckBox IsChecked="{Binding IsSelected}" Content="{Binding Name}"
+                                        AutomationProperties.Name="{Binding Name}" />
+                              <TextBlock Margin="24,0,0,0" FontSize="13" Text="{Binding PathPreview}" />
+                            </StackPanel>
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                    </StackPanel>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </ScrollViewer>
+
           <!-- 아직 구현되지 않은 페이지 -->
           <TextBlock FontSize="16" TextWrapping="Wrap"
                      Visibility="{Binding IsPlaceholderPage, Converter={StaticResource BoolToVisibility}}"

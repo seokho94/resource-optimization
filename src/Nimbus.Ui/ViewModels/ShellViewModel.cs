@@ -39,13 +39,14 @@ public sealed class ShellViewModel : ObservableObject
         IUserSettingsStore settingsStore,
         INavigationService? navigation = null,
         Func<ShellViewModel, HomeViewModel>? homeFactory = null,
-        Func<ShellViewModel, ScanFlowViewModel>? scanFlowFactory = null)
+        Func<ShellViewModel, ScanFlowViewModel>? scanFlowFactory = null,
+        Func<ShellViewModel, CleanupViewModel>? cleanupFactory = null)
     {
         _localization = localization;
         _themeApplier = themeApplier;
         _settingsStore = settingsStore;
         _navigation = navigation ?? new NavigationService();
-        _navigation.Navigated += _ => RaiseNavigationChanged();
+        _navigation.Navigated += OnNavigated;
         _localization.PropertyChanged += OnLocalizationChanged;
 
         Navigation =
@@ -86,9 +87,13 @@ public sealed class ShellViewModel : ObservableObject
         _isOnboardingVisible = !_settings.OnboardingCompleted;
         ScanFlow = scanFlowFactory?.Invoke(this)
             ?? new ScanFlowViewModel(localization, new EmptyModuleOrchestrator(), new EmptyHomeStatusSource());
+        Cleanup = cleanupFactory?.Invoke(this) ?? new CleanupViewModel(localization, new EmptyModuleOrchestrator());
         Home = homeFactory?.Invoke(this) ?? new HomeViewModel(localization, new EmptyHomeStatusSource(), StartScanFlow);
         _navigation.Navigate(PageId.Home);
     }
+
+    /// <summary>S-07 정리 모듈별 상세(공간 정리).</summary>
+    public CleanupViewModel Cleanup { get; }
 
     /// <summary>S-03~S-06 원클릭 스캔·정리 흐름.</summary>
     public ScanFlowViewModel ScanFlow { get; }
@@ -153,7 +158,9 @@ public sealed class ShellViewModel : ObservableObject
     public bool IsSettingsSelected => CurrentPage == PageId.Settings;
 
     /// <summary>아직 구현되지 않은 페이지(정리·시작 프로그램·프라이버시·앱 업데이트·변경 기록)의 공통 자리 표시.</summary>
-    public bool IsPlaceholderPage => CurrentPage is not (PageId.Home or PageId.Settings or PageId.Scan);
+    public bool IsPlaceholderPage => CurrentPage is not (PageId.Home or PageId.Settings or PageId.Scan or PageId.Cleanup);
+
+    public bool IsCleanupPage => CurrentPage == PageId.Cleanup;
 
     public bool IsScanPage => CurrentPage == PageId.Scan;
 
@@ -305,6 +312,15 @@ public sealed class ShellViewModel : ObservableObject
         _settingsStore.Save(settings);
     }
 
+    private void OnNavigated(PageId page)
+    {
+        RaiseNavigationChanged();
+        if (page == PageId.Cleanup)
+        {
+            _ = Cleanup.LoadAsync();
+        }
+    }
+
     private void RaiseNavigationChanged()
     {
         OnPropertyChanged(nameof(CurrentPage));
@@ -314,6 +330,7 @@ public sealed class ShellViewModel : ObservableObject
         OnPropertyChanged(nameof(IsSettingsSelected));
         OnPropertyChanged(nameof(IsPlaceholderPage));
         OnPropertyChanged(nameof(IsScanPage));
+        OnPropertyChanged(nameof(IsCleanupPage));
         OnPropertyChanged(nameof(CurrentTitle));
     }
 
