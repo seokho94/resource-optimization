@@ -1,28 +1,60 @@
+using System.ComponentModel;
 using System.Globalization;
+using System.Windows.Input;
 using Nimbus.Ui.Localization;
+using Nimbus.Ui.Services;
 
 namespace Nimbus.Ui.ViewModels;
 
-/// <summary>셸(내비게이션 + 페이지 2개)과 설정(언어·테마)의 뷰모델.</summary>
+/// <summary>복원 지점 상태(고정 인포바 표시용).</summary>
+public enum RestorePointStatus
+{
+    Unknown,
+    Ready,
+    Unavailable,
+}
+
+/// <summary>셸(내비게이션·온보딩·고정 인포바)과 설정(언어·테마·동의)의 뷰모델.</summary>
 public sealed class ShellViewModel : ObservableObject
 {
+    public const int OnboardingStepCount = 2;
+
     private readonly LocalizationService _localization;
     private readonly IThemeApplier _themeApplier;
-    private NavigationItemViewModel _selectedNavigation;
+    private readonly IUserSettingsStore _settingsStore;
+    private readonly INavigationService _navigation;
     private LocalizedOption<AppTheme> _selectedTheme;
     private LanguageOption _selectedLanguage;
+    private UserSettings _settings;
+    private bool _isOnboardingVisible;
+    private int _onboardingStep = 1;
+    private bool _consent;
+    private RestorePointStatus _restorePointStatus;
+    private int _interruptedSessionCount;
 
-    public ShellViewModel(LocalizationService localization, IThemeApplier themeApplier)
+    public ShellViewModel(
+        LocalizationService localization,
+        IThemeApplier themeApplier,
+        IUserSettingsStore settingsStore,
+        INavigationService? navigation = null)
     {
         _localization = localization;
         _themeApplier = themeApplier;
+        _settingsStore = settingsStore;
+        _navigation = navigation ?? new NavigationService();
+        _navigation.Navigated += _ => RaiseNavigationChanged();
+        _localization.PropertyChanged += OnLocalizationChanged;
 
         Navigation =
         [
-            new(localization, PageId.Home, "Nav_Home", "\uE80F"),
-            new(localization, PageId.Settings, "Nav_Settings", "\uE713"),
+            new(localization, PageId.Home, "Nav_Home", ""),
+            new(localization, PageId.Cleanup, "Nav_Cleanup", ""),
+            new(localization, PageId.Startup, "Nav_Startup", ""),
+            new(localization, PageId.Privacy, "Nav_Privacy", ""),
+            new(localization, PageId.Updates, "Nav_Updates", ""),
+            new(localization, PageId.History, "Nav_History", ""),
         ];
-        _selectedNavigation = Navigation[0];
+        FooterNavigation = [new(localization, PageId.Settings, "Nav_Settings", "")];
 
         Languages =
         [
@@ -38,30 +70,159 @@ public sealed class ShellViewModel : ObservableObject
             new(localization, "Theme_Dark", AppTheme.Dark),
         ];
         _selectedTheme = Themes[0];
+
+        NextCommand = new RelayCommand(() => OnboardingStep = OnboardingStepCount);
+        BackCommand = new RelayCommand(() => OnboardingStep = 1);
+        SkipCommand = new RelayCommand(Skip);
+        StartCommand = new RelayCommand(CompleteOnboarding);
+        ReplayOnboardingCommand = new RelayCommand(ReplayOnboarding);
+
+        // 첫 실행 여부에 따라 온보딩 또는 홈으로 간다.
+        _settings = settingsStore.Load();
+        _consent = _settings.TelemetryConsent;
+        _isOnboardingVisible = !_settings.OnboardingCompleted;
+        _navigation.Navigate(PageId.Home);
     }
 
     public IReadOnlyList<NavigationItemViewModel> Navigation { get; }
+
+    /// <summary>하단 고정 메뉴(설정).</summary>
+    public IReadOnlyList<NavigationItemViewModel> FooterNavigation { get; }
 
     public IReadOnlyList<LanguageOption> Languages { get; }
 
     public IReadOnlyList<LocalizedOption<AppTheme>> Themes { get; }
 
-    public NavigationItemViewModel SelectedNavigation
+    public ICommand NextCommand { get; }
+
+    public ICommand BackCommand { get; }
+
+    public ICommand SkipCommand { get; }
+
+    public ICommand StartCommand { get; }
+
+    public ICommand ReplayOnboardingCommand { get; }
+
+    public PageId CurrentPage => _navigation.Current;
+
+    public NavigationItemViewModel? SelectedNavigation
     {
-        get => _selectedNavigation;
+        get => Navigation.FirstOrDefault(n => n.Page == CurrentPage);
         set
         {
-            if (value is not null && SetProperty(ref _selectedNavigation, value))
+            if (value is not null)
             {
-                OnPropertyChanged(nameof(IsHomeSelected));
-                OnPropertyChanged(nameof(IsSettingsSelected));
+                _navigation.Navigate(value.Page);
             }
         }
     }
 
-    public bool IsHomeSelected => _selectedNavigation.Page == PageId.Home;
+    public NavigationItemViewModel? SelectedFooterNavigation
+    {
+        get => FooterNavigation.FirstOrDefault(n => n.Page == CurrentPage);
+        set
+        {
+            if (value is not null)
+            {
+                _navigation.Navigate(value.Page);
+            }
+        }
+    }
 
-    public bool IsSettingsSelected => _selectedNavigation.Page == PageId.Settings;
+    public bool IsHomeSelected => CurrentPage == PageId.Home;
+
+    public bool IsSettingsSelected => CurrentPage == PageId.Settings;
+
+    /// <summary>아직 구현되지 않은 페이지(정리·시작 프로그램·프라이버시·앱 업데이트·변경 기록)의 공통 자리 표시.</summary>
+    public bool IsPlaceholderPage => CurrentPage is not (PageId.Home or PageId.Settings);
+
+    public string CurrentTitle =>
+        (Navigation.Concat(FooterNavigation).FirstOrDefault(n => n.Page == CurrentPage) ?? Navigation[0]).Title;
+
+    public bool IsOnboardingVisible
+    {
+        get => _isOnboardingVisible;
+        private set
+        {
+            if (SetProperty(ref _isOnboardingVisible, value))
+            {
+                OnPropertyChanged(nameof(IsShellVisible));
+            }
+        }
+    }
+
+    public bool IsShellVisible => !_isOnboardingVisible;
+
+    public int OnboardingStep
+    {
+        get => _onboardingStep;
+        private set
+        {
+            if (SetProperty(ref _onboardingStep, value))
+            {
+                OnPropertyChanged(nameof(IsOnboardingStep1));
+                OnPropertyChanged(nameof(IsOnboardingStep2));
+                OnPropertyChanged(nameof(OnboardingStepText));
+            }
+        }
+    }
+
+    public bool IsOnboardingStep1 => _onboardingStep == 1;
+
+    public bool IsOnboardingStep2 => _onboardingStep == OnboardingStepCount;
+
+    public string OnboardingStepText =>
+        string.Format(_localization.Culture, _localization["Onboarding_Step"], _onboardingStep, OnboardingStepCount);
+
+    /// <summary>F-28 동의 선택. 온보딩 중에는 완료할 때, 그 외에는 바꾸는 즉시 로컬 파일에 저장한다.</summary>
+    public bool TelemetryConsent
+    {
+        get => _consent;
+        set
+        {
+            if (SetProperty(ref _consent, value) && !IsOnboardingVisible)
+            {
+                Save(_settings with { TelemetryConsent = value });
+            }
+        }
+    }
+
+    public RestorePointStatus RestorePointStatus => _restorePointStatus;
+
+    public int InterruptedSessionCount => _interruptedSessionCount;
+
+    public void SetRestorePointStatus(RestorePointStatus status)
+    {
+        if (SetProperty(ref _restorePointStatus, status, nameof(RestorePointStatus)))
+        {
+            RaiseInfoBarChanged();
+        }
+    }
+
+    public void SetInterruptedSessionCount(int count)
+    {
+        if (SetProperty(ref _interruptedSessionCount, Math.Max(0, count), nameof(InterruptedSessionCount)))
+        {
+            RaiseInfoBarChanged();
+        }
+    }
+
+    /// <summary>고정 인포바는 한 번에 1개만 보인다. 우선순위: 중단 세션 > 복원 지점 불가.</summary>
+    public bool IsInfoBarVisible => InfoBarCount > 0;
+
+    public string InfoBarMessage =>
+        _interruptedSessionCount > 0
+            ? string.Format(_localization.Culture, _localization["InfoBar_InterruptedSessions"], _interruptedSessionCount)
+            : _restorePointStatus == RestorePointStatus.Unavailable
+                ? _localization["InfoBar_RestorePointUnavailable"]
+                : string.Empty;
+
+    public bool HasMoreInfoBars => InfoBarCount > 1;
+
+    public string InfoBarMoreText => string.Format(_localization.Culture, _localization["InfoBar_MoreCount"], InfoBarCount - 1);
+
+    private int InfoBarCount =>
+        (_interruptedSessionCount > 0 ? 1 : 0) + (_restorePointStatus == RestorePointStatus.Unavailable ? 1 : 0);
 
     /// <summary>언어를 바꾸면 재시작 없이 모든 바인딩 문자열이 바뀐다.</summary>
     public LanguageOption SelectedLanguage
@@ -86,6 +247,65 @@ public sealed class ShellViewModel : ObservableObject
                 _themeApplier.Apply(value.Value);
             }
         }
+    }
+
+    private void Skip()
+    {
+        if (OnboardingStep < OnboardingStepCount)
+        {
+            OnboardingStep = OnboardingStepCount;
+            return;
+        }
+        // 2단계에서 건너뛰면 '보내지 않음'으로 확정한다.
+        _consent = false;
+        OnPropertyChanged(nameof(TelemetryConsent));
+        CompleteOnboarding();
+    }
+
+    private void CompleteOnboarding()
+    {
+        Save(_settings with { OnboardingCompleted = true, TelemetryConsent = _consent });
+        IsOnboardingVisible = false;
+        _navigation.Navigate(PageId.Home);
+        RaiseNavigationChanged();
+    }
+
+    private void ReplayOnboarding()
+    {
+        OnboardingStep = 1;
+        IsOnboardingVisible = true;
+    }
+
+    private void Save(UserSettings settings)
+    {
+        _settings = settings;
+        _settingsStore.Save(settings);
+    }
+
+    private void RaiseNavigationChanged()
+    {
+        OnPropertyChanged(nameof(CurrentPage));
+        OnPropertyChanged(nameof(SelectedNavigation));
+        OnPropertyChanged(nameof(SelectedFooterNavigation));
+        OnPropertyChanged(nameof(IsHomeSelected));
+        OnPropertyChanged(nameof(IsSettingsSelected));
+        OnPropertyChanged(nameof(IsPlaceholderPage));
+        OnPropertyChanged(nameof(CurrentTitle));
+    }
+
+    private void RaiseInfoBarChanged()
+    {
+        OnPropertyChanged(nameof(IsInfoBarVisible));
+        OnPropertyChanged(nameof(InfoBarMessage));
+        OnPropertyChanged(nameof(HasMoreInfoBars));
+        OnPropertyChanged(nameof(InfoBarMoreText));
+    }
+
+    private void OnLocalizationChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        OnPropertyChanged(nameof(CurrentTitle));
+        OnPropertyChanged(nameof(OnboardingStepText));
+        RaiseInfoBarChanged();
     }
 }
 

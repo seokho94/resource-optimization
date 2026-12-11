@@ -12,7 +12,8 @@ public partial class App : Application
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
-        var shell = new ShellViewModel(LocalizationService.Instance, new WpfThemeApplier());
+        var shell = new ShellViewModel(LocalizationService.Instance, new WpfThemeApplier(),
+            new JsonUserSettingsStore(JsonUserSettingsStore.DefaultPath()));
         new MainWindow { DataContext = shell }.Show();
     }
 }

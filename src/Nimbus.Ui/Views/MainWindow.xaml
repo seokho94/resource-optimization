@@ -1,6 +1,7 @@
 <Window x:Class="Nimbus.Ui.Views.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:views="clr-namespace:Nimbus.Ui.Views"
         xmlns:loc="clr-namespace:Nimbus.Ui.Localization"
         Title="{Binding [App_Title], Source={x:Static loc:LocalizationService.Instance}}"
         AutomationProperties.Name="{Binding [App_Title], Source={x:Static loc:LocalizationService.Instance}}"
@@ -8,60 +9,152 @@
         ThemeMode="System">
   <Window.Resources>
     <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
+    <views:InverseBooleanConverter x:Key="InverseBool" />
+    <DataTemplate x:Key="NavItemTemplate">
+      <!-- 장식용 글리프: 템플릿 안 TextBlock은 WPF 컨트롤 뷰에 나오지 않는다(AccessibilityView는 WPF에 없음) -->
+      <StackPanel Orientation="Horizontal" Margin="4,8"
+                  AutomationProperties.Name="{Binding Title}">
+        <TextBlock Text="{Binding Glyph}" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                   FontSize="20" Margin="0,0,12,0" VerticalAlignment="Center" />
+        <TextBlock Text="{Binding Title}" FontSize="16" VerticalAlignment="Center" />
+      </StackPanel>
+    </DataTemplate>
   </Window.Resources>
   <Grid>
-    <Grid.ColumnDefinitions>
-      <ColumnDefinition Width="240" />
-      <ColumnDefinition Width="*" />
-    </Grid.ColumnDefinitions>
+    <!-- S-01 온보딩: 최초 실행 시 전체 창, 가운데 단일 열(폭 720) -->
+    <ScrollViewer VerticalScrollBarVisibility="Auto"
+                  Visibility="{Binding IsOnboardingVisible, Converter={StaticResource BoolToVisibility}}">
+      <StackPanel Width="720" Margin="0,48" HorizontalAlignment="Center">
+        <TextBlock HorizontalAlignment="Right" FontSize="14" Text="{Binding OnboardingStepText}" />
 
-    <ListBox Grid.Column="0" Margin="8" BorderThickness="0"
-             ItemsSource="{Binding Navigation}"
-             SelectedItem="{Binding SelectedNavigation}"
-             AutomationProperties.Name="{Binding [Nav_Label], Source={x:Static loc:LocalizationService.Instance}}">
-      <ListBox.ItemTemplate>
-        <DataTemplate>
-          <!-- 장식용 글리프: 템플릿 안 TextBlock은 WPF 컨트롤 뷰에 나오지 않는다(AccessibilityView는 WPF에 없음) -->
-          <StackPanel Orientation="Horizontal" Margin="4,8"
-                      AutomationProperties.Name="{Binding Title}">
-            <TextBlock Text="{Binding Glyph}" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
-                       FontSize="20" Margin="0,0,12,0" VerticalAlignment="Center" />
-            <TextBlock Text="{Binding Title}" FontSize="16" VerticalAlignment="Center" />
-          </StackPanel>
-        </DataTemplate>
-      </ListBox.ItemTemplate>
-    </ListBox>
+        <StackPanel Visibility="{Binding IsOnboardingStep1, Converter={StaticResource BoolToVisibility}}">
+          <TextBlock FontSize="28" FontWeight="SemiBold"
+                     Text="{Binding [Onboarding_Title], Source={x:Static loc:LocalizationService.Instance}}" />
+          <TextBlock Margin="0,12,0,24" FontSize="16" TextWrapping="Wrap"
+                     Text="{Binding [Onboarding_Tagline], Source={x:Static loc:LocalizationService.Instance}}" />
+          <TextBlock Margin="0,0,0,12" FontSize="16" TextWrapping="Wrap"
+                     Text="{Binding [Onboarding_Principle1], Source={x:Static loc:LocalizationService.Instance}}" />
+          <TextBlock Margin="0,0,0,12" FontSize="16" TextWrapping="Wrap"
+                     Text="{Binding [Onboarding_Principle2], Source={x:Static loc:LocalizationService.Instance}}" />
+          <TextBlock Margin="0,0,0,12" FontSize="16" TextWrapping="Wrap"
+                     Text="{Binding [Onboarding_Principle3], Source={x:Static loc:LocalizationService.Instance}}" />
+          <DockPanel Margin="0,24,0,0" LastChildFill="False">
+            <Button DockPanel.Dock="Left" MinWidth="96" Command="{Binding SkipCommand}"
+                    Content="{Binding [Onboarding_Skip], Source={x:Static loc:LocalizationService.Instance}}" />
+            <Button DockPanel.Dock="Right" MinWidth="96" IsDefault="True" Command="{Binding NextCommand}"
+                    Content="{Binding [Onboarding_Next], Source={x:Static loc:LocalizationService.Instance}}" />
+          </DockPanel>
+        </StackPanel>
 
-    <!-- 홈 페이지(빈 페이지) -->
-    <StackPanel Grid.Column="1" Margin="36,24"
-                Visibility="{Binding IsHomeSelected, Converter={StaticResource BoolToVisibility}}">
-      <TextBlock FontSize="28" FontWeight="SemiBold"
-                 Text="{Binding [Home_Title], Source={x:Static loc:LocalizationService.Instance}}" />
-      <TextBlock Margin="0,12,0,0" FontSize="16"
-                 Text="{Binding [Home_Placeholder], Source={x:Static loc:LocalizationService.Instance}}" />
-    </StackPanel>
+        <StackPanel Visibility="{Binding IsOnboardingStep2, Converter={StaticResource BoolToVisibility}}">
+          <TextBlock FontSize="28" FontWeight="SemiBold"
+                     Text="{Binding [Onboarding_PrivacyTitle], Source={x:Static loc:LocalizationService.Instance}}" />
+          <TextBlock Margin="0,12,0,16" FontSize="16" TextWrapping="Wrap"
+                     Text="{Binding [Onboarding_PrivacyBody], Source={x:Static loc:LocalizationService.Instance}}" />
+          <RadioButton GroupName="Consent" Margin="0,0,0,8" FontSize="16"
+                       IsChecked="{Binding TelemetryConsent, Converter={StaticResource InverseBool}}"
+                       Content="{Binding [Privacy_ConsentOff], Source={x:Static loc:LocalizationService.Instance}}" />
+          <RadioButton GroupName="Consent" Margin="0,0,0,16" FontSize="16"
+                       IsChecked="{Binding TelemetryConsent}"
+                       Content="{Binding [Privacy_ConsentOn], Source={x:Static loc:LocalizationService.Instance}}" />
+          <TextBlock FontSize="14" TextWrapping="Wrap"
+                     Text="{Binding [Privacy_NothingSent], Source={x:Static loc:LocalizationService.Instance}}" />
+          <DockPanel Margin="0,24,0,0" LastChildFill="False">
+            <Button DockPanel.Dock="Left" MinWidth="96" Margin="0,0,8,0" Command="{Binding BackCommand}"
+                    Content="{Binding [Onboarding_Back], Source={x:Static loc:LocalizationService.Instance}}" />
+            <Button DockPanel.Dock="Left" MinWidth="96" Command="{Binding SkipCommand}"
+                    Content="{Binding [Onboarding_Skip], Source={x:Static loc:LocalizationService.Instance}}" />
+            <Button DockPanel.Dock="Right" MinWidth="96" IsDefault="True" Command="{Binding StartCommand}"
+                    Content="{Binding [Onboarding_Start], Source={x:Static loc:LocalizationService.Instance}}" />
+          </DockPanel>
+        </StackPanel>
+      </StackPanel>
+    </ScrollViewer>
 
-    <!-- 설정 페이지(언어·테마 선택만) -->
-    <StackPanel Grid.Column="1" Margin="36,24"
-                Visibility="{Binding IsSettingsSelected, Converter={StaticResource BoolToVisibility}}">
-      <TextBlock FontSize="28" FontWeight="SemiBold"
-                 Text="{Binding [Settings_Title], Source={x:Static loc:LocalizationService.Instance}}" />
-      <TextBlock Margin="0,12,0,0" FontSize="16"
-                 Text="{Binding [Settings_Placeholder], Source={x:Static loc:LocalizationService.Instance}}" />
+    <!-- 공통 레이아웃: 내비게이션 240 + 페이지 영역(머리·고정 인포바·본문) -->
+    <Grid Visibility="{Binding IsShellVisible, Converter={StaticResource BoolToVisibility}}">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="240" />
+        <ColumnDefinition Width="*" />
+      </Grid.ColumnDefinitions>
 
-      <TextBlock Margin="0,24,0,4" FontSize="16"
-                 Text="{Binding [Settings_Language], Source={x:Static loc:LocalizationService.Instance}}" />
-      <ComboBox Width="260" HorizontalAlignment="Left"
-                ItemsSource="{Binding Languages}" SelectedItem="{Binding SelectedLanguage}"
-                DisplayMemberPath="DisplayName"
-                AutomationProperties.Name="{Binding [Settings_Language], Source={x:Static loc:LocalizationService.Instance}}" />
+      <DockPanel Grid.Column="0" Margin="8">
+        <ListBox DockPanel.Dock="Bottom" BorderThickness="0"
+                 ItemsSource="{Binding FooterNavigation}"
+                 SelectedItem="{Binding SelectedFooterNavigation}"
+                 ItemTemplate="{StaticResource NavItemTemplate}"
+                 AutomationProperties.Name="{Binding [Nav_Settings], Source={x:Static loc:LocalizationService.Instance}}" />
+        <ListBox BorderThickness="0"
+                 ItemsSource="{Binding Navigation}"
+                 SelectedItem="{Binding SelectedNavigation}"
+                 ItemTemplate="{StaticResource NavItemTemplate}"
+                 AutomationProperties.Name="{Binding [Nav_Label], Source={x:Static loc:LocalizationService.Instance}}" />
+      </DockPanel>
 
-      <TextBlock Margin="0,16,0,4" FontSize="16"
-                 Text="{Binding [Settings_Theme], Source={x:Static loc:LocalizationService.Instance}}" />
-      <ComboBox Width="260" HorizontalAlignment="Left"
-                ItemsSource="{Binding Themes}" SelectedItem="{Binding SelectedTheme}"
-                DisplayMemberPath="DisplayName"
-                AutomationProperties.Name="{Binding [Settings_Theme], Source={x:Static loc:LocalizationService.Instance}}" />
-    </StackPanel>
+      <Grid Grid.Column="1" Margin="36,24">
+        <Grid.RowDefinitions>
+          <RowDefinition Height="Auto" />
+          <RowDefinition Height="Auto" />
+          <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <TextBlock Grid.Row="0" FontSize="28" FontWeight="SemiBold" Text="{Binding CurrentTitle}" />
+
+        <!-- 고정 인포바: 한 번에 1개, 나머지는 '더 보기' 개수로 접는다 -->
+        <Border Grid.Row="1" Margin="0,12,0,0" Padding="12,0" MinHeight="48" BorderThickness="1"
+                BorderBrush="{DynamicResource {x:Static SystemColors.ControlDarkBrushKey}}"
+                Visibility="{Binding IsInfoBarVisible, Converter={StaticResource BoolToVisibility}}"
+                AutomationProperties.Name="{Binding InfoBarMessage}">
+          <DockPanel>
+            <TextBlock DockPanel.Dock="Right" VerticalAlignment="Center" FontSize="14"
+                       Visibility="{Binding HasMoreInfoBars, Converter={StaticResource BoolToVisibility}}"
+                       Text="{Binding InfoBarMoreText}" />
+            <TextBlock VerticalAlignment="Center" FontSize="16" TextWrapping="Wrap" Text="{Binding InfoBarMessage}" />
+          </DockPanel>
+        </Border>
+
+        <Grid Grid.Row="2" Margin="0,16,0,0">
+          <!-- 홈 -->
+          <TextBlock FontSize="16" TextWrapping="Wrap"
+                     Visibility="{Binding IsHomeSelected, Converter={StaticResource BoolToVisibility}}"
+                     Text="{Binding [Home_Placeholder], Source={x:Static loc:LocalizationService.Instance}}" />
+
+          <!-- 아직 구현되지 않은 페이지 -->
+          <TextBlock FontSize="16" TextWrapping="Wrap"
+                     Visibility="{Binding IsPlaceholderPage, Converter={StaticResource BoolToVisibility}}"
+                     Text="{Binding [Page_Placeholder], Source={x:Static loc:LocalizationService.Instance}}" />
+
+          <!-- 설정 -->
+          <ScrollViewer VerticalScrollBarVisibility="Auto"
+                        Visibility="{Binding IsSettingsSelected, Converter={StaticResource BoolToVisibility}}">
+            <StackPanel>
+              <TextBlock Margin="0,0,0,4" FontSize="16"
+                         Text="{Binding [Settings_Language], Source={x:Static loc:LocalizationService.Instance}}" />
+              <ComboBox Width="260" HorizontalAlignment="Left"
+                        ItemsSource="{Binding Languages}" SelectedItem="{Binding SelectedLanguage}"
+                        DisplayMemberPath="DisplayName"
+                        AutomationProperties.Name="{Binding [Settings_Language], Source={x:Static loc:LocalizationService.Instance}}" />
+
+              <TextBlock Margin="0,16,0,4" FontSize="16"
+                         Text="{Binding [Settings_Theme], Source={x:Static loc:LocalizationService.Instance}}" />
+              <ComboBox Width="260" HorizontalAlignment="Left"
+                        ItemsSource="{Binding Themes}" SelectedItem="{Binding SelectedTheme}"
+                        DisplayMemberPath="DisplayName"
+                        AutomationProperties.Name="{Binding [Settings_Theme], Source={x:Static loc:LocalizationService.Instance}}" />
+
+              <TextBlock Margin="0,24,0,4" FontSize="16" FontWeight="SemiBold"
+                         Text="{Binding [Settings_Privacy], Source={x:Static loc:LocalizationService.Instance}}" />
+              <CheckBox FontSize="16" IsChecked="{Binding TelemetryConsent}"
+                        Content="{Binding [Privacy_ConsentOn], Source={x:Static loc:LocalizationService.Instance}}" />
+              <TextBlock Margin="0,4,0,0" FontSize="14" TextWrapping="Wrap"
+                         Text="{Binding [Privacy_NothingSent], Source={x:Static loc:LocalizationService.Instance}}" />
+
+              <Button Margin="0,24,0,0" HorizontalAlignment="Left" Command="{Binding ReplayOnboardingCommand}"
+                      Content="{Binding [Settings_ReplayOnboarding], Source={x:Static loc:LocalizationService.Instance}}" />
+            </StackPanel>
+          </ScrollViewer>
+        </Grid>
+      </Grid>
+    </Grid>
   </Grid>
 </Window>

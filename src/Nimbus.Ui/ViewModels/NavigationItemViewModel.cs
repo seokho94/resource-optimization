@@ -6,6 +6,11 @@ namespace Nimbus.Ui.ViewModels;
 public enum PageId
 {
     Home,
+    Cleanup,
+    Startup,
+    Privacy,
+    Updates,
+    History,
     Settings,
 }
 
