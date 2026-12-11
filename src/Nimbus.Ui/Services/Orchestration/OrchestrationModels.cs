@@ -49,3 +49,30 @@ public sealed record ApplyReport(
     public int UserFailed => UserSessions.Sum(s => (s.Result?.Failed ?? 0) + (s.Result?.NeedsAttention ?? 0));
     public int UserSkipped => UserSessions.Sum(s => s.Result?.Skipped ?? 0);
 }
+
+/// <summary>UI 흐름(S-03~S-06)이 쓰는 오케스트레이터 통로. 테스트는 가짜 모듈을 올린 실제 구현을 쓴다.</summary>
+public interface IModuleOrchestrator
+{
+    Task<IReadOnlyList<ModuleScanOutcome>> ScanAsync(IProgress<OrchestrationProgress>? progress, CancellationToken ct);
+
+    Task<ApplyPlan> PreviewAsync(
+        IReadOnlyList<ModuleScanOutcome> scans, IReadOnlyDictionary<string, Selection> selections,
+        IProgress<OrchestrationProgress>? progress, CancellationToken ct);
+
+    Task<ApplyReport> ApplyAsync(ApplyPlan plan, SessionTrigger trigger, IProgress<OrchestrationProgress>? progress, CancellationToken ct);
+}
+
+/// <summary>모듈이 아직 연결되지 않은 구성(초기·테스트)에서 쓰는 빈 구현. 스캔 결과가 없다.</summary>
+public sealed class EmptyModuleOrchestrator : IModuleOrchestrator
+{
+    public Task<IReadOnlyList<ModuleScanOutcome>> ScanAsync(IProgress<OrchestrationProgress>? progress, CancellationToken ct) =>
+        Task.FromResult<IReadOnlyList<ModuleScanOutcome>>([]);
+
+    public Task<ApplyPlan> PreviewAsync(
+        IReadOnlyList<ModuleScanOutcome> scans, IReadOnlyDictionary<string, Selection> selections,
+        IProgress<OrchestrationProgress>? progress, CancellationToken ct) =>
+        Task.FromResult(new ApplyPlan([]));
+
+    public Task<ApplyReport> ApplyAsync(ApplyPlan plan, SessionTrigger trigger, IProgress<OrchestrationProgress>? progress, CancellationToken ct) =>
+        Task.FromResult(new ApplyReport([], new MachineApplyReport(MachineApplyStatus.NotNeeded, null, 0, true, null), false));
+}

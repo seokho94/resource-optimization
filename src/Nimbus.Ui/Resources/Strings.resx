@@ -76,4 +76,49 @@
   <data name="Home_RestoreDisabled" xml:space="preserve"><value>시스템 보호가 꺼져 있어 만들 수 없었습니다.</value></data>
   <data name="Home_RestoreSkipped" xml:space="preserve"><value>사용자가 건너뛰었습니다.</value></data>
   <data name="Home_RestoreFailed" xml:space="preserve"><value>복원 지점을 만들지 못했습니다.</value></data>
+  <data name="Flow_Title" xml:space="preserve"><value>스캔과 정리</value></data>
+  <data name="Flow_Scanning" xml:space="preserve"><value>스캔 중</value></data>
+  <data name="Flow_ReadOnlyNote" xml:space="preserve"><value>읽기만 합니다. 아무것도 바꾸지 않습니다.</value></data>
+  <data name="Flow_ProgressCount" xml:space="preserve"><value>{0} / {1}</value></data>
+  <data name="Flow_Cancel" xml:space="preserve"><value>취소</value></data>
+  <data name="Flow_ScanCancelled" xml:space="preserve"><value>스캔을 취소했습니다. 끝난 항목의 결과만 보여 줍니다.</value></data>
+  <data name="Flow_Failed" xml:space="preserve"><value>작업 중 문제가 생겨 중단했습니다. 이미 적용한 변경은 변경 기록에서 되돌릴 수 있습니다.</value></data>
+  <data name="Flow_ScanError" xml:space="preserve"><value>확인하지 못함 ({0})</value></data>
+  <data name="Flow_ResultsTitle" xml:space="preserve"><value>스캔 결과</value></data>
+  <data name="Flow_ResultsHeadline" xml:space="preserve"><value>정리 가능 {0}</value></data>
+  <data name="Flow_SelectionValue" xml:space="preserve"><value>선택 {0}개 · {1}</value></data>
+  <data name="Flow_AdminCount" xml:space="preserve"><value>관리자 권한 {0}개</value></data>
+  <data name="Flow_ClearSelection" xml:space="preserve"><value>선택 해제</value></data>
+  <data name="Flow_Review" xml:space="preserve"><value>선택 항목 미리보기</value></data>
+  <data name="Flow_EmptyResult" xml:space="preserve"><value>지금은 정리할 항목이 없습니다.</value></data>
+  <data name="Flow_Home" xml:space="preserve"><value>홈으로</value></data>
+  <data name="Flow_PreviewTitle" xml:space="preserve"><value>미리보기</value></data>
+  <data name="Flow_PreviewHeadline" xml:space="preserve"><value>{1} 확보 · {0}개 항목</value></data>
+  <data name="Flow_NoticeRestorePoint" xml:space="preserve"><value>적용 전에 복원 지점을 만듭니다(이미 최근 것이 있으면 다시 쓰고, 만들 수 없으면 알려 드립니다).</value></data>
+  <data name="Flow_NoticeAdmin" xml:space="preserve"><value>Windows가 관리자 권한을 한 번 물어봅니다. 거부하면 관리자 권한 항목 {0}개만 건너뜁니다.</value></data>
+  <data name="Flow_NoticeIrreversible" xml:space="preserve"><value>되돌릴 수 없는 항목 {0}개가 있습니다(휴지통을 거치지 않고 삭제).</value></data>
+  <data name="Flow_ColName" xml:space="preserve"><value>대상</value></data>
+  <data name="Flow_ColRisk" xml:space="preserve"><value>위험도</value></data>
+  <data name="Flow_ColRollback" xml:space="preserve"><value>되돌리기</value></data>
+  <data name="Flow_ColAdmin" xml:space="preserve"><value>권한</value></data>
+  <data name="Flow_Back" xml:space="preserve"><value>뒤로</value></data>
+  <data name="Flow_Apply" xml:space="preserve"><value>적용</value></data>
+  <data name="Flow_Applying" xml:space="preserve"><value>적용 중</value></data>
+  <data name="Flow_DoneTitle" xml:space="preserve"><value>적용 결과</value></data>
+  <data name="Flow_SummaryOk" xml:space="preserve"><value>{0}개 항목을 적용했습니다.</value></data>
+  <data name="Flow_SummaryPartial" xml:space="preserve"><value>일부만 적용했습니다. 성공 {0}개 · 실패 {1}개 · 건너뜀 {2}개</value></data>
+  <data name="Flow_SummaryCancelled" xml:space="preserve"><value>적용을 취소했습니다. 성공 {0}개 · 실패 {1}개 · 건너뜀 {2}개 (나머지는 실행하지 않았습니다)</value></data>
+  <data name="Flow_MachineOk" xml:space="preserve"><value>관리자 권한 항목을 적용했습니다.</value></data>
+  <data name="Flow_MachineDeclined" xml:space="preserve"><value>관리자 권한 요청을 거부해 관리자 권한 항목은 건너뛰었습니다.</value></data>
+  <data name="Flow_MachineUnavailable" xml:space="preserve"><value>관리자 권한 작업자를 시작하지 못해 관리자 권한 항목은 실행하지 않았습니다.</value></data>
+  <data name="Flow_MachineCancelled" xml:space="preserve"><value>취소해서 관리자 권한 항목은 실행하지 않았습니다.</value></data>
+  <data name="Flow_MachineFailed" xml:space="preserve"><value>관리자 권한 항목 중 일부가 실패했습니다. 변경 기록에서 확인하세요.</value></data>
+  <data name="Flow_RestoreNone" xml:space="preserve"><value>복원 지점: 기록 없음</value></data>
+  <data name="Flow_RestoreCreated" xml:space="preserve"><value>복원 지점을 만들었습니다.</value></data>
+  <data name="Flow_EffectTitle" xml:space="preserve"><value>효과 (적용 전 → 후)</value></data>
+  <data name="Flow_EffectDisk" xml:space="preserve"><value>여유 공간</value></data>
+  <data name="Flow_EffectMemory" xml:space="preserve"><value>사용 가능 메모리</value></data>
+  <data name="Flow_EffectStartup" xml:space="preserve"><value>시작 프로그램 수</value></data>
+  <data name="Flow_EffectUnavailable" xml:space="preserve"><value>적용 전후 상태를 읽지 못해 효과를 비교할 수 없습니다.</value></data>
+  <data name="Flow_Close" xml:space="preserve"><value>닫기</value></data>
 </root>

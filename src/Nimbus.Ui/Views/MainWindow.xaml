@@ -193,6 +193,125 @@
             </StackPanel>
           </ScrollViewer>
 
+          <!-- S-03~S-06 스캔·정리 흐름(흐름형: 한 번에 하나의 결정) -->
+          <ScrollViewer VerticalScrollBarVisibility="Auto"
+                        Visibility="{Binding IsScanPage, Converter={StaticResource BoolToVisibility}}">
+            <StackPanel DataContext="{Binding ScanFlow}" MaxWidth="900" HorizontalAlignment="Left">
+              <!-- S-03 스캔 진행 / S-05 적용 진행 -->
+              <StackPanel Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisibility}}">
+                <TextBlock FontSize="20" FontWeight="SemiBold"
+                           Visibility="{Binding IsScanning, Converter={StaticResource BoolToVisibility}}"
+                           Text="{Binding [Flow_Scanning], Source={x:Static loc:LocalizationService.Instance}}" />
+                <TextBlock FontSize="20" FontWeight="SemiBold"
+                           Visibility="{Binding IsApplying, Converter={StaticResource BoolToVisibility}}"
+                           Text="{Binding [Flow_Applying], Source={x:Static loc:LocalizationService.Instance}}" />
+                <TextBlock Margin="0,4,0,12" FontSize="14"
+                           Text="{Binding [Flow_ReadOnlyNote], Source={x:Static loc:LocalizationService.Instance}}"
+                           Visibility="{Binding IsScanning, Converter={StaticResource BoolToVisibility}}" />
+                <ProgressBar Height="8" Maximum="100" Value="{Binding ProgressPercent, Mode=OneWay}"
+                             AutomationProperties.Name="{Binding ProgressText}" />
+                <TextBlock Margin="0,4,0,12" FontSize="16" Text="{Binding ProgressText}" />
+                <Button HorizontalAlignment="Left" MinWidth="96" Command="{Binding CancelCommand}"
+                        Content="{Binding [Flow_Cancel], Source={x:Static loc:LocalizationService.Instance}}" />
+              </StackPanel>
+
+              <!-- S-04 스캔 결과 -->
+              <StackPanel Visibility="{Binding IsResults, Converter={StaticResource BoolToVisibility}}">
+                <TextBlock FontSize="40" FontWeight="SemiBold" Text="{Binding ResultsHeadline}" />
+                <TextBlock Margin="0,8,0,0" FontSize="16" TextWrapping="Wrap" Text="{Binding ScanNoticeText}"
+                           Visibility="{Binding HasScanNotice, Converter={StaticResource BoolToVisibility}}" />
+                <TextBlock Margin="0,12,0,0" FontSize="16"
+                           Visibility="{Binding IsEmptyResult, Converter={StaticResource BoolToVisibility}}"
+                           Text="{Binding [Flow_EmptyResult], Source={x:Static loc:LocalizationService.Instance}}" />
+                <ItemsControl Margin="0,12,0,0" ItemsSource="{Binding Modules}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                      <StackPanel Margin="0,0,0,12">
+                        <TextBlock FontSize="18" FontWeight="SemiBold" Text="{Binding Name}" />
+                        <TextBlock FontSize="14" TextWrapping="Wrap" Text="{Binding ErrorText}"
+                                   Visibility="{Binding HasError, Converter={StaticResource BoolToVisibility}}" />
+                        <ItemsControl ItemsSource="{Binding Items}">
+                          <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                              <CheckBox Margin="0,4,0,0" FontSize="16" IsChecked="{Binding IsSelected}"
+                                        Content="{Binding Name}"
+                                        AutomationProperties.Name="{Binding Name}" />
+                            </DataTemplate>
+                          </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                      </StackPanel>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <TextBlock FontSize="20" Text="{Binding SelectionText}" />
+                <TextBlock FontSize="14" Text="{Binding AdminText}" />
+                <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                  <Button MinWidth="96" Command="{Binding ClearSelectionCommand}"
+                          Content="{Binding [Flow_ClearSelection], Source={x:Static loc:LocalizationService.Instance}}" />
+                  <Button Margin="8,0,0,0" MinWidth="160" IsDefault="True" Command="{Binding ReviewCommand}"
+                          Content="{Binding [Flow_Review], Source={x:Static loc:LocalizationService.Instance}}" />
+                </StackPanel>
+              </StackPanel>
+
+              <!-- S-05 미리보기·적용 확인 -->
+              <StackPanel Visibility="{Binding IsPreview, Converter={StaticResource BoolToVisibility}}">
+                <TextBlock FontSize="40" FontWeight="SemiBold" Text="{Binding PreviewHeadline}" />
+                <ItemsControl Margin="0,8,0,0" ItemsSource="{Binding PreviewNotices}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                      <TextBlock Margin="0,2" FontSize="16" TextWrapping="Wrap" Text="{Binding}" />
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <DataGrid Margin="0,12,0,0" ItemsSource="{Binding PreviewRows}" AutoGenerateColumns="False"
+                          IsReadOnly="True" HeadersVisibility="Column" CanUserAddRows="False">
+                  <DataGrid.Columns>
+                    <DataGridTextColumn Width="*" Binding="{Binding Name}"
+                                        Header="{Binding [Flow_ColName], Source={x:Static loc:LocalizationService.Instance}}" />
+                    <DataGridTextColumn Binding="{Binding Risk}"
+                                        Header="{Binding [Flow_ColRisk], Source={x:Static loc:LocalizationService.Instance}}" />
+                    <DataGridTextColumn Binding="{Binding Rollback}"
+                                        Header="{Binding [Flow_ColRollback], Source={x:Static loc:LocalizationService.Instance}}" />
+                    <DataGridTextColumn Binding="{Binding NeedsAdmin}"
+                                        Header="{Binding [Flow_ColAdmin], Source={x:Static loc:LocalizationService.Instance}}" />
+                  </DataGrid.Columns>
+                </DataGrid>
+                <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                  <Button MinWidth="96" Command="{Binding BackCommand}"
+                          Content="{Binding [Flow_Back], Source={x:Static loc:LocalizationService.Instance}}" />
+                  <Button Margin="8,0,0,0" MinWidth="160" IsDefault="True" Command="{Binding ApplyCommand}"
+                          Content="{Binding [Flow_Apply], Source={x:Static loc:LocalizationService.Instance}}" />
+                </StackPanel>
+              </StackPanel>
+
+              <!-- S-06 적용 결과·효과 리포트 -->
+              <StackPanel Visibility="{Binding IsDone, Converter={StaticResource BoolToVisibility}}">
+                <TextBlock FontSize="24" FontWeight="SemiBold" TextWrapping="Wrap" Text="{Binding SummaryText}" />
+                <TextBlock Margin="0,8,0,0" FontSize="16" TextWrapping="Wrap" Text="{Binding MachineStatusText}"
+                           Visibility="{Binding HasMachineStatus, Converter={StaticResource BoolToVisibility}}" />
+                <TextBlock Margin="0,8,0,0" FontSize="16" Text="{Binding RestorePointText}" />
+                <StackPanel Margin="0,16,0,0" Visibility="{Binding HasEffect, Converter={StaticResource BoolToVisibility}}">
+                  <TextBlock FontSize="18" FontWeight="SemiBold"
+                             Text="{Binding [Flow_EffectTitle], Source={x:Static loc:LocalizationService.Instance}}" />
+                  <TextBlock Margin="0,8,0,0" FontSize="14"
+                             Text="{Binding [Flow_EffectDisk], Source={x:Static loc:LocalizationService.Instance}}" />
+                  <TextBlock FontSize="16" Text="{Binding DiskDeltaText}" />
+                  <TextBlock Margin="0,8,0,0" FontSize="14"
+                             Text="{Binding [Flow_EffectMemory], Source={x:Static loc:LocalizationService.Instance}}" />
+                  <TextBlock FontSize="16" Text="{Binding MemoryDeltaText}" />
+                  <TextBlock Margin="0,8,0,0" FontSize="14"
+                             Text="{Binding [Flow_EffectStartup], Source={x:Static loc:LocalizationService.Instance}}" />
+                  <TextBlock FontSize="16" Text="{Binding StartupDeltaText}" />
+                </StackPanel>
+                <TextBlock Margin="0,16,0,0" FontSize="14" TextWrapping="Wrap"
+                           Visibility="{Binding HasNoEffect, Converter={StaticResource BoolToVisibility}}"
+                           Text="{Binding [Flow_EffectUnavailable], Source={x:Static loc:LocalizationService.Instance}}" />
+                <Button Margin="0,16,0,0" HorizontalAlignment="Left" MinWidth="96" Command="{Binding CloseCommand}"
+                        Content="{Binding [Flow_Close], Source={x:Static loc:LocalizationService.Instance}}" />
+              </StackPanel>
+            </StackPanel>
+          </ScrollViewer>
+
           <!-- 아직 구현되지 않은 페이지 -->
           <TextBlock FontSize="16" TextWrapping="Wrap"
                      Visibility="{Binding IsPlaceholderPage, Converter={StaticResource BoolToVisibility}}"

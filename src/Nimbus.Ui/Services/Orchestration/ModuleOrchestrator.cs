@@ -20,17 +20,28 @@ public sealed class ModuleOrchestrator(
     PreviewContext preview,
     ModuleSessionService userSessions,
     IElevatedBatchChannel elevated,
-    IClock clock)
+    IClock clock) : IModuleOrchestrator
 {
-    /// <summary>레지스트리의 모든 모듈을 실행 순서대로 스캔한다. 모듈 하나의 실패·시간 초과는 다른 모듈에 영향을 주지 않는다.</summary>
+    /// <summary>
+    /// 레지스트리의 모든 모듈을 실행 순서대로 스캔한다. 모듈 하나의 실패·시간 초과는 다른 모듈에 영향을 주지 않는다.
+    /// 취소하면 예외 없이 그때까지 끝난 모듈의 결과만 돌려준다(S-03: 완료된 스캐너 결과만 S-04로).
+    /// </summary>
     public async Task<IReadOnlyList<ModuleScanOutcome>> ScanAsync(IProgress<OrchestrationProgress>? progress, CancellationToken ct)
     {
         var outcomes = new List<ModuleScanOutcome>();
         int total = registry.Modules.Count;
         foreach (ModuleRegistration registration in registry.Modules)
         {
-            ct.ThrowIfCancellationRequested();
-            outcomes.Add(await ScanOneAsync(registration, ct).ConfigureAwait(false));
+            if (ct.IsCancellationRequested)
+                break;
+            try
+            {
+                outcomes.Add(await ScanOneAsync(registration, ct).ConfigureAwait(false));
+            }
+            catch (OperationCanceledException)
+            {
+                break;
+            }
             progress?.Report(new OrchestrationProgress(OrchestrationStage.Scan, registration.Descriptor.Id, outcomes.Count, total));
         }
         return outcomes;
