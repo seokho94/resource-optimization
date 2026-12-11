@@ -840,7 +840,7 @@ F-38(v2, Won't)과 PD-6.4 가정 A2에 따라 B2B는 확장 옵션이다. 아래
 | B-4 | **관리되는 PC 판정과의 관계** | C8 잠금 판정을 `PolicyContext` 한곳에 모음 | 조직 정책이 있으면 '조직이 우리 제품을 정책 도구로 지정'한 것으로 보고 해당 범위만 잠금 해제 |
 | B-5 | **기업 배포** | 설치 파일 무인 옵션(`/VERYSILENT /ALLUSERS`), 설정을 `HKLM\SOFTWARE\Policies\Nimbus`에서 우선 읽는 설정 계층 자리 | MSI 래핑(WiX), ADMX 템플릿, Intune Win32 앱 패키지 |
 | B-6 | **통신 방식** | 클라우드 통신을 `ICloudClient` 인터페이스 뒤로 격리 | 서비스 → 콘솔 아웃바운드 HTTPS 폴링(인바운드 포트 없음), 장치 인증서 mTLS, 등록은 조직 등록 토큰 1회 |
-| B-7 | **라이선스** | 라이선스 검증을 `ILicenseProvider`로 추상화 | 좌석 기반 조직 라이선스, 콘솔에서 할당·회수 |
+| B-7 | **라이선스** | 라이선스 검증을 `ILicenseProvider`로 추상화. 골격: `Nimbus.Core/Licensing`의 `ILicenseProvider`·`LicenseStatus`(Edition·Source·ExpiresAt?)와 항상 Pro를 돌려주는 `LocalLicenseProvider`. **교체 지점**: `Nimbus.Ui/App.xaml.cs`에서 만드는 `LocalLicenseProvider` 한 곳(외부 배포 시 서버·좌석 구현으로 교체). 결제·활성화·서버 통신·장치 식별자는 만들지 않으며 `LicensingNoNetworkTests`가 네트워크 호출 부재를 검사 | 좌석 기반 조직 라이선스, 콘솔에서 할당·회수 |
 
 ---
 
