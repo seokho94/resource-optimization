@@ -427,6 +427,68 @@
             </DockPanel>
           </Grid>
 
+          <!-- S-11 변경 이력·롤백 -->
+          <DockPanel DataContext="{Binding History}" MaxWidth="900" HorizontalAlignment="Left"
+                     Visibility="{Binding DataContext.IsHistoryPage, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolToVisibility}}">
+            <Button DockPanel.Dock="Top" Margin="0,0,0,8" HorizontalAlignment="Left" Command="{Binding RefreshCommand}"
+                    Content="{Binding [History_Refresh], Source={x:Static loc:LocalizationService.Instance}}" />
+            <TextBlock DockPanel.Dock="Top" Margin="0,0,0,8" FontSize="16" TextWrapping="Wrap" Text="{Binding Message}"
+                       Visibility="{Binding HasMessage, Converter={StaticResource BoolToVisibility}}" AutomationProperties.LiveSetting="Polite" />
+            <TextBlock DockPanel.Dock="Top" FontSize="16" Text="{Binding [History_Empty], Source={x:Static loc:LocalizationService.Instance}}"
+                       Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVisibility}}" />
+            <ListBox ItemsSource="{Binding Sessions}" HorizontalContentAlignment="Stretch">
+              <ListBox.ItemTemplate>
+                <DataTemplate>
+                  <StackPanel Margin="0,4">
+                    <Grid>
+                      <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                      </Grid.ColumnDefinitions>
+                      <StackPanel>
+                        <TextBlock FontSize="16" FontWeight="SemiBold" Text="{Binding DateText}" />
+                        <TextBlock FontSize="14" Text="{Binding ModulesText}" />
+                        <TextBlock FontSize="14" Text="{Binding CountText}" />
+                        <TextBlock FontSize="14" Text="{Binding KindText}" />
+                      </StackPanel>
+                      <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                        <CheckBox Margin="0,0,8,0" VerticalAlignment="Center" IsChecked="{Binding IsExpanded}"
+                                  AutomationProperties.Name="{Binding DateText}" />
+                        <Button MinWidth="72" IsEnabled="{Binding CanRollback}"
+                                Command="{Binding DataContext.RollbackSessionCommand, RelativeSource={RelativeSource AncestorType=ListBox}}"
+                                CommandParameter="{Binding}"
+                                Content="{Binding [History_Rollback], Source={x:Static loc:LocalizationService.Instance}}" />
+                      </StackPanel>
+                    </Grid>
+                    <ItemsControl ItemsSource="{Binding Items}" Margin="16,4,0,0"
+                                  Visibility="{Binding IsExpanded, Converter={StaticResource BoolToVisibility}}">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                          <Grid Margin="0,2">
+                            <Grid.ColumnDefinitions>
+                              <ColumnDefinition Width="*" />
+                              <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                              <TextBlock FontSize="14" Text="{Binding Name}" />
+                              <TextBlock FontSize="13" Text="{Binding StateText}" />
+                              <TextBlock FontSize="13" FontWeight="SemiBold" Text="{Binding ExternalText}" />
+                            </StackPanel>
+                            <Button Grid.Column="1" VerticalAlignment="Center" MinWidth="72" IsEnabled="{Binding CanRollback}"
+                                    Command="{Binding DataContext.RollbackItemCommand, RelativeSource={RelativeSource AncestorType=ListBox}}"
+                                    CommandParameter="{Binding}"
+                                    Content="{Binding [History_Rollback], Source={x:Static loc:LocalizationService.Instance}}"
+                                    AutomationProperties.Name="{Binding Name}" />
+                          </Grid>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </StackPanel>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+          </DockPanel>
+
           <!-- 설정 -->
           <ScrollViewer VerticalScrollBarVisibility="Auto"
                         Visibility="{Binding IsSettingsSelected, Converter={StaticResource BoolToVisibility}}">
