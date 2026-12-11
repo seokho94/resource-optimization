@@ -7,6 +7,9 @@
     <PackageReference Include="Microsoft.Windows.CsWin32" PrivateAssets="all" />
   </ItemGroup>
   <ItemGroup>
+    <InternalsVisibleTo Include="Nimbus.Platform.Windows.Tests" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\Nimbus.Core\Nimbus.Core.csproj" />
   </ItemGroup>
 </Project>
