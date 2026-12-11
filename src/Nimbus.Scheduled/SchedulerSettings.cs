@@ -1,0 +1,44 @@
+// 설계 근거: architecture.md 5.1절(%ProgramData%\Nimbus\scheduler.json). M0에서는 읽기만 하며 쓰기는 M1(RegisterScheduledCleanup)이다.
+using System.Text.Json;
+using System.Text.Json.Serialization;
+
+namespace Nimbus.Scheduled;
+
+/// <summary>예약 정리 설정. 파일이 없으면 기본값(비활성)으로 본다.</summary>
+public sealed record SchedulerSettings
+{
+    public const int CurrentVersion = 1;
+
+    public int SchemaVersion { get; init; } = CurrentVersion;
+
+    /// <summary>false이면 아무것도 하지 않고 종료한다.</summary>
+    public bool Enabled { get; init; } = true;
+
+    /// <summary>실행할 모듈의 기능 ID 목록. 비어 있으면 레지스트리가 허용한 모든 모듈.</summary>
+    public IReadOnlyList<string> Modules { get; init; } = [];
+
+    public static string DefaultPath() =>
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "Nimbus", "scheduler.json");
+
+    /// <summary>파일을 읽는다. 없으면 기본값, 상위 버전이면 <see cref="NotSupportedException"/>.</summary>
+    public static SchedulerSettings Load(string path)
+    {
+        if (!File.Exists(path))
+        {
+            return new SchedulerSettings();
+        }
+
+        var settings = JsonSerializer.Deserialize(File.ReadAllText(path), SchedulerJsonContext.Default.SchedulerSettings)
+            ?? throw new JsonException("scheduler.json이 비어 있다.");
+        if (settings.SchemaVersion > CurrentVersion)
+        {
+            throw new NotSupportedException($"scheduler.json 스키마 버전 {settings.SchemaVersion}은 지원하지 않는다.");
+        }
+
+        return settings;
+    }
+}
+
+[JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, ReadCommentHandling = JsonCommentHandling.Skip)]
+[JsonSerializable(typeof(SchedulerSettings))]
+internal sealed partial class SchedulerJsonContext : JsonSerializerContext;
