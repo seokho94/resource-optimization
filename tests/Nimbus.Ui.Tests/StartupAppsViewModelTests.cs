@@ -172,4 +172,32 @@ public sealed class StartupAppsViewModelTests
         Assert.True(vm.IsScheduledTab);
         Assert.False(vm.IsAppsTab);
     }
+
+    [Fact]
+    public async Task Description_is_bound_for_matched_entries_and_empty_otherwise()
+    {
+        var matched = new StartupEntry("a", "OneDrive", "Microsoft Corporation", @"C:\x\OneDrive.exe", "HKCU Run", StartupImpactLevel.Low, true, true, false);
+        var (vm, _) = Create(matched, Entry("b", "Unknown", StartupImpactLevel.Low));
+        await vm.LoadAsync(TestContext.Current.CancellationToken);
+
+        var hit = vm.Items.First(r => r.Name == "OneDrive");
+        Assert.True(hit.HasDescription);
+        Assert.Contains("클라우드", hit.DescriptionText);
+        Assert.Equal("권장: 안 쓰면 끄기", hit.RecommendationText);
+
+        var miss = vm.Items.First(r => r.Name == "Unknown");
+        Assert.False(miss.HasDescription);
+        Assert.Equal(string.Empty, miss.DescriptionText);
+    }
+
+    [Fact]
+    public async Task Description_follows_language()
+    {
+        var localization = new LocalizationService(Resources, LocalizationService.Korean);
+        var svc = new FakeService([new StartupEntry("a", "OneDrive", "Microsoft Corporation", @"C:\x\OneDrive.exe", "HKCU Run", StartupImpactLevel.Low, true, true, false)]);
+        var vm = new StartupAppsViewModel(localization, svc);
+        await vm.LoadAsync(TestContext.Current.CancellationToken);
+        localization.Culture = LocalizationService.English;
+        Assert.Contains("cloud", vm.Items[0].DescriptionText);
+    }
 }

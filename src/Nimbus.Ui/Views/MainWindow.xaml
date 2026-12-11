@@ -445,6 +445,10 @@
                         <TextBlock FontSize="14" Text="{Binding PublisherText}" />
                         <TextBlock FontSize="14" Text="{Binding Location}" />
                         <TextBlock FontSize="14" Text="{Binding ImpactText}" />
+                        <TextBlock FontSize="14" TextWrapping="Wrap" Text="{Binding DescriptionText}"
+                                   Visibility="{Binding HasDescription, Converter={StaticResource BoolToVisibility}}" />
+                        <TextBlock FontSize="14" TextWrapping="Wrap" Text="{Binding RecommendationText}"
+                                   Visibility="{Binding HasDescription, Converter={StaticResource BoolToVisibility}}" />
                       </StackPanel>
                       <ToggleButton Grid.Column="1" VerticalAlignment="Center" MinWidth="72"
                                     IsChecked="{Binding IsEnabled, Mode=OneWay}" IsEnabled="{Binding CanToggle}"

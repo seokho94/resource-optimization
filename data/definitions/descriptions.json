@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "name": "descriptions",
+  "version": "2026.12.11",
+  "issuedAt": "2026-12-11T00:00:00Z",
+  "minAppVersion": "1.0.0",
+  "notes": [
+    "샘플 5개만 넣었다. 콘텐츠 작성과 출처 확인은 T4에서 한다.",
+    "verification=sample 항목의 source.url은 제공자 대표 페이지이며 개별 항목 근거로 확인한 것이 아니다."
+  ],
+  "entries": [
+    {
+      "id": "startup.onedrive",
+      "match": { "executableNames": ["OneDrive.exe"], "publishers": ["Microsoft Corporation"] },
+      "text": {
+        "ko": { "name": "OneDrive", "description": "폴더를 클라우드와 동기화합니다. 쓰지 않으면 시작 시 끄셔도 됩니다." },
+        "en": { "name": "OneDrive", "description": "Syncs your folders with the cloud. You can turn it off at startup if you do not use it." }
+      },
+      "recommendation": "optional",
+      "source": { "url": "https://support.microsoft.com/onedrive", "verifiedAt": "2026-12-11", "verification": "sample" }
+    },
+    {
+      "id": "startup.teams",
+      "match": { "executableNames": ["ms-teams.exe", "Teams.exe"] },
+      "text": {
+        "ko": { "name": "Microsoft Teams", "description": "메신저·화상 회의 앱입니다. 자주 쓰지 않으면 시작 시 끄셔도 됩니다." },
+        "en": { "name": "Microsoft Teams", "description": "Chat and meeting app. You can turn it off at startup if you rarely use it." }
+      },
+      "recommendation": "optional",
+      "source": { "url": "https://support.microsoft.com/teams", "verifiedAt": "2026-12-11", "verification": "sample" }
+    },
+    {
+      "id": "startup.security-health",
+      "match": { "executableNames": ["SecurityHealthSystray.exe"] },
+      "text": {
+        "ko": { "name": "Windows 보안 알림 아이콘", "description": "작업 표시줄에 보안 상태를 알려 줍니다. 켜 두는 것을 권장합니다." },
+        "en": { "name": "Windows Security notification icon", "description": "Shows your security status in the taskbar. Keeping it on is recommended." }
+      },
+      "recommendation": "keep",
+      "source": { "url": "https://support.microsoft.com/windows", "verifiedAt": "2026-12-11", "verification": "sample" }
+    },
+    {
+      "id": "startup.spotify",
+      "match": { "executableNames": ["Spotify.exe"] },
+      "text": {
+        "ko": { "name": "Spotify", "description": "음악 재생 앱입니다. 시작 시 자동 실행하지 않아도 앱 사용에는 지장이 없습니다." },
+        "en": { "name": "Spotify", "description": "Music player. You can use it normally without starting it at sign-in." }
+      },
+      "recommendation": "disable",
+      "source": { "url": "https://support.spotify.com/", "verifiedAt": "2026-12-11", "verification": "sample" }
+    },
+    {
+      "id": "startup.edge-updater",
+      "match": { "pathPatterns": ["*\\Microsoft\\EdgeUpdate\\*.exe"] },
+      "text": {
+        "ko": { "name": "Microsoft Edge 업데이트", "description": "Edge를 최신으로 유지하는 구성 요소입니다. 켜 두는 것을 권장합니다." },
+        "en": { "name": "Microsoft Edge update", "description": "Component that keeps Edge up to date. Keeping it on is recommended." }
+      },
+      "recommendation": "keep",
+      "source": { "url": "https://support.microsoft.com/microsoft-edge", "verifiedAt": "2026-12-11", "verification": "sample" }
+    }
+  ]
+}

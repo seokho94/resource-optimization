@@ -139,6 +139,9 @@
   <data name="Startup_Disable" xml:space="preserve"><value>Turn off</value></data>
   <data name="Startup_Empty" xml:space="preserve"><value>No startup apps to show.</value></data>
   <data name="Startup_PublisherUnverified" xml:space="preserve"><value>Not verified</value></data>
+  <data name="Startup_Recommend_keep" xml:space="preserve"><value>Recommended: keep on</value></data>
+  <data name="Startup_Recommend_optional" xml:space="preserve"><value>Recommended: turn off if unused</value></data>
+  <data name="Startup_Recommend_disable" xml:space="preserve"><value>Recommended: turn off</value></data>
   <data name="Startup_Impact_High" xml:space="preserve"><value>High</value></data>
   <data name="Startup_Impact_Medium" xml:space="preserve"><value>Medium</value></data>
   <data name="Startup_Impact_Low" xml:space="preserve"><value>Low</value></data>
