@@ -48,3 +48,9 @@ WTHelperGetProvCertFromChain
 WTHelperGetProvSignerFromChain
 WTHelperProvDataFromStateData
 GetProcessId
+SRSetRestorePointW
+NetGetJoinInformation
+NetApiBufferFree
+NetGetAadJoinInformation
+NetFreeAadJoinInformation
+DSREG_JOIN_INFO
