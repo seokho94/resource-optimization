@@ -1,0 +1,100 @@
+{
+  "schemaVersion": 1,
+  "name": "cleanup-rules",
+  "version": "2026.12.01",
+  "issuedAt": "2026-12-01T00:00:00Z",
+  "minAppVersion": "1.0.0",
+  "rules": [
+    {
+      "id": "temp.user",
+      "revision": 1,
+      "moduleId": "F-02",
+      "group": "userTemp",
+      "scope": "user",
+      "root": "UserTemp",
+      "paths": [""],
+      "filters": { "minAgeHours": 24, "recursive": true, "maxDepth": 16, "deleteEmptyDirectories": true },
+      "risk": "low",
+      "defaultSelected": true,
+      "schedulable": true,
+      "text": {
+        "ko": { "name": "사용자 임시 파일", "description": "앱이 작업 중에 만들고 지우지 않은 파일입니다. 24시간 안에 바뀐 파일은 남깁니다." },
+        "en": { "name": "User temporary files", "description": "Files apps created and left behind. Files changed in the last 24 hours are kept." }
+      }
+    },
+    {
+      "id": "temp.system",
+      "revision": 1,
+      "moduleId": "F-02",
+      "group": "systemTemp",
+      "scope": "machine",
+      "root": "WindowsTemp",
+      "paths": [""],
+      "filters": { "minAgeHours": 168, "recursive": true, "maxDepth": 16, "deleteEmptyDirectories": true },
+      "risk": "low",
+      "defaultSelected": true,
+      "schedulable": true,
+      "text": {
+        "ko": { "name": "시스템 임시 파일", "description": "Windows와 설치 프로그램이 남긴 임시 파일입니다. 7일 안에 바뀐 파일은 남깁니다." },
+        "en": { "name": "System temporary files", "description": "Temporary files left by Windows and installers. Files changed in the last 7 days are kept." }
+      }
+    },
+    {
+      "id": "explorer.thumbcache",
+      "revision": 1,
+      "moduleId": "F-02",
+      "group": "thumbnailCache",
+      "scope": "user",
+      "root": "ExplorerCache",
+      "paths": [""],
+      "filters": { "minAgeHours": 0, "include": ["thumbcache_*.db"], "exclude": ["iconcache_*.db"], "recursive": false },
+      "risk": "low",
+      "defaultSelected": false,
+      "schedulable": false,
+      "text": {
+        "ko": { "name": "썸네일 캐시", "description": "사진·동영상 미리보기 그림을 모아 둔 파일입니다.", "caution": "지우면 탐색기가 미리보기를 다시 만드느라 잠시 느려집니다." },
+        "en": { "name": "Thumbnail cache", "description": "Stored preview images for photos and videos.", "caution": "File Explorer may be slow for a while as it rebuilds previews." }
+      }
+    },
+    {
+      "id": "browser.chrome.cache",
+      "revision": 2,
+      "moduleId": "F-05",
+      "group": "browserCache",
+      "scope": "user",
+      "root": "LocalAppData",
+      "profiles": { "kind": "chromium", "base": "Google\\Chrome\\User Data" },
+      "paths": ["{profile}\\Cache\\Cache_Data", "{profile}\\Code Cache", "{profile}\\GPUCache"],
+      "filters": { "minAgeHours": 0, "recursive": true },
+      "app": { "name": "Google Chrome", "detect": { "anyPathExists": ["Google\\Chrome\\User Data\\Local State"] } },
+      "requiresClosed": { "processNames": ["chrome.exe"], "lockFiles": ["Google\\Chrome\\User Data\\lockfile"] },
+      "risk": "low",
+      "defaultSelected": true,
+      "schedulable": true,
+      "text": {
+        "ko": { "name": "Chrome 캐시", "description": "웹 페이지를 빨리 열려고 저장해 둔 파일입니다. 로그인 정보·방문 기록은 지우지 않습니다." },
+        "en": { "name": "Chrome cache", "description": "Files saved to load pages faster. Sign-ins and history are not removed." }
+      }
+    },
+    {
+      "id": "app.discord.cache",
+      "revision": 1,
+      "moduleId": "F-02",
+      "group": "appCache",
+      "scope": "user",
+      "root": "RoamingAppData",
+      "paths": ["discord\\Cache\\Cache_Data", "discord\\Code Cache", "discord\\GPUCache"],
+      "filters": { "minAgeHours": 24, "recursive": true },
+      "app": { "name": "Discord", "detect": { "anyPathExists": ["discord\\Local State"], "uninstallDisplayNamePrefix": "Discord" } },
+      "requiresClosed": { "processNames": ["Discord.exe"] },
+      "os": { "minBuild": 19045 },
+      "risk": "low",
+      "defaultSelected": true,
+      "schedulable": true,
+      "text": {
+        "ko": { "name": "Discord 캐시", "description": "Discord가 이미지·화면을 빨리 보여 주려고 저장한 파일입니다. 대화 내용과 로그인은 그대로입니다." },
+        "en": { "name": "Discord cache", "description": "Files Discord stores to show images faster. Messages and sign-in are kept." }
+      }
+    }
+  ]
+}
