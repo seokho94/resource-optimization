@@ -48,7 +48,8 @@ public abstract class FileCleanupModuleBase : IOptimizationModule
                 issues.Add(new ScanIssue(ErrorCodes.AccessDenied, new ResourceKey("cleanup.issue.elevatedOnly"), target.TargetId));
                 items.Add(new ScanItem(
                     target.TargetId, target.Ref, target.NameKey, target.NameLiteral, target.DescriptionId, target.Scope, target.Risk,
-                    RollbackKind.None, target.DefaultSelected, null, null, null, null, [IrreversibleBadge], Hash($"{target.TargetId}|unknown")));
+                    RollbackKind.None, target.DefaultSelected, null, null, null, null, [IrreversibleBadge], Hash($"{target.TargetId}|unknown"),
+                    RootDetails(target)));
                 continue;
             }
 
@@ -61,13 +62,17 @@ public abstract class FileCleanupModuleBase : IOptimizationModule
                 RollbackKind.None, target.DefaultSelected && !running,
                 Counts(selection.Candidates.Count, bytes), Counts(0, 0), bytes, selection.Candidates.Count,
                 running ? [IrreversibleBadge, AppRunningBadge] : [IrreversibleBadge],
-                Hash($"{target.TargetId}|{selection.Candidates.Count}|{bytes}")));
+                Hash($"{target.TargetId}|{selection.Candidates.Count}|{bytes}"), RootDetails(target)));
         }
 
         return new ScanResult(ScanResult.CurrentSchemaVersion, Descriptor.Id, ctx.Clock.UtcNow, ctx.Environment.OsBuild,
             ctx.Definitions.Version, issues.Count == 0 ? ScanStatus.Completed : ScanStatus.Partial, items,
             new ScanCoverage(skippedPaths, ctx.Host == HostKind.Elevated, null), issues);
     }
+
+    /// <summary>S-07 경로 미리보기용. 허용 루트 이름만 담고 실제 경로·파일 목록은 담지 않는다.</summary>
+    private static IReadOnlyDictionary<string, string> RootDetails(CleanupTarget target) =>
+        new Dictionary<string, string> { ["root"] = target.Root.ToString() };
 
     // ---- Plan ----
 
