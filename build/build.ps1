@@ -89,8 +89,8 @@ try {
         foreach ($t in $publishTargets) {
             $out = Join-Path $artifacts "publish\$($t.Name)\release_$rid"
             if (Test-Path $out) { Remove-Item -LiteralPath $out -Recurse -Force }
-            $args = @("src/$($t.Name)", '-c', $Configuration, '-r', $rid, '--nologo', '-o', $out)
-            if ($t.SelfContained) { $args += '--self-contained' }
+            $pubArgs = @("src/$($t.Name)", '-c', $Configuration, '-r', $rid, '--nologo', '-o', $out)
+            if ($t.SelfContained) { $pubArgs += '--self-contained' }
             Write-Host "publish $($t.Name) ($rid)"
             dotnet publish @args
             if ($LASTEXITCODE -ne 0) { throw "publish 실패: $($t.Name)" }
