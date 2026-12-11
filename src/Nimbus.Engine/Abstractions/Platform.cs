@@ -146,6 +146,20 @@ public interface IPolicyEvaluator
     PolicyVerdict Evaluate(TargetRef target, ChangeScope scope, RiskLevel risk);
 }
 
-public sealed record ManagedPcState(bool IsManaged);
+/// <summary>관리되는 PC로 판정한 근거(여러 개일 수 있다).</summary>
+[Flags]
+public enum ManagedReason
+{
+    None = 0,
+    Domain = 1,
+    EntraJoined = 2,
+    MdmEnrolled = 4,
+    GroupPolicy = 8,
+
+    /// <summary>감지 API가 하나라도 실패해 안전하게 관리되는 PC로 간주했다(P-6).</summary>
+    DetectionFailed = 16,
+}
+
+public sealed record ManagedPcState(bool IsManaged, ManagedReason Reason = ManagedReason.None);
 
 public sealed record UserSettings(IReadOnlyList<string> UserExclusions, int RecycleBinMinAgeDays);

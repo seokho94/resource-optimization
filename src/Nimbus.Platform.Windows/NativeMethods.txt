@@ -48,7 +48,6 @@ WTHelperGetProvCertFromChain
 WTHelperGetProvSignerFromChain
 WTHelperProvDataFromStateData
 GetProcessId
-
 GetFileInformationByHandle
 BY_HANDLE_FILE_INFORMATION
 SetFileInformationByHandle
@@ -64,3 +63,9 @@ CoCreateInstance
 CoInitializeEx
 CoUninitialize
 FILEOPERATION_FLAGS
+SRSetRestorePointW
+NetGetJoinInformation
+NetApiBufferFree
+NetGetAadJoinInformation
+NetFreeAadJoinInformation
+DSREG_JOIN_INFO
