@@ -2,7 +2,9 @@ using System.Text.Json;
 using Nimbus.Core.Contracts;
 using Nimbus.Core.Platform;
 using Nimbus.Core.Serialization;
+using Nimbus.Engine.Model;
 using Nimbus.Engine.Registry;
+using Nimbus.Engine.Safety;
 
 namespace Nimbus.Elevated;
 
@@ -17,8 +19,14 @@ public interface IBatchExecutor
 /// 명령 → 모듈 레지스트리 → SessionRunner 경로(architecture.md 3.2.5). IPC 서버가 이미 화이트리스트·seq·토큰을 확인했고,
 /// 여기서는 페이로드 형식과 모듈 허용 여부를 다시 확인한다. 경로를 받는 명령은 없다.
 /// </summary>
-public sealed class CommandDispatcher(ModuleRegistry registry, IBatchExecutor batchExecutor, IProcessInspector inspector, IRollbackExecutor? rollbackExecutor = null)
+public sealed class CommandDispatcher(
+    ModuleRegistry registry, IBatchExecutor batchExecutor, IProcessInspector inspector, IRollbackExecutor? rollbackExecutor = null,
+    RestorePointPolicy? restorePoints = null, IRecoveryService? recovery = null)
 {
+    // 이 작업자가 만들어 아직 End하지 않은 복원 지점 순번. 클라이언트가 임의 순번으로 End를 부르지 못하게 한다.
+    private readonly HashSet<long> _openRestorePoints = [];
+    private readonly Lock _restoreLock = new();
+
     public async Task<IpcResponse> DispatchAsync(IpcRequest request, Func<IpcProgress, Task> reportProgress, CancellationToken ct)
     {
         switch (request.Command)
@@ -29,8 +37,16 @@ public sealed class CommandDispatcher(ModuleRegistry registry, IBatchExecutor ba
                 return await ApplyBatchAsync(request, reportProgress, ct).ConfigureAwait(false);
             case IpcCommand.RollbackItems:
                 return await RollbackItemsAsync(request, ct).ConfigureAwait(false);
+            case IpcCommand.CreateRestorePoint:
+                return CreateRestorePoint(request);
+            case IpcCommand.EndRestorePoint:
+                return EndRestorePoint(request);
+            case IpcCommand.ProcessRecoveryFlags:
+                return recovery is null
+                    ? Fail(request, IpcErrorCode.OperationFailed, "ProcessRecoveryFlags는 이 작업자에서 지원하지 않습니다.")
+                    : Stamp(await recovery.ProcessAsync(registry, ct).ConfigureAwait(false), request);
             default:
-                // M1에서 명령별 처리기를 추가한다. 구현 전 명령은 실행하지 않고 거부한다.
+                // 구현 전 명령은 실행하지 않고 거부한다.
                 return Fail(request, IpcErrorCode.OperationFailed, $"명령 {request.Command}은(는) 아직 지원하지 않습니다.");
         }
     }
@@ -92,6 +108,88 @@ public sealed class CommandDispatcher(ModuleRegistry registry, IBatchExecutor ba
 
         return await rollbackExecutor.RollbackAsync(payload, registry, ct).ConfigureAwait(false);
     }
+
+    private IpcResponse CreateRestorePoint(IpcRequest request)
+    {
+        if (restorePoints is null)
+            return Fail(request, IpcErrorCode.OperationFailed, "CreateRestorePoint는 이 작업자에서 지원하지 않습니다.");
+
+        CreateRestorePointPayload? payload = null;
+        if (request.Payload is { } element)
+        {
+            try
+            {
+                payload = element.Deserialize(NimbusJsonContext.Default.CreateRestorePointPayload);
+            }
+            catch (JsonException)
+            {
+            }
+
+            if (payload is null)
+                return Fail(request, IpcErrorCode.InvalidRequest, "CreateRestorePoint 페이로드가 올바르지 않습니다.");
+        }
+
+        // 설명 문자열은 작업자가 만든다(F-21).
+        RestorePointRequirement requirement = payload?.Mandatory == true ? RestorePointRequirement.Mandatory : RestorePointRequirement.Attempt;
+        RestorePointOutcome outcome = restorePoints.Attempt(requirement, "Nimbus 변경 전");
+        if (outcome.Kind == RestorePointOutcomeKind.Created)
+        {
+            lock (_restoreLock)
+                _openRestorePoints.Add(outcome.SequenceNumber);
+        }
+
+        var result = new RestorePointResultPayload
+        {
+            Kind = outcome.Kind.ToString(),
+            SkipReason = outcome.SkipReason.ToString(),
+            Choices = [.. outcome.Choices.Select(c => c.ToString())],
+            SequenceNumber = outcome.SequenceNumber,
+        };
+        IpcErrorCode? error = outcome.Kind switch
+        {
+            RestorePointOutcomeKind.NeedsUserConfirmation => IpcErrorCode.OperationFailed,
+            RestorePointOutcomeKind.Blocked => IpcErrorCode.PolicyViolation,
+            _ => null,
+        };
+        return new IpcResponse
+        {
+            Seq = request.Seq,
+            Ok = error is null,
+            ErrorCode = error,
+            ErrorMessage = error is null ? null : "복원 지점을 만들지 못했습니다. 선택이 필요합니다.",
+            Payload = JsonSerializer.SerializeToElement(result, NimbusJsonContext.Default.RestorePointResultPayload),
+        };
+    }
+
+    private IpcResponse EndRestorePoint(IpcRequest request)
+    {
+        if (restorePoints is null)
+            return Fail(request, IpcErrorCode.OperationFailed, "EndRestorePoint는 이 작업자에서 지원하지 않습니다.");
+
+        EndRestorePointPayload? payload;
+        try
+        {
+            payload = request.Payload?.Deserialize(NimbusJsonContext.Default.EndRestorePointPayload);
+        }
+        catch (JsonException)
+        {
+            payload = null;
+        }
+
+        if (payload is null || payload.SequenceNumber <= 0)
+            return Fail(request, IpcErrorCode.InvalidRequest, "EndRestorePoint 페이로드가 올바르지 않습니다.");
+
+        bool known;
+        lock (_restoreLock)
+            known = _openRestorePoints.Remove(payload.SequenceNumber);
+        if (!known)
+            return Fail(request, IpcErrorCode.TargetNotFound, "이 작업자가 만든 열린 복원 지점이 아닙니다.");
+
+        restorePoints.End(new RestorePointOutcome(RestorePointOutcomeKind.Created, RestorePointSkipReason.None, [], payload.SequenceNumber));
+        return new IpcResponse { Seq = request.Seq, Ok = true };
+    }
+
+    private static IpcResponse Stamp(IpcResponse response, IpcRequest request) => response with { Seq = request.Seq };
 
     private static IpcResponse Fail(IpcRequest request, IpcErrorCode code, string message) =>
         new() { Seq = request.Seq, Ok = false, ErrorCode = code, ErrorMessage = message };

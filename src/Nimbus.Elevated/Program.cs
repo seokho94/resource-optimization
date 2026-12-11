@@ -3,8 +3,10 @@ using Nimbus.Core;
 using Nimbus.Elevated;
 using Nimbus.Engine.Abstractions;
 using Nimbus.Engine.Registry;
+using Nimbus.Engine.Safety;
 using Nimbus.Platform.Windows.Info;
 using Nimbus.Platform.Windows.Registry;
+using Nimbus.Platform.Windows.Safety;
 using Nimbus.Platform.Windows.Trust;
 using Nimbus.Storage;
 
@@ -17,16 +19,20 @@ NativeMethods.SetDefaultDllDirectories(LoadLibrarySearchSystem32);
 ModuleRegistry registry = ElevatedComposition.CreateModuleRegistry();
 
 var inspector = new WindowsProcessInspector();
+var winRegistry = new WindowsRegistry();
+HistoryStore machineStore = HistoryStore.CreateMachineScope(new AdminOnlyHistoryProvisioner());
 var executor = ElevatedComposition.CreateExecutor(
-    new WindowsRegistry(),
-    HistoryStore.CreateMachineScope(new AdminOnlyHistoryProvisioner()),
+    winRegistry,
+    machineStore,
     typeof(ElevatedHost).Assembly.GetName().Version?.ToString() ?? "0.0.0");
 var host = new ElevatedHost(
     ElevatedHost.CreateDefaultVerifier(inspector),
     inspector,
     registry,
     executor,
-    executor)
+    executor,
+    new RestorePointPolicy(new WindowsRestorePointApi()),
+    ElevatedComposition.CreateRecoveryService(winRegistry, machineStore))
 {
     Log = ElevatedLog.Write,
 };

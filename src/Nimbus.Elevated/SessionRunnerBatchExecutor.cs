@@ -4,6 +4,7 @@ using Nimbus.Core.History;
 using Nimbus.Core.Serialization;
 using Nimbus.Engine.Abstractions;
 using Nimbus.Engine.Model;
+using Nimbus.Engine.Recovery;
 using Nimbus.Engine.Registry;
 using Nimbus.Storage.Sessions;
 
@@ -88,13 +89,22 @@ public sealed class SessionRunnerBatchExecutor(IChangeResolver resolver, ModuleS
         if (requested.Count != payload.ItemIds.Distinct().Count())
             return Fail(IpcErrorCode.TargetNotFound, "세션에 없는 항목이 포함되어 있습니다.");
 
-        int failed = 0;
+        // 허용되지 않은 모듈이 하나라도 있으면 아무것도 되돌리지 않는다.
+        foreach (string moduleId in requested.Select(i => i.ModuleId).Distinct(StringComparer.Ordinal))
+        {
+            if (registry.Find(moduleId) is null)
+                return Fail(IpcErrorCode.PolicyViolation, $"이 호스트에서 허용되지 않은 모듈: {moduleId}");
+        }
+
+        // 롤백 전에 현재 상태를 비교한다. 기록된 변경 후 값과 다른(외부에서 바뀐) 항목은 대상에서 빼고 결과에 표시한다(N12).
+        HashSet<string> external = await FindExternallyChangedAsync(session, requested, registry, ct).ConfigureAwait(false);
+        requested = [.. requested.Where(i => !external.Contains(i.ItemId))];
+
+        int failed = external.Count;
         string? rollbackSessionId = null;
         foreach (var group in requested.GroupBy(i => i.ModuleId, StringComparer.Ordinal))
         {
-            ModuleRegistration? registration = registry.Find(group.Key);
-            if (registration is null)
-                return Fail(IpcErrorCode.PolicyViolation, $"이 호스트에서 허용되지 않은 모듈: {group.Key}");
+            ModuleRegistration registration = registry.Find(group.Key)!;
 
             SessionRollbackResult result = await sessions.RollbackAsync(registration.Create(), payload.SessionId,
                 [.. group.Select(i => i.ItemId)], ct).ConfigureAwait(false);
@@ -108,9 +118,35 @@ public sealed class SessionRunnerBatchExecutor(IChangeResolver resolver, ModuleS
             Seq = 0,
             Ok = failed == 0,
             ErrorCode = failed > 0 ? IpcErrorCode.RollbackFailed : null,
-            ErrorMessage = failed > 0 ? $"{failed}개 항목을 되돌리지 못했습니다." : null,
-            Payload = JsonSerializer.SerializeToElement(rollbackSessionId, NimbusJsonContext.Default.String),
+            ErrorMessage = failed > 0
+                ? $"{failed}개 항목을 되돌리지 못했습니다." + (external.Count > 0 ? $" (외부에서 바뀐 항목 {external.Count}개는 대상에서 제외)" : "")
+                : null,
+            Payload = JsonSerializer.SerializeToElement(new RollbackResultPayload
+            {
+                RollbackSessionId = rollbackSessionId,
+                ExternallyChangedItemIds = [.. external.Order(StringComparer.Ordinal)],
+            }, NimbusJsonContext.Default.RollbackResultPayload),
         };
+    }
+
+    private async Task<HashSet<string>> FindExternallyChangedAsync(SessionRecord session, List<ItemRecord> requested, ModuleRegistry registry, CancellationToken ct)
+    {
+        ScanContext ctx = contextFactory(session.SessionId);
+        var moduleByTarget = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (ItemRecord item in requested)
+            moduleByTarget[TargetKeys.Of(item.Target)] = item.ModuleId;
+
+        async Task<StateSnapshot?> Read(TargetRef target, CancellationToken token)
+        {
+            if (!moduleByTarget.TryGetValue(TargetKeys.Of(target), out string? moduleId))
+                return null;
+            return await registry.Find(moduleId)!.Create().ReadStateAsync(target, ctx, token).ConfigureAwait(false);
+        }
+
+        // 롤백 대상 항목만 담은 사본을 비교한다. 읽지 못한 값(null)도 외부 변경으로 본다.
+        IReadOnlyList<ExternalChange> changes = await ExternalChangeDetector.DetectAsync(
+            [session with { Items = requested }], Read, DateTimeOffset.UtcNow, TimeSpan.MaxValue, ct).ConfigureAwait(false);
+        return [.. changes.Select(c => c.ItemId)];
     }
 
     private static bool IsValidSessionId(string id) =>
