@@ -10,3 +10,7 @@ keys/
 .dotnet-install.ps1
 *.pem
 *.private.*
+
+# 시스템 테스트 결과·게스트 복사본
+tests/System.Tests/results/
+tests/System.Tests/devcli/
