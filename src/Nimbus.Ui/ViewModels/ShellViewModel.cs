@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.Globalization;
 using System.Windows.Input;
+using Nimbus.Core.Licensing;
 using Nimbus.Ui.Localization;
 using Nimbus.Ui.Services;
 using Nimbus.Ui.Services.Orchestration;
@@ -32,6 +33,8 @@ public sealed class ShellViewModel : ObservableObject
     private bool _consent;
     private RestorePointStatus _restorePointStatus;
     private int _interruptedSessionCount;
+    private string _licenseText = string.Empty;
+    private LicenseStatus? _license;
 
     public ShellViewModel(
         LocalizationService localization,
@@ -42,7 +45,8 @@ public sealed class ShellViewModel : ObservableObject
         Func<ShellViewModel, ScanFlowViewModel>? scanFlowFactory = null,
         Func<ShellViewModel, StartupAppsViewModel>? startupFactory = null,
         Func<ShellViewModel, CleanupViewModel>? cleanupFactory = null,
-        Func<ShellViewModel, HistoryViewModel>? historyFactory = null)
+        Func<ShellViewModel, HistoryViewModel>? historyFactory = null,
+        ILicenseProvider? licenseProvider = null)
     {
         _localization = localization;
         _themeApplier = themeApplier;
@@ -86,6 +90,9 @@ public sealed class ShellViewModel : ObservableObject
         // 첫 실행 여부에 따라 온보딩 또는 홈으로 간다.
         _settings = settingsStore.Load();
         _consent = _settings.TelemetryConsent;
+        RestoreLanguageAndTheme();
+        _licenseText = _localization["Settings_LicenseLoading"];
+        _ = LoadLicenseAsync(licenseProvider ?? new LocalLicenseProvider());
         _isOnboardingVisible = !_settings.OnboardingCompleted;
         ScanFlow = scanFlowFactory?.Invoke(this)
             ?? new ScanFlowViewModel(localization, new EmptyModuleOrchestrator(), new EmptyHomeStatusSource());
@@ -236,6 +243,81 @@ public sealed class ShellViewModel : ObservableObject
         }
     }
 
+    /// <summary>정리 옵션: 휴지통 사용. 바꾸는 즉시 저장한다.</summary>
+    public bool UseRecycleBin
+    {
+        get => _settings.UseRecycleBin;
+        set
+        {
+            if (value != _settings.UseRecycleBin)
+            {
+                Save(_settings with { UseRecycleBin = value });
+                OnPropertyChanged();
+            }
+        }
+    }
+
+    /// <summary>정리 옵션: 복원 지점 생성. 바꾸는 즉시 저장한다.</summary>
+    public bool CreateRestorePoint
+    {
+        get => _settings.CreateRestorePoint;
+        set
+        {
+            if (value != _settings.CreateRestorePoint)
+            {
+                Save(_settings with { CreateRestorePoint = value });
+                OnPropertyChanged();
+            }
+        }
+    }
+
+    /// <summary>라이선스 행(읽기 전용). ILicenseProvider 상태를 표시한다.</summary>
+    public string LicenseText
+    {
+        get => _licenseText;
+        private set => SetProperty(ref _licenseText, value);
+    }
+
+    /// <summary>정보 행: 앱 버전.</summary>
+    public string VersionText => typeof(ShellViewModel).Assembly.GetName().Version?.ToString(3) ?? "0.0.0";
+
+    private async Task LoadLicenseAsync(ILicenseProvider provider)
+    {
+        try
+        {
+            var status = await provider.GetStatusAsync().ConfigureAwait(true);
+            _license = status;
+            LicenseText = FormatLicense(status);
+        }
+        catch (Exception)
+        {
+            LicenseText = _localization["Settings_LicenseUnknown"];
+        }
+    }
+
+    private string FormatLicense(LicenseStatus status) =>
+        _localization[status.Edition == LicenseEdition.Pro ? "Settings_LicensePro" : "Settings_LicenseFree"];
+
+    private void RestoreLanguageAndTheme()
+    {
+        if (_settings.Language is { } name)
+        {
+            var match = Languages.FirstOrDefault(l => l.Culture.Name.Equals(name, StringComparison.OrdinalIgnoreCase));
+            if (match is not null)
+            {
+                _selectedLanguage = match;
+                _localization.Culture = match.Culture;
+            }
+        }
+        if (Enum.IsDefined(_settings.Theme))
+        {
+            _selectedTheme = Themes.First(t => t.Value == _settings.Theme);
+            // 기본(시스템)은 앱 시작 상태 그대로이므로 저장된 테마가 다를 때만 적용한다.
+            if (_settings.Theme != AppTheme.System)
+                _themeApplier.Apply(_settings.Theme);
+        }
+    }
+
     public RestorePointStatus RestorePointStatus => _restorePointStatus;
 
     public int InterruptedSessionCount => _interruptedSessionCount;
@@ -282,6 +364,7 @@ public sealed class ShellViewModel : ObservableObject
             if (value is not null && SetProperty(ref _selectedLanguage, value))
             {
                 _localization.Culture = value.Culture;
+                Save(_settings with { Language = value.Culture.Name });
             }
         }
     }
@@ -294,6 +377,7 @@ public sealed class ShellViewModel : ObservableObject
             if (value is not null && SetProperty(ref _selectedTheme, value))
             {
                 _themeApplier.Apply(value.Value);
+                Save(_settings with { Theme = value.Value });
             }
         }
     }
@@ -371,6 +455,8 @@ public sealed class ShellViewModel : ObservableObject
     {
         OnPropertyChanged(nameof(CurrentTitle));
         OnPropertyChanged(nameof(OnboardingStepText));
+        if (_license is { } license)
+            LicenseText = FormatLicense(license);
         RaiseInfoBarChanged();
     }
 }

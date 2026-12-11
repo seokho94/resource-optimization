@@ -514,6 +514,23 @@
               <TextBlock Margin="0,4,0,0" FontSize="14" TextWrapping="Wrap"
                          Text="{Binding [Privacy_NothingSent], Source={x:Static loc:LocalizationService.Instance}}" />
 
+              <TextBlock Margin="0,24,0,4" FontSize="16" FontWeight="SemiBold"
+                         Text="{Binding [Settings_Cleanup], Source={x:Static loc:LocalizationService.Instance}}" />
+              <CheckBox FontSize="16" IsChecked="{Binding UseRecycleBin}"
+                        Content="{Binding [Settings_UseRecycleBin], Source={x:Static loc:LocalizationService.Instance}}" />
+              <CheckBox Margin="0,4,0,0" FontSize="16" IsChecked="{Binding CreateRestorePoint}"
+                        Content="{Binding [Settings_CreateRestorePoint], Source={x:Static loc:LocalizationService.Instance}}" />
+
+              <TextBlock Margin="0,24,0,4" FontSize="16" FontWeight="SemiBold"
+                         Text="{Binding [Settings_License], Source={x:Static loc:LocalizationService.Instance}}" />
+              <TextBlock FontSize="16" Text="{Binding LicenseText}" />
+
+              <TextBlock Margin="0,24,0,4" FontSize="16" FontWeight="SemiBold"
+                         Text="{Binding [Settings_About], Source={x:Static loc:LocalizationService.Instance}}" />
+              <TextBlock FontSize="16">
+                <Run Text="{Binding [Settings_Version], Source={x:Static loc:LocalizationService.Instance}}" /> <Run Text="{Binding VersionText, Mode=OneWay}" />
+              </TextBlock>
+
               <Button Margin="0,24,0,0" HorizontalAlignment="Left" Command="{Binding ReplayOnboardingCommand}"
                       Content="{Binding [Settings_ReplayOnboarding], Source={x:Static loc:LocalizationService.Instance}}" />
             </StackPanel>
