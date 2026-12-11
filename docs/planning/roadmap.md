@@ -32,8 +32,8 @@
 | 항목 | 내용 |
 |---|---|
 | 포함 기능 ID | **F-20**(트랜잭션 실행기·저널·이력 저장소 기반, 화면 제외), **F-21**(복원 지점 생성 API 래퍼), **F-22**(관리되는 PC·에디션 감지와 `PolicyContext`), **F-06**(PoC 수직 슬라이스: `StartupApproved` 변경 → 롤백 왕복만) |
-| 산출물 | 0주차 PoC 보고서(tech-stack.md 8.4절 5개 항목 측정값), 솔루션 골격(architecture.md 8장 프로젝트 구조, 참조 규칙 분석기), `App.Core`·`App.Platform.Windows`·`App.Engine`·`App.Storage`·`App.Definitions`·`App.Ipc` 초기 구현, CI 파이프라인(빌드·정적 분석·단위 테스트·publish·SBOM), 서명 환경(O-1 결정 결과), Hyper-V VM 행렬 1차 구성, 결정 기록(코드 서명 방식, NFR-P8 판정) |
-| 완료 기준 | ① PoC 5개 항목 통과 또는 대안 결정 기록(R1 실패 시 WinUI 3 전환 여부 결정, tech-stack.md 갱신) ② 상승 작업자 왕복(UAC → 양방향 인증 파이프 → 변경 → 롤백)이 Win10 22H2·Win11 25H2 VM에서 통과 ③ 저널 장애 주입 테스트에서 기록 실패 시 적용되지 않음(C5) ④ 태그 빌드가 서명·`signtool verify` 통과 ⑤ 서명된 PoC 빌드의 Defender·V3·알약 검사 탐지 0건 ⑥ O-1·O-2·O-3 결정 완료 |
+| 산출물 | 0주차 PoC 보고서(tech-stack.md 8.4절 5개 항목 측정값), 솔루션 골격(architecture.md 8장 프로젝트 구조, 참조 규칙 분석기), `Nimbus.Core`·`Nimbus.Platform.Windows`·`Nimbus.Engine`·`Nimbus.Storage`·`Nimbus.Definitions`·`Nimbus.Ipc` 초기 구현, 로컬 빌드 스크립트 `build/build.ps1`(빌드·정적 분석·단위 테스트·publish·SBOM, 원안의 CI 대체), 신뢰 모델 결정(서명 없음, ADR-001), VM 구성 가이드(Win10·Win11 2대 또는 Sandbox), 결정 기록(NFR-P8 판정) |
+| 완료 기준 | ① PoC 5개 항목 통과 또는 대안 결정 기록(R1 실패 시 WinUI 3 전환 여부 결정, tech-stack.md 갱신) ② 상승 작업자 왕복(UAC → 양방향 인증 파이프 → 변경 → 롤백)이 Win10 22H2·Win11 25H2 VM에서 통과 ③ 저널 장애 주입 테스트에서 기록 실패 시 적용되지 않음(C5) ④ ~~태그 빌드가 서명·`signtool verify` 통과~~ → 로컬 `build.ps1`이 publish 3종과 SHA-256 허용 목록을 만들어 통과(서명 없음, [ADR-001](../design/decisions/adr-001-unsigned-trust-model.md)) ⑤ ~~서명된 PoC 빌드의 Defender·V3·알약 검사~~ → 서명 없는 빌드의 Defender 검사 탐지 0건 ⑥ O-1·O-2는 결정됨(서명 안 함·해시 허용 목록), O-3 확인 완료 |
 
 ### 1.2 M1 MVP 기능 완성 (6~20주, 스프린트 5회)
 
@@ -52,7 +52,7 @@
 | 항목 | 내용 |
 |---|---|
 | 포함 기능 ID | **F-14, F-17, F-19, F-23, F-24, F-25, F-26, F-27** (MVP 나머지 Should 7 + Could 1) |
-| 산출물 | 모듈: Storage(F-14)·Performance(F-23~F-26)·Health 확장(F-17) / `App.Scheduled`(F-19) / 화면: S-12, S-14, S-15, S-16(S-13 설정 > 도움말 섹션에 통합) / 원격 구성(킬 스위치)·규칙 철회 경로 / 베타 채널 배포(웹 CDN) / 오탐 사전 신고 기록 / 개인정보처리방침 초안(O-6 자문 반영) / 접근성 자동 검사 리포트 |
+| 산출물 | 모듈: Storage(F-14)·Performance(F-23~F-26)·Health 확장(F-17) / `Nimbus.Scheduled`(F-19) / 화면: S-12, S-14, S-15, S-16(S-13 설정 > 도움말 섹션에 통합) / 원격 구성(킬 스위치)·규칙 철회 경로 / 베타 채널 배포(웹 CDN) / 오탐 사전 신고 기록 / 개인정보처리방침 초안(O-6 자문 반영) / 접근성 자동 검사 리포트 |
 | 완료 기준 | ① 베타 기간 crash-free 세션 ≥ 99.0%(NFR-R1 베타 기준) ② 롤백 성공률 ≥ 99%(NFR-R2) ③ 주요 백신 PUA/악성 탐지 0건(NFR-R6) ④ 예약 실행 시 상주 프로세스 0개, 작업 집합 ≤ 50MB(NFR-P6) ⑤ 킬 스위치·규칙 철회를 베타 채널에서 훈련 1회 이상(SEV1 2시간 목표 리허설) ⑥ NFR-A1~A7 자동·수동 검사 통과, ko/en 번역률 100% |
 
 > 일정 위험 시 feature-spec.md 5.1절에 따라 F-26 → F-27·F-25 순으로 v1.x로 옮길 수 있다. **F-08·F-19는 옮기려면 별도 결정**(Q-9)을 거친다.
@@ -74,7 +74,7 @@
 | 항목 | 내용 |
 |---|---|
 | 포함 기능 ID | **F-09, F-11, F-13, F-15, F-30, F-31, F-32, F-33, F-34, F-35** |
-| 산출물 | `App.Modules.Services`(F-09), 블로트웨어 화이트리스트 정의 파일(F-31), 기간별 리포트(F-35), Store 제출(O-5 결정 후), 일본어 검토(NFR-L5) |
+| 산출물 | `Nimbus.Modules.Services`(F-09), 블로트웨어 화이트리스트 정의 파일(F-31), 기간별 리포트(F-35), Store 제출(O-5 결정 후), 일본어 검토(NFR-L5) |
 | 완료 기준 | ① 기능별 feature-spec.md 인수 조건 통과 ② 위험도 '상'·'중' 기능(F-09, F-31, F-32, F-34)은 베타 채널 2주 이상 선행 후 승격 ③ 가드레일 KPI 유지: K4 롤백율 ≤ 5%(기능별), K5 crash ≤ 0.5%, K6 문제 신고율 ≤ 0.3%, K7 PUA 0건 ④ 출시 후 6개월 KPI(K1~K10) 1차 평가 보고 |
 
 > 순서 권고: F-35·F-33(위험 하) → F-13·F-11 → F-15·F-30 → F-09·F-31·F-32·F-34(위험 중~상, 복원 지점 필수 흐름 재검증 후).
@@ -85,7 +85,7 @@
 |---|---|
 | 목표 | 게이머 대상 실측 기반 기능(F-36·F-37)과 B2B 확장 여부 판단(F-38). .NET 12 LTS 이전(R8) |
 | 포함 기능 ID | **F-36, F-37, F-38** |
-| 산출물 | PresentMon 계열 ETW 측정 모듈, `App.ServiceHost`(F-38 진행 시, architecture.md 3.3절), MSI 패키지·ADMX(B2B 진행 시), .NET 12 이전 계획 |
+| 산출물 | PresentMon 계열 ETW 측정 모듈, `Nimbus.ServiceHost`(F-38 진행 시, architecture.md 3.3절), MSI 패키지·ADMX(B2B 진행 시), .NET 12 이전 계획 |
 | 완료 기준 | ① F-37 측정값으로 F-36 안내의 근거를 제시할 수 있음(N14 준수) ② Q-1 결정 문서화, B2B 진행 시 별도 PRD·보안 설계(서비스 상주 모델 위협 모델링) 승인 ③ .NET 10 지원 종료(2028-11) 전 이전 완료 |
 
 ---
@@ -146,13 +146,13 @@
 - E-01-1 WPF 셸 + Fluent 테마 + ko/en 실시간 전환 + 내레이터 읽기 확인
 - E-01-2 x64·ARM64 자체 포함 설치 파일 크기·콜드 스타트·대시보드 메모리 측정(R1, NFR-P3·P5·P8)
 - E-01-3 Native AOT 상승 작업자 + Named Pipe 인증 + `StartupApproved` 변경·롤백 왕복(R3·R5)
-- E-01-4 예약 정리기 작업 집합 측정(NFR-P6), 서명된 PoC 빌드 백신 검사(R2)
-- E-01-5 Trusted Signing 가입 가능 여부 확인, `/DEPENDENTLOADFLAG` AOT 링커 전달 확인(O-1~O-3)
+- E-01-4 예약 정리기 작업 집합 측정(NFR-P6), 서명 없는 PoC 빌드의 Defender 검사(R2)
+- E-01-5 ~~Trusted Signing 가입 가능 여부 확인~~(O-1·O-2는 서명 안 함으로 결정, ADR-001), `/DEPENDENTLOADFLAG` AOT 링커 전달 확인(O-3, 미확인)
 
-**E-02 솔루션 골격·CI·코드 서명** — [architecture.md](../design/architecture.md) 8장, [security-and-release.md](../design/security-and-release.md) 5.3절
-- E-02-1 `ResourceOptimizer.slnx`·`global.json`·중앙 패키지 버전·잠금 파일, 프로젝트 참조 규칙 분석기
-- E-02-2 GitHub Actions: 빌드 → 정적 분석(금지 API·비밀 검사·취약 패키지) → 단위 테스트 → publish → SBOM
-- E-02-3 `release` Environment 서명 단계(OIDC, 2인 승인), `signtool verify` 누락 검사
+**E-02 솔루션 골격·로컬 빌드(원안: CI·코드 서명)** — [architecture.md](../design/architecture.md) 8장, [security-and-release.md](../design/security-and-release.md) 5.3절
+- E-02-1 `Nimbus.slnx`·`global.json`·중앙 패키지 버전·잠금 파일, 프로젝트 참조 규칙 분석기
+- E-02-2 로컬 `build/build.ps1`(원안은 GitHub Actions): 빌드 → 정적 분석(금지 API·비밀 검사·취약 패키지) → 단위 테스트 → publish → SBOM
+- E-02-3 ~~`release` Environment 서명 단계, `signtool verify` 누락 검사~~ → 서명 없음. `trust-manifest.json` 생성·개발 모드 문자열 검사로 대체(ADR-001). 서명 단계는 [향후 배포 시]
 
 **E-03 엔진·트랜잭션·변경 이력** — [architecture.md](../design/architecture.md) 4·5장, [modules.md](../design/modules.md) 1·2장
 - E-03-1 `IOptimizationModule`·`ModuleDescriptor`·단계별 컨텍스트(Scan 단계 쓰기 객체 없음, P-4)
@@ -163,7 +163,7 @@
 **E-04 권한 분리·IPC 인증** — [architecture.md](../design/architecture.md) 3장, [security-and-release.md](../design/security-and-release.md) 2.2절
 - E-04-1 `ElevationLauncher`: 작업자 서명 확인 후 `runas` 실행, 세션당 UAC 1회(C6)
 - E-04-2 양방향 인증 파이프(ACL·PID·세션·서명자 지문·토큰 해시, AD-5), 열거형 명령 화이트리스트
-- E-04-3 IPC 위장·재생 공격 테스트(`App.Ipc.Tests`)
+- E-04-3 IPC 위장·재생 공격 테스트(`Nimbus.Ipc.Tests`)
 
 **E-05 안전 장치** — [architecture.md](../design/architecture.md) 6장
 - E-05-1 복원 지점 정책(24시간 빈도 제한, 시스템 보호 꺼짐 처리, F-09는 '계속' 없음)
@@ -225,7 +225,7 @@
 - E-16-2 전원 모드·구성표(Modern Standby는 오버레이만)(F-24), 시각 효과 프리셋(F-25), 게임 모드 토글(F-26)
 
 **E-17 예약 자동 실행** — [architecture.md](../design/architecture.md) 2.2절
-- E-17-1 `App.Scheduled` 호스트: 조건·라이선스·서명·원격 구성 캐시 확인 후 위험도 '하' 정리만
+- E-17-1 `Nimbus.Scheduled` 호스트: 조건·라이선스·서명·원격 구성 캐시 확인 후 위험도 '하' 정리만
 - E-17-2 작업 스케줄러 등록(사용자/최상위 권한), 예약 설정 화면(S-12), 결과 토스트 1건
 - E-17-3 원격 구성 캐시 만료 시 실행하지 않음(security-and-release.md 6.3절)
 
@@ -263,7 +263,7 @@
 
 **E-25 v2 게이머 실측·B2B 확장** — [architecture.md](../design/architecture.md) 9장
 - E-25-1 F-37 프레임타임 측정(ETW, 관리자 권한) → F-36 HAGS 안내
-- E-25-2 F-38 진행 시 `App.ServiceHost`·MSI·정책 템플릿(B-1~B-7)
+- E-25-2 F-38 진행 시 `Nimbus.ServiceHost`·MSI·정책 템플릿(B-1~B-7)
 
 ---
 
@@ -278,7 +278,7 @@
 | RK-5 | 일정 | 팀의 Windows 데스크톱(.NET·Win32·UAC·COM) 경험 부족 | 중 | 상 | M0 수직 슬라이스로 먼저 학습, Win32·보안 코드 2인 리뷰 | R6, E-01 |
 | RK-6 | 일정 | MVP 25개 범위가 일정 대비 큼 | 중 | 중 | M2에 Should·Could 배치, 밀리면 F-26 → F-27·F-25 순으로 v1.x 이동(F-08·F-19는 별도 결정) | feature-spec 5.1절 |
 | RK-7 | 일정 | SmartScreen 평판 축적·백신사 화이트리스트·Store 심사 기간이 출시를 늦춤 | 중 | 중 | M2 베타를 최소 7일 이상 운영해 평판 축적, 사전 신고는 M2 시작 시 제출, Store는 v1.x로 분리 | security-and-release 3.2·5.4절 |
-| RK-8 | 법·정책 | 코드 서명 정책 변화(인증서 유효 기간 단축, HSM 의무), Trusted Signing 국내 법인 가입 불가 | 중 | 중 | 클라우드 HSM 서명 CI 통합, 복수 지문 허용 목록, O-1 대안(EV/OV + HSM) | R7, O-1 |
+| RK-8 | 법·정책 | [향후 배포 시에만 해당: 서명 없음 결정, ADR-001] 코드 서명 정책 변화(인증서 유효 기간 단축, HSM 의무), Trusted Signing 국내 법인 가입 불가 | 중 | 중 | 클라우드 HSM 서명 CI 통합, 복수 지문 허용 목록, O-1 대안(EV/OV + HSM) | R7, O-1 |
 | RK-9 | 법·정책 | 개인정보 법령(국내법·GDPR) 고지·국외 이전·유출 신고 요건 미충족 | 상 | 하 | 기본 수집 0건, 출시 전 법률 자문(O-6), 처리방침 4.4절 항목 반영 | security-and-release 4장 |
 | RK-10 | 법·정책 | 구독 자동 갱신·해지·환불 관련 소비자 보호 규정, 제품명 상표 충돌 | 중 | 중 | 갱신 7일 전 고지·2클릭 해지·14일 환불, MoR로 세금 처리, 제품명 상표·도메인 조사(Q-5) | product-definition 6.2절 |
 | RK-11 | 오탐 | 백신·SmartScreen이 설치 파일을 PUA/악성으로 탐지(파일 삭제·작업 등록·상승 실행 조합) | 상 | 중 | EV/Trusted Signing, 패커 금지, PowerShell 호출 최소화, CI 백신 게이트, 탐지 시 배포 중단·24시간 대응 | R2, NFR-R6, K7 |
@@ -295,11 +295,14 @@
 | Q-2 | **수익 모델·가격** | 권고안: Freemium + Pro 연 구독(약 19,900원/년) + 평생(약 49,000원), 학생 30% | 권고안 확정 / 구독 단일 / 평생 단일, 가격대 조정 | M2 베타 중 사용자 인터뷰·설문 후, M3 전 | product-definition.md 6장 |
 | Q-3 | **배포 채널** | 웹(CDN)·WinGet MVP, Store v1.x | Store 시점 앞당김 여부, Store에서 자체 업데이터 허용 범위(O-5) | v1.x Store 제출 전 | security-and-release.md 5.4절, tech-stack.md 5.1절 |
 | Q-4 | **결제·라이선스 공급자** | MoR(Paddle 등) + 라이선스 SaaS(Keygen 등), 국내 간편결제는 v1.x 검토 | 공급자 선정, 국내 PG 도입 시점, 직접 구현 전환(ASP.NET Core 또는 Spring Boot) | M1 중반 | tech-stack.md 7장 |
-| Q-5 | **제품명** | 후보: 어니스트튠 / 클리어뷰 PC / 세이프스텝, 문서에서는 `<Product>` | 상표·도메인·스토어 이름 조사 후 확정 | M2 시작 전(설치 파일·서명 Subject에 필요) | product-definition.md 1.3절 |
-| Q-6 | **코드 서명 방식** | 1순위 Azure Trusted Signing, 불가 시 EV/OV + 클라우드 HSM | O-1·O-2 결과 | M0 | security-and-release.md 3.1절·7장 |
+| Q-5 | **제품명** | ✅ **결정됨(2026-12): Nimbus** — 사용자 확정. 프로젝트·파이프·경로에 반영(architecture.md 8장). 상표·도메인 조사는 외부 배포 시에만 필요 | (완료) | 완료 | product-definition.md 1.3절, [architecture.md](../design/architecture.md) 8장 |
+| Q-6 | **코드 서명 방식** | ✅ **결정됨(2026-12): 서명 안 함**(개인용). 신뢰는 경로 + 관리자 ACL + SHA-256 허용 목록 + PID·세션·토큰. O-1(가입 주체)·O-2(서명자 신원)는 해소 불필요·대체로 닫음. 외부 배포 시 재개 | (완료) | 완료 | [ADR-001](../design/decisions/adr-001-unsigned-trust-model.md), security-and-release.md 3.1절·7장 |
 | Q-7 | **설치 파일 크기 목표** | NFR-P8 60MB | PoC 결과로 유지 / 재협의 / WinUI 3 전환 | M0 PoC 직후 | tech-stack.md 8.3절 R1 |
 | Q-8 | **크래시 보고 '항상 보내기' 선택지** | 매번 동의(F-28) | 제공 / 미제공 | M1 | security-and-release.md 7장 O-7 |
 | Q-9 | **F-08·F-19의 MVP 유지** | 차별화·수익 검증에 필요해 MVP 유지 | 일정 위험 시 v1.x 이동 여부 | M2 중반 일정 점검 | feature-spec.md 5.1절 |
 | Q-10 | **Windows 11 23H2 지원 수준** | 제한 지원(최선 노력) | 제한 지원 유지 / 미지원 전환 | M3 전 | feature-spec.md 4.5절 |
 | Q-11 | **개인정보 법률 검토 범위** | EU 대리인 필요 여부·국외 이전 고지 미정 | 영어권 출시 시점에 맞춰 범위 결정 | M3 전 | security-and-release.md 7장 O-6 |
 | Q-12 | **추가 언어** | MVP ko/en, v1.x 일본어 검토 | 일본어 추가 / 보류 | M4 | feature-spec.md 4.4절 |
+| O-1 | **서명 가입 주체·예산**(security-and-release.md 7장) | ✅ **결정됨(2026-12)**: 개인 사용이라 서명을 하지 않으므로 해소 불필요 | (완료) | 완료 | [ADR-001](../design/decisions/adr-001-unsigned-trust-model.md) 1·2장 |
+| O-2 | **서명자 신원 확정** | ✅ **결정됨(2026-12)**: 서명자 신원 대신 SHA-256 허용 목록(`IBinaryTrustVerifier`)으로 대체 | (완료) | 완료 | ADR-001 3.4절 |
+| O-3 | **`/DEPENDENTLOADFLAG` AOT 링커 전달** | ✅ **결정됨(2026-12): 서명과 무관하게 유지**. 단 실제 적용 여부는 **미확인**이라 M1 초반에 확인한다(M0 보고서 위험 4번) | M1 초반 | 확인 대기 | ADR-001 1장, [m0-poc-report.md](../reports/m0-poc-report.md) |

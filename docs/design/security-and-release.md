@@ -5,7 +5,8 @@
 - 작업: RO-11 (상위: RO-2 PC 최적화 서비스 시스템 설계)
 - 입력 자료: [시스템 아키텍처(RO-8)](./architecture.md), [기술 스택 선정(RO-7)](./tech-stack.md), [기능 명세서(RO-6)](../planning/feature-spec.md), [최적화 모듈 상세 설계(RO-9)](./modules.md)
 - 참조 표기: `F-28`, `NFR-S2` 등은 feature-spec.md의 ID, `AD-n`·`P-n`·`3.2.3절` 등은 architecture.md, `TS-5.3`·`R2`는 tech-stack.md 5.3절·8.3절 리스크, `T-n`은 이 문서의 위협(1장), `M-n`은 이 문서의 대응(2장)을 뜻한다.
-- 제품명은 아직 정해지지 않았으므로 `<Product>`를 쓴다.
+- 제품명은 **Nimbus**로 확정됐다(roadmap.md Q-5).
+- **2026-12 결정**: 개인용·코드 서명 없음·로컬 빌드([ADR-001](./decisions/adr-001-unsigned-trust-model.md)). 서명·CI·CDN 전제로 쓴 내용은 삭제하지 않고 **[향후 배포 시]** 로 표시했다. 현재 유효한 신뢰 모델은 ADR-001이 기준이다.
 
 ---
 
@@ -14,11 +15,11 @@
 | 영역 | 결정 |
 |---|---|
 | 위협 모델 | STRIDE 기준 위협 12개(T-1~T-12). 가장 큰 위험은 **상승 작업자를 통한 권한 상승(T-1)**, **업데이트·정의 파일 공급망 변조(T-3·T-4)**, **링크를 이용한 임의 파일 삭제(T-6)** |
-| 핵심 대응 | 작업 단위 상승 + 양방향 인증 Named Pipe(M-1), 실행 파일 Authenticode 서명자 지문 확인(M-2), 매니페스트·정의 파일 ECDSA 분리 서명 + 재생 방지(M-3), 보호 폴더 배치(M-4), 핸들 기반 삭제(M-5) |
-| 코드 서명 | 1순위 **Azure Trusted Signing**(관리형, 인증서 자동 교체) `[확인 필요: 가입 요건]`, 불가 시 **EV/OV + 클라우드 HSM**. 서명 키·매니페스트 키·정의 파일 키 3개 분리 |
+| 핵심 대응 | 작업 단위 상승 + 양방향 인증 Named Pipe(M-1), 실행 파일 경로·ACL·SHA-256 허용 목록 확인(M-2, 서명자 지문 확인은 [향후 배포 시]), 매니페스트·정의 파일 ECDSA 분리 서명 + 재생 방지(M-3), 보호 폴더 배치(M-4), 핸들 기반 삭제(M-5) |
+| 코드 서명 | **하지 않음**(ADR-001). 아래는 [향후 배포 시] 원안: 1순위 **Azure Trusted Signing**(관리형, 인증서 자동 교체) `[확인 필요: 가입 요건]`, 불가 시 **EV/OV + 클라우드 HSM**. 서명 키·매니페스트 키·정의 파일 키 3개 분리 |
 | 오탐 대응 | 릴리스마다 CI 백신 게이트(Defender·V3·알약·VirusTotal), 출시 전 사전 신고, 탐지 시 24시간 대응 절차(3.4절) |
 | 개인정보 | 기본 수집 0건(텔레메트리·크래시 모두 옵트인). 라이선스 처리에 필요한 최소 항목만. 개인정보처리방침 항목은 4.4절 |
-| 배포 | GitHub Actions: 빌드 → 테스트 → 서명 → 패키징(Inno Setup EXE, v2 MSI) → 백신 게이트 → 베타 → 안정. 채널: 웹(CDN)·WinGet(MVP), Microsoft Store(v1.x) |
+| 배포 | **현재: 로컬 `build/build.ps1` → 로컬 Inno Setup 설치 파일(CI·CDN 없음).** [향후 배포 시] 원안: GitHub Actions: 빌드 → 테스트 → 서명 → 패키징(Inno Setup EXE, v2 MSI) → 백신 게이트 → 베타 → 안정. 채널: 웹(CDN)·WinGet(MVP), Microsoft Store(v1.x) |
 | 장애 대응 | 동의 기반 크래시 리포트, 서명된 **원격 구성(kill switch)** 으로 모듈·정의 파일·업데이트 비활성화, 문제 규칙 긴급 철회(규칙 단위 revoke 목록) |
 
 ---
@@ -35,12 +36,12 @@ flowchart LR
     end
     subgraph TB1["신뢰 경계 1 · 일반 권한 (Medium IL, 로그온 사용자)"]
         MAL(["같은 사용자 권한 악성 코드"])
-        UI["App.Ui · 업데이트 에이전트"]
+        UI["Nimbus.Ui · 업데이트 에이전트"]
         UDATA[("LocalAppData<br/>설정 · defs · 사용자 이력")]
     end
     subgraph TB2["신뢰 경계 2 · 관리자 (High IL / SYSTEM)"]
-        EW["App.Elevated"]
-        SCH["App.Scheduled (최상위 권한)"]
+        EW["Nimbus.Elevated"]
+        SCH["Nimbus.Scheduled (최상위 권한)"]
         MDATA[("ProgramData · 관리자 쓰기 전용<br/>시스템 이력 · defs 기준본")]
         PF[("Program Files<br/>실행 파일")]
     end
@@ -64,7 +65,7 @@ flowchart LR
 | 자산 | 보호 목표 |
 |---|---|
 | 관리자 권한(상승 작업자, 최상위 권한 예약 작업, v2 서비스) | 일반 권한 코드가 이 권한으로 **제품이 원래 하지 않는 일**을 하게 만들 수 없어야 한다 |
-| 시스템 범위 변경 전 값(`%ProgramData%\<Product>\history`) | 무결성. 조작되면 롤백이 임의 HKLM 쓰기가 된다 |
+| 시스템 범위 변경 전 값(`%ProgramData%\Nimbus\history`) | 무결성. 조작되면 롤백이 임의 HKLM 쓰기가 된다 |
 | 배포물(설치 파일, 매니페스트, 정의 파일) | 무결성·최신성 |
 | 서명 키(코드 서명, 매니페스트, 정의 파일) | 기밀성. 유출 시 피해 범위 제한(P-5) |
 | 사용자 개인정보(라이선스 정보, 동의한 텔레메트리, 크래시 보고) | 기밀성·최소 수집 |
@@ -121,27 +122,27 @@ architecture.md 3.2절이 기준이며, 보안 관점에서 반드시 지켜야 
 
 | # | 통제 | 구현 | 검증(테스트) |
 |---|---|---|---|
-| M-1.1 | **파이프 ACL** | MVP 작업자: `D:P(A;;GA;;;SY)(A;;GA;;;BA)(A;;GRGW;;;<ui-sid>)` + `S:(ML;;NW;;;ME)`. v2 서비스: `D:P(A;;GA;;;SY)(A;;GA;;;BA)(A;;GRGW;;;IU)` + 같은 무결성 레이블. Everyone·Anonymous·Network·Low IL 금지. `PIPE_REJECT_REMOTE_CLIENTS` | `App.Ipc.Tests`: 다른 사용자·Low IL 토큰(`CreateRestrictedToken` + 무결성 Low)으로 접속 시 `ERROR_ACCESS_DENIED`. 빌드 후 `accesschk -lv \pipe\...` 스냅숏 비교 |
+| M-1.1 | **파이프 ACL** | MVP 작업자: `D:P(A;;GA;;;SY)(A;;GA;;;BA)(A;;GRGW;;;<ui-sid>)` + `S:(ML;;NW;;;ME)`. v2 서비스: `D:P(A;;GA;;;SY)(A;;GA;;;BA)(A;;GRGW;;;IU)` + 같은 무결성 레이블. Everyone·Anonymous·Network·Low IL 금지. `PIPE_REJECT_REMOTE_CLIENTS` | `Nimbus.Ipc.Tests`: 다른 사용자·Low IL 토큰(`CreateRestrictedToken` + 무결성 Low)으로 접속 시 `ERROR_ACCESS_DENIED`. 빌드 후 `accesschk -lv \pipe\...` 스냅숏 비교 |
 | M-1.2 | **이름 선점 방지** | MVP: 실행마다 GUID 이름 + `FILE_FLAG_FIRST_PIPE_INSTANCE` + 최대 인스턴스 1. UI는 `GetNamedPipeServerProcessId`가 `ShellExecuteEx` PID와 같은지 확인. v2 고정 이름 파이프는 서비스 시작 시 가장 먼저 만들고, 클라이언트는 서버 PID가 SCM이 알려 준 서비스 PID(`QueryServiceStatusEx`)인지 확인 | 같은 이름 파이프를 미리 만든 상태에서 UI가 연결을 거부하는지 |
-| M-1.3 | **클라이언트 인증** | PID + 프로세스 생성 시각 + 세션 ID + 토큰 사용자 SID + 이미지 `WinVerifyTrust` + 서명자 지문 허용 목록 + 일회용 토큰(명령줄에는 SHA-256 해시만, AD-5). 하나라도 실패하면 즉시 종료 | 실패 케이스별 단위 테스트(PID 불일치, 생성 시각 불일치, 서명 없음, 다른 지문, 토큰 불일치, 재사용 토큰) |
+| M-1.3 | **클라이언트 인증** | PID + 프로세스 생성 시각 + 세션 ID + 토큰 사용자 SID + 이미지 경로·ACL·SHA-256 허용 목록(ADR-001 3.2절 P-1~P-9; 원안의 `WinVerifyTrust` + 서명자 지문은 [향후 배포 시]) + 일회용 토큰(명령줄에는 SHA-256 해시만, AD-5). 하나라도 실패하면 즉시 종료 | 실패 케이스별 단위 테스트(PID 불일치, 생성 시각 불일치, 서명 없음, 다른 지문, 토큰 불일치, 재사용 토큰) |
 | M-1.4 | **메시지 경계** | 1 MiB 상한, `seq` 단조 증가, 알 수 없는 필드 거부(`UnmappedMemberHandling.Disallow`), 열거형 범위 밖 값 거부, 유휴 60초 종료, 인증 전 5초 타임아웃 | 퍼징(SharpFuzz 또는 무작위 JSON 생성기)으로 메시지 파서 1시간 이상, 크래시 0건을 릴리스 게이트로 |
 | M-1.5 | **혼동된 대리인 방지** | 명령은 열거형 화이트리스트(architecture.md 3.2.5절)만. 경로·명령줄·레지스트리 경로를 인수로 받지 않고 `targetId`를 작업자가 재해석. 정책 L1·L2 재평가. 변경 전 값은 작업자가 스스로 캡처 | '탈취된 UI' 시뮬레이터 테스트: 정상 인증 후 허용 루트 밖 `targetId`, `\Microsoft\` 작업, 보호 서비스 명령을 보내 모두 `Denied` |
 
 > 남는 위험: 같은 사용자의 악성 코드가 UI 프로세스에 주입하면 정상 채널로 명령할 수 있다. 이때 할 수 있는 일은 M-1.5로 '제품이 원래 할 수 있는 안전한 변경'으로 제한되며, 이것이 설계상 수용한 잔여 위험이다.
 
-### 2.3 M-2: 실행 파일 서명 검증과 DLL 탐색 제한
+### 2.3 M-2: 실행 파일 신뢰 검증과 DLL 탐색 제한
 
 | # | 통제 | 적용 지점 |
 |---|---|---|
-| M-2.1 | **실행 전 서명자 지문 확인**: `WinVerifyTrust`(`WTD_REVOKE_WHOLECHAIN`, 오프라인이면 캐시 허용) 성공 + 리프 인증서 지문 또는 Trusted Signing의 **서명자 ID(EKU·Subject 고정값)** 가 앱에 내장된 허용 목록(신·구 중첩, R7)에 있어야 실행 | UI → 작업자 실행 전, 업데이트 에이전트 → 설치 파일 실행 전, 작업자 ↔ UI 상호 확인, 예약 정리기 시작 시 자기 자신 확인 |
+| M-2.1 | **실행 전 신뢰 확인(현재: ADR-001 3.1절 W-1~W-6 = 경로 + 관리자 전용 ACL + SHA-256 허용 목록, `IBinaryTrustVerifier`)**. [향후 배포 시] 원안은 서명자 지문 확인: `WinVerifyTrust`(`WTD_REVOKE_WHOLECHAIN`, 오프라인이면 캐시 허용) 성공 + 리프 인증서 지문 또는 Trusted Signing의 **서명자 ID(EKU·Subject 고정값)** 가 앱에 내장된 허용 목록(신·구 중첩, R7)에 있어야 실행 | UI → 작업자 실행 전, 업데이트 에이전트 → 설치 파일 실행 전, 작업자 ↔ UI 상호 확인, 예약 정리기 시작 시 자기 자신 확인 |
 | M-2.2 | **실행 파일 경로 고정**: 확인한 파일을 핸들로 열어 둔 채(`FILE_SHARE_READ`만, 쓰기·삭제 공유 금지) 실행해 확인과 실행 사이 교체를 막는다 | 작업자 실행, 설치 파일 실행 |
 | M-2.3 | **DLL 탐색 제한** | 아래 표 |
 
 | 실행 파일 | DLL 하이재킹 대응 |
 |---|---|
-| App.Elevated, App.Scheduled | Native AOT 단일 파일(동반 DLL 0개), 진입 직후 `SetDefaultDllDirectories(LOAD_LIBRARY_SEARCH_SYSTEM32)`, 링커에 `/DEPENDENTLOADFLAG:0x800`(가져오기 테이블 DLL도 System32에서만) `[확인 필요: AOT 링커 옵션 전달 방법 PoC]`. `SetSearchPathMode(BASE_SEARCH_PATH_ENABLE_SAFE_SEARCHMODE)` |
-| App.Ui | 자체 포함 배포로 런타임 DLL이 설치 폴더에 있음 → 설치 폴더가 관리자 쓰기 전용(컴퓨터 범위)이어야 안전. 사용자 범위 설치에서는 UI가 상승하지 않으므로 위험이 '같은 사용자 권한'에 머문다. `SetDefaultDllDirectories(LOAD_LIBRARY_SEARCH_DEFAULT_DIRS)` |
-| Inno Setup 설치·업데이트 설치 파일 | 다운로드 폴더 실행 시 같은 폴더 DLL 로드 문제가 있는 구버전을 쓰지 않는다(Inno Setup 6 최신 패치 버전 고정, 릴리스마다 버전 확인). 업데이트 설치 파일은 작업자가 아니라 **설치 파일 자신이 UAC 상승**하므로, 다른 파일이 섞이지 않도록 실행마다 새로 만든 단독 폴더(`%LocalAppData%\<Product>\updates\<랜덤>\`)에 받고, 실행 직전 폴더에 설치 파일 외 파일이 없는지 확인한다 |
+| Nimbus.Elevated, Nimbus.Scheduled | Native AOT 단일 파일(동반 DLL 0개), 진입 직후 `SetDefaultDllDirectories(LOAD_LIBRARY_SEARCH_SYSTEM32)`, 링커에 `/DEPENDENTLOADFLAG:0x800`(가져오기 테이블 DLL도 System32에서만) `[확인 필요: AOT 링커 옵션 전달 방법 PoC]`. `SetSearchPathMode(BASE_SEARCH_PATH_ENABLE_SAFE_SEARCHMODE)` |
+| Nimbus.Ui | 자체 포함 배포로 런타임 DLL이 설치 폴더에 있음 → 설치 폴더가 관리자 쓰기 전용(컴퓨터 범위)이어야 안전. 사용자 범위 설치에서는 UI가 상승하지 않으므로 위험이 '같은 사용자 권한'에 머문다. `SetDefaultDllDirectories(LOAD_LIBRARY_SEARCH_DEFAULT_DIRS)` |
+| Inno Setup 설치·업데이트 설치 파일 | 다운로드 폴더 실행 시 같은 폴더 DLL 로드 문제가 있는 구버전을 쓰지 않는다(Inno Setup 6 최신 패치 버전 고정, 릴리스마다 버전 확인). 업데이트 설치 파일은 작업자가 아니라 **설치 파일 자신이 UAC 상승**하므로, 다른 파일이 섞이지 않도록 실행마다 새로 만든 단독 폴더(`%LocalAppData%\Nimbus\updates\<랜덤>\`)에 받고, 실행 직전 폴더에 설치 파일 외 파일이 없는지 확인한다 |
 | 제거 프로그램 | Inno Setup 기본(임시 폴더로 복사 후 실행) 동작 확인 |
 
 ### 2.4 M-3: 업데이트 패키지·정의 파일 서명
@@ -174,9 +175,9 @@ architecture.md 7.3~7.4절의 검증 규칙을 따른다. 추가로 키 관리�
 
 | # | 통제 | 내용 |
 |---|---|---|
-| M-4.1 | **상승 바이너리는 관리자 쓰기 전용 폴더에서만 실행** | 기본 설치는 컴퓨터 범위(`%ProgramFiles%\<Product>\`). 사용자 범위 설치는 첫 상승 시 서명 확인한 작업자를 `%ProgramFiles%\<Product>\`에 복사하고 이후 거기서만 실행(R3). 실행 전 대상 폴더의 소유자·DACL이 기대값(사용자 쓰기 ACE 없음)인지 확인하고 아니면 실행 거부 |
-| M-4.2 | **`%ProgramData%` 폴더 선점 방지** | 작업자가 `<Product>` 폴더를 처음 만들 때 명시 DACL `D:P(A;OICI;FA;;;SY)(A;OICI;FA;;;BA)(A;OICI;FR;;;BU)`로 만든다. 이미 있으면 소유자가 SYSTEM·Administrators가 아니거나 사용자 쓰기 ACE가 있으면 **사용하지 않고** 이름을 바꿔 격리한 뒤 새로 만든다(architecture.md 5.1절) |
-| M-4.3 | **최상위 권한 실행물은 관리자 쓰기 데이터만 읽음** | App.Scheduled(시스템 범위)·작업자는 `scheduler.json`·정의 파일 기준본·이력을 `%ProgramData%`에서만 읽는다. 사용자 폴더 데이터는 `InstallDefinitions`처럼 작업자가 재검증한 뒤 복사 |
+| M-4.1 | **상승 바이너리는 관리자 쓰기 전용 폴더에서만 실행** | 기본 설치는 컴퓨터 범위(`%ProgramFiles%\Nimbus\`). 사용자 범위 설치는 첫 상승 시 서명 확인한 작업자를 `%ProgramFiles%\Nimbus\`에 복사하고 이후 거기서만 실행(R3). 실행 전 대상 폴더의 소유자·DACL이 기대값(사용자 쓰기 ACE 없음)인지 확인하고 아니면 실행 거부 |
+| M-4.2 | **`%ProgramData%` 폴더 선점 방지** | 작업자가 `Nimbus` 폴더를 처음 만들 때 명시 DACL `D:P(A;OICI;FA;;;SY)(A;OICI;FA;;;BA)(A;OICI;FR;;;BU)`로 만든다. 이미 있으면 소유자가 SYSTEM·Administrators가 아니거나 사용자 쓰기 ACE가 있으면 **사용하지 않고** 이름을 바꿔 격리한 뒤 새로 만든다(architecture.md 5.1절) |
+| M-4.3 | **최상위 권한 실행물은 관리자 쓰기 데이터만 읽음** | Nimbus.Scheduled(시스템 범위)·작업자는 `scheduler.json`·정의 파일 기준본·이력을 `%ProgramData%`에서만 읽는다. 사용자 폴더 데이터는 `InstallDefinitions`처럼 작업자가 재검증한 뒤 복사 |
 | M-4.4 | **예약 작업 등록** | 실행 파일 경로는 `%ProgramFiles%` 아래 절대 경로·따옴표 포함(공백 경로 문제 방지). 작업 XML의 `Principal`은 필요한 최소(사용자 범위는 해당 사용자, 시스템 범위는 '가장 높은 권한'). 작업 보안 설명자에 일반 사용자 수정 권한 없음 |
 | M-4.5 | **설치 프로그램** | Inno Setup `PrivilegesRequiredOverridesAllowed=dialog`로 범위 선택. 컴퓨터 범위는 `{autopf}`, 설치 폴더 ACL 기본 상속(사용자 읽기·실행). `{tmp}` 외 임시 경로 사용 금지 |
 
@@ -186,7 +187,7 @@ architecture.md 3.4절 규칙을 구현 체크리스트로 구체화한다. **�
 
 ```mermaid
 flowchart TD
-    A["허용 루트 ID (App.Core 컴파일 목록)"] --> B["루트를 핸들로 열기<br/>FILE_FLAG_OPEN_REPARSE_POINT · BACKUP_SEMANTICS"]
+    A["허용 루트 ID (Nimbus.Core 컴파일 목록)"] --> B["루트를 핸들로 열기<br/>FILE_FLAG_OPEN_REPARSE_POINT · BACKUP_SEMANTICS"]
     B --> C{"루트 자체가 재분석 지점?<br/>최종 경로 == 기대 경로?"}
     C -->|아니오/다름| X["중단 · 감사 로그"]
     C -->|정상| D["디렉터리 핸들 기준 하위 열거<br/>NtQueryDirectoryFile"]
@@ -218,7 +219,7 @@ flowchart TD
 
 | 항목 | 규칙 |
 |---|---|
-| 감사 로그(M-6) | 작업자·예약 정리기는 `%ProgramData%\<Product>\logs\`(관리자 쓰기 전용)에 인증 결과, 명령, 정책 판정(`Denied` 사유 코드), 서명 검증 실패를 기록. 변경 이력(세션 JSON)이 '무엇을 바꿨는지'의 1차 기록이고, 로그는 '누가 요청했는지(UI PID·사용자 SID·서명자)'를 보완 |
+| 감사 로그(M-6) | 작업자·예약 정리기는 `%ProgramData%\Nimbus\logs\`(관리자 쓰기 전용)에 인증 결과, 명령, 정책 판정(`Denied` 사유 코드), 서명 검증 실패를 기록. 변경 이력(세션 JSON)이 '무엇을 바꿨는지'의 1차 기록이고, 로그는 '누가 요청했는지(UI PID·사용자 SID·서명자)'를 보완 |
 | 보존 | 로그 7일 롤링, 이력 1년/500세션(architecture.md 5.3.4절) |
 | 정제(M-7) | 로그는 로컬 전용이라 경로를 남기지만 **어떤 경로로도 자동 전송하지 않는다**. 크래시 보고는 `BeforeSend`에서 경로(`[A-Z]:\\…`, `\\?\…`, UNC)를 `<path>`로, 사용자명·컴퓨터 이름을 `<user>`·`<host>`로 치환. 정제 규칙은 단위 테스트로 고정(4.3절) |
 
@@ -226,7 +227,13 @@ flowchart TD
 
 ## 3. 코드 서명, SmartScreen 평판, 백신 오탐 대응
 
-### 3.1 코드 서명 방식 비교
+### 3.1 코드 서명 결정: 하지 않는다 (2026-12)
+
+개인이 자기 PC에서 쓰고 실행 파일을 원격 저장소·CDN에 올리지 않으므로 **Authenticode 서명을 하지 않는다**(결정 근거·대체 신뢰 모델·남는 위험: [ADR-001](./decisions/adr-001-unsigned-trust-model.md)). 상승 작업자·IPC 상대방은 경로 + 관리자 전용 ACL + SHA-256 허용 목록 + PID·세션·토큰으로 확인한다. 다른 파일의 서명을 읽는 `WinVerifyTrust` 조회(시작 프로그램 게시자 표시)와 정의 파일 ECDSA P-256 서명은 그대로 유지한다. 서명을 나중에 붙이는 절차는 ADR-001 5장이다.
+
+### 3.1.1 [향후 배포 시] 코드 서명 방식 비교(원안)
+
+> 아래 내용은 불특정 다수에게 배포하게 될 때 쓰는 원안이며 현재는 적용하지 않는다. 삭제하지 않고 보존한다.
 
 | 항목 | OV 인증서 | EV 인증서 | **Azure Trusted Signing** (Microsoft 관리형) |
 |---|---|---|---|
@@ -238,11 +245,11 @@ flowchart TD
 | 비용(연, 기준 시점 대략) | 중 | 높음 | 낮음(월 구독) |
 | 커널 드라이버 서명 | 해당 없음(드라이버 없음) | 해당 없음 | 해당 없음 |
 
-**결정**: 1순위 **Azure Trusted Signing**, 가입 요건을 충족하지 못하면 **EV + 클라우드 HSM**(tech-stack.md 5.3절 원안). 결정은 0주차에 가입 시도로 확정한다.
+**원안 결정(향후 배포 시)**: 1순위 **Azure Trusted Signing**, 가입 요건을 충족하지 못하면 **EV + 클라우드 HSM**(tech-stack.md 5.3절 원안). 결정은 0주차에 가입 시도로 확정한다.
 
 - Trusted Signing은 지문이 자주 바뀌므로 M-2.1의 허용 목록을 **지문이 아니라 서명자 신원**(리프 인증서 Subject의 고정 필드 + Trusted Signing 고유 EKU OID `1.3.6.1.4.1.311.97.*` 계열 + 발급 체인이 Microsoft 루트)으로 검증한다 `[확인 필요: 정확한 OID]`. EV/OV를 쓰면 지문 허용 목록(신·구 중첩)을 쓴다. 두 방식을 `ISignerPolicy`로 추상화해 바꿀 수 있게 한다.
 - 모든 서명에 **RFC 3161 타임스탬프**(SHA-256)를 붙여 인증서 만료 후에도 서명이 유효하게 한다.
-- 서명 대상: `App.Ui.exe`, `App.Elevated.exe`, `App.Scheduled.exe`, 앱이 포함하는 자체 DLL 전부(자체 포함 런타임의 Microsoft 서명 DLL은 재서명하지 않음), 설치·제거 프로그램, 업데이트 설치 파일. **서명 누락 검사**를 CI 게이트로 둔다(5.3절).
+- 서명 대상: `Nimbus.Ui.exe`, `Nimbus.Elevated.exe`, `Nimbus.Scheduled.exe`, 앱이 포함하는 자체 DLL 전부(자체 포함 런타임의 Microsoft 서명 DLL은 재서명하지 않음), 설치·제거 프로그램, 업데이트 설치 파일. **서명 누락 검사**를 CI 게이트로 둔다(5.3절).
 
 ### 3.2 SmartScreen 평판 확보
 
@@ -490,7 +497,7 @@ flowchart LR
 | **웹(CDN)** | MVP | 자체 업데이터(서명된 매니페스트) | 주 채널. 베타·안정 모두 |
 | **WinGet** | MVP | `winget upgrade` + 자체 업데이터 | 안정 채널만. `winget-pkgs`에 매니페스트 PR(설치 파일 URL·SHA-256). WinGet 설치본에서도 자체 업데이터를 켤지: 켬(사용자 설정으로 끌 수 있음) — WinGet 자동 갱신이 없는 사용자 보호 |
 | **Microsoft Store** | v1.x | Store가 Win32 설치 파일 URL로 설치, 업데이트는 자체 업데이터 `[확인 필요: Store 정책상 자체 업데이터 허용 범위]` | 안정 채널만. 인증 심사 기간을 릴리스 일정에 반영 |
-| 기업(MSI) | v2 | 조직 배포 도구 | 자체 업데이터 끔(정책 `HKLM\SOFTWARE\Policies\<Product>\DisableAutoUpdate`) |
+| 기업(MSI) | v2 | 조직 배포 도구 | 자체 업데이터 끔(정책 `HKLM\SOFTWARE\Policies\Nimbus\DisableAutoUpdate`) |
 
 ### 5.5 릴리스 채널(베타/안정)
 
@@ -513,9 +520,9 @@ flowchart LR
 
 | 항목 | 설계 |
 |---|---|
-| 수집 | Sentry .NET SDK는 **동의 상태를 확인한 뒤에만 초기화**. 미동의 상태에서는 크래시를 로컬 `%LocalAppData%\<Product>\crash\`에 최소 정보(예외 유형·정제된 스택·버전)로만 저장 |
+| 수집 | Sentry .NET SDK는 **동의 상태를 확인한 뒤에만 초기화**. 미동의 상태에서는 크래시를 로컬 `%LocalAppData%\Nimbus\crash\`에 최소 정보(예외 유형·정제된 스택·버전)로만 저장 |
 | 전송 | 다음 실행 시 원문을 보여 주고 '보내기'를 누른 경우만 전송(F-28). 7일 지난 보고서는 삭제 |
-| 상승 작업자·예약 정리기 | 네트워크 접속 금지(architecture.md 2.2절). 크래시는 `%ProgramData%\<Product>\crash\`에 쓰고, UI가 다음 실행 때 읽어 같은 동의 절차로 전송 |
+| 상승 작업자·예약 정리기 | 네트워크 접속 금지(architecture.md 2.2절). 크래시는 `%ProgramData%\Nimbus\crash\`에 쓰고, UI가 다음 실행 때 읽어 같은 동의 절차로 전송 |
 | 심볼 | 릴리스마다 PDB를 Sentry(비공개)에 업로드, 앱에는 포함하지 않음 |
 | 경보 | 새 버전에서 크래시 급증(동의 사용자 기준 크래시 없는 세션 < 99%) 시 담당자 알림 → 6.4절 절차 |
 | 크래시 루프 방지 | UI가 시작 후 10초 안에 3회 연속 종료되면 '안전 모드'(스캔·적용 모듈 비활성, 이력 보기·롤백·업데이트 확인만)로 시작 |
@@ -563,7 +570,7 @@ https://cdn.<product-domain>/channels/<channel>/remote-config.json(.sig)
 | 서명(매니페스트 키) + `sequence` 최고 기록 + `expiresAt` 검증. 실패 시 마지막 정상 구성 유지 | 킬 스위치 자체가 공격 경로가 되지 않게 |
 | **킬 스위치는 '끄는' 방향만 가능**. 새 기능 켜기·허용 범위 확대·코드 실행·URL 열기 필드 없음. 알 수 없는 필드 거부 | 서명 키 유출 시 피해 = 기능 비활성화(가용성)로 제한 |
 | 만료된 구성이라도 `disabledModules`·`revoked*`는 계속 적용(끈 것을 만료로 다시 켜지 않음). 해제는 새 `sequence` 구성으로만 | 실패에 안전한 기본값(P-6) |
-| 확인 시점: UI 시작 시 + 6시간마다(실행 중일 때), 예약 정리기는 UI가 저장한 캐시만 읽음(네트워크 없음). 시스템 범위 작업용으로 작업자가 `%ProgramData%\<Product>\remote-config.json`에 재검증 후 복사(InstallDefinitions와 같은 경로) | 정리기·작업자 네트워크 금지 원칙 유지 |
+| 확인 시점: UI 시작 시 + 6시간마다(실행 중일 때), 예약 정리기는 UI가 저장한 캐시만 읽음(네트워크 없음). 시스템 범위 작업용으로 작업자가 `%ProgramData%\Nimbus\remote-config.json`에 재검증 후 복사(InstallDefinitions와 같은 경로) | 정리기·작업자 네트워크 금지 원칙 유지 |
 | 요청에 식별자 없음(정적 GET) | 개인정보 원칙 PR-1 |
 
 ### 6.3 문제 규칙 긴급 철회
@@ -618,9 +625,9 @@ sequenceDiagram
 
 | # | 항목 | 결정 시점 |
 |---|---|---|
-| O-1 | Azure Trusted Signing 가입 가능 여부(국내 법인 요건) → 불가 시 EV + 클라우드 HSM | 0주차 |
-| O-2 | Trusted Signing 서명자 신원 검증용 EKU·Subject 필드 확정, `ISignerPolicy` 구현 | 0주차 PoC |
-| O-3 | `/DEPENDENTLOADFLAG`의 Native AOT 링커 전달, 장치 맵 리디렉션 대응(2.6절 6번) | 0주차 PoC |
+| O-1 | ~~Azure Trusted Signing 가입 가능 여부(국내 법인 요건) → 불가 시 EV + 클라우드 HSM~~ **결정됨(2026-12)**: 개인용이라 해소 불필요, 서명 안 함. 재개 조건은 ADR-001 5장 | [ADR-001](./decisions/adr-001-unsigned-trust-model.md) 1·2장 |
+| O-2 | ~~Trusted Signing 서명자 신원 검증용 EKU·Subject 필드 확정, `ISignerPolicy` 구현~~ **결정됨(2026-12)**: SHA-256 허용 목록 `IBinaryTrustVerifier`로 대체. 서명자 정책은 향후 배포 시 | ADR-001 3.4절 |
+| O-3 | `/DEPENDENTLOADFLAG`의 Native AOT 링커 전달, 장치 맵 리디렉션 대응(2.6절 6번) — **미확인**(서명과 무관해 ADR-001이 바꾸지 않음. M0 보고서에 확인 기록 없음) | 0주차 PoC → M1 초반 |
 | O-4 | V3·알약 CI 검사 자동화 가능 여부 | 1차 릴리스 전 |
 | O-5 | Store 정책상 자체 업데이터 허용 범위 | v1.x Store 제출 전 |
 | O-6 | 개인정보처리방침·EU 대리인 필요 여부·국외 이전 고지 법률 자문 | 출시 전 |

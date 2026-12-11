@@ -18,8 +18,8 @@
 | 예약 정리기(F-19) | **.NET 10 Native AOT 콘솔** | NFR-P6(50MB 이하) 충족 |
 | IPC | **Named Pipe + 길이 접두 JSON 메시지(System.Text.Json 소스 생성기)** | ACL·호출자 PID·서명 확인이 가능하고 AOT·크기 부담 없음 |
 | 설치 | **Inno Setup 6 (컴퓨터 범위 기본 + 사용자 범위 선택) + WinGet 등록** | 제거 시 '설정 되돌리기' 선택지(F-20-8), 이중 범위 설치, ARM64 지원 |
-| 자동 업데이트 | **자체 경량 업데이터(서명된 매니페스트 + Authenticode 검증 + 무인 설치)** | 데이터 업데이트(설명 DB·매핑 표)와 같은 검증 경로 공유 |
-| 서명 | **EV 코드 서명(클라우드 HSM) + 데이터 파일 ECDSA 분리 서명** | NFR-R8, NFR-R6 |
+| 자동 업데이트 | **[향후 배포 시]** 자체 경량 업데이터(서명된 매니페스트 + Authenticode 검증 + 무인 설치). 현재는 로컬 빌드·재설치로 갱신하고 업데이터를 만들지 않는다 | 데이터 업데이트(설명 DB·매핑 표)와 같은 검증 경로 공유 |
+| 서명 | **코드 서명 없음(개인용, [ADR-001](./decisions/adr-001-unsigned-trust-model.md)) + 데이터 파일 ECDSA 분리 서명 유지.** 바이너리 신뢰는 경로·ACL·SHA-256 허용 목록. [향후 배포 시] 원안: EV 코드 서명(클라우드 HSM), 5.3절 | NFR-R8(대체), NFR-R6 |
 | 서버(최소) | **정적 CDN + MoR 결제 + 라이선스 SaaS로 시작**, 직접 구현이 필요하면 ASP.NET Core 최소 API | 운영 인력 최소화, NFR-S1(로컬 처리) |
 
 ---
@@ -33,7 +33,7 @@ feature-spec.md 4장 비기능 요구사항과 권한 요구(C6, NFR-S3, 4.5절 
 | K1 | Windows API 접근성 | 20 | Win32(레지스트리, 서비스, `SRSetRestorePointW`, `NetGetJoinInformation`), COM(작업 스케줄러 `IRegisteredTask`, WinGet `Microsoft.Management.Deployment`, WSC), WinRT, WMI/CIM, 이벤트 로그를 추가 래퍼 없이 쓸 수 있는가 | F-06·F-07·F-12·F-16·F-21·F-22·F-23 |
 | K2 | 관리자 권한 분리 | 15 | 일반 권한 UI + 작업 단위 상승 프로세스 구조를 같은 언어·코드베이스로 만들 수 있는가, 상승 프로세스가 가볍고 공격 표면이 작은가 | C6, NFR-S3, NFR-R8(IPC 호출자 확인), T-5.4-4 |
 | K3 | 성능·상주 메모리·크기 | 20 | 콜드 스타트 3초, UI 메모리 150MB, 예약 정리기 50MB, 설치 파일 60MB(런타임 포함), 상주 0개 | NFR-P3·P4·P5·P6·P8, 4.5절 '런타임 포함' |
-| K4 | 배포·서명 | 10 | 런타임 포함 단일 설치, 사용자 범위 설치, ARM64 네이티브, 모든 실행 파일 서명, 백신 오탐 위험 | NFR-P8, NFR-R6, NFR-R8, 4.5절 아키텍처 |
+| K4 | 배포·서명 | 10 | 런타임 포함 단일 설치, 사용자 범위 설치, ARM64 네이티브, 모든 실행 파일 서명(→ 현재는 서명 없음, 5.3절), 백신 오탐 위험 | NFR-P8, NFR-R6, NFR-R8, 4.5절 아키텍처 |
 | K5 | 개발 생산성 | 15 | 도구(디자이너·핫 리로드·디버거), 라이브러리 생태계, 자동화 테스트 용이성, 자료량 | 3주 단위 반복, NFR-R7 회귀 테스트 |
 | K6 | 팀 역량 | 10 | 기존 Java 경험에서 옮겨 오기 쉬운가(정적 타입·GC·OOP·DI·빌드 도구 개념) | — |
 | K7 | 접근성·다국어 | 10 | UI Automation 속성 지정, 고대비·배율 225%, 재시작 없는 ko/en 전환, 리소스 파일 분리 | NFR-A1~A7, NFR-L1~L5 |
@@ -78,7 +78,7 @@ feature-spec.md 4장 비기능 요구사항과 권한 요구(C6, NFR-S3, 4.5절 
 
 **점수 근거 메모**
 - K1: .NET은 P/Invoke 소스 생성(CsWin32), COM 상호 운용, CsWinRT로 필요한 API를 모두 직접 호출한다. Tauri는 Rust `windows` 크레이트로 가능하지만 COM 사용성이 떨어지고, Electron은 네이티브 애드온이 필수다.
-- K2: .NET UI를 고르면 상승 작업자(3장)를 같은 언어·같은 도메인 라이브러리(`App.Core`)로 만든다. Electron은 상승 작업자를 별도 언어로 만들어야 한다.
+- K2: .NET UI를 고르면 상승 작업자(3장)를 같은 언어·같은 도메인 라이브러리(`Nimbus.Core`)로 만든다. Electron은 상승 작업자를 별도 언어로 만들어야 한다.
 - K3: WinUI 3은 Native AOT로 시작 시간·크기가 유리하다. WPF는 ReadyToRun으로 시작 3초는 충족 가능하지만 자체 포함 설치 파일이 아키텍처별 약 45~55MB로 추정돼 60MB 목표에 여유가 적다(→ 8.3절 리스크 R1).
 - K5·K7: WPF와 WinUI 3의 점수 차이는 대부분 여기서 난다. NFR-L2(재시작 없는 언어 전환)와 NFR-A3(UIA 100%)를 WPF는 표준 바인딩·자동화 피어로 바로 충족하고, WinUI 3은 자체 바인딩 계층과 컨트롤별 검증이 더 필요하다.
 
@@ -112,7 +112,7 @@ feature-spec.md 4장 비기능 요구사항과 권한 요구(C6, NFR-S3, 4.5절 
 | 작업 집합 | 약 10~30MB | 약 30~60MB | 약 5MB | 약 5MB |
 | Win32/COM 접근 | CsWin32 소스 생성 P/Invoke, `ComWrappers` 소스 생성(AOT 호환) | 동일 + 리플렉션 기반 COM | 직접 | 직접(COM 사용성 중) |
 | 메모리 안전 | 관리 코드 | 관리 코드 | **수동, 상승 프로세스의 메모리 버그 = 권한 상승 취약점** | 보장 |
-| UI와 코드 공유 | `App.Core`(정책·검증·변경 기록 모델) 공유 | 공유 | 불가(이중 구현) | 불가 |
+| UI와 코드 공유 | `Nimbus.Core`(정책·검증·변경 기록 모델) 공유 | 공유 | 불가(이중 구현) | 불가 |
 | DLL 하이재킹 표면 | 단일 파일, 동반 DLL 없음 | 런타임 DLL 다수 | 작음 | 작음 |
 | 팀 역량(Java) | 높음 | 높음 | 낮음 | 낮음 |
 | 제약 | 리플렉션·동적 코드 금지 → 직렬화는 소스 생성기 사용 | — | — | — |
@@ -149,7 +149,7 @@ feature-spec.md 4장 비기능 요구사항과 권한 요구(C6, NFR-S3, 4.5절 
 1. UI가 무작위 파이프 이름(GUID)과 일회용 256비트 토큰을 만들고, 서명 확인을 마친 작업자를 `ShellExecuteEx`(`runas`)로 실행한다. 인수: 파이프 이름, UI PID.
 2. 작업자는 파이프 서버를 **최대 인스턴스 1, 첫 인스턴스 전용, 원격 거부, 현재 대화형 사용자 SID만 허용** ACL로 만든다.
 3. 연결 시 작업자는 `GetNamedPipeClientProcessId`로 클라이언트 PID가 인수의 UI PID와 같은지, 같은 세션인지, 그 프로세스 이미지가 **우리 인증서로 서명**됐는지(`WinVerifyTrust` + 서명자 지문) 확인한다. 이후 첫 메시지로 토큰을 받는다(토큰은 파이프로만 전달, 명령줄에 넣지 않음).
-4. 메시지: 4바이트 길이 + UTF-8 JSON. `System.Text.Json` 소스 생성기로 직렬화(AOT 호환). 명령은 **열거형 화이트리스트**(예: `DeleteSystemTemp`, `SetStartupApproved`, `CreateRestorePoint`)이며 임의 경로·임의 명령 실행 명령은 없다. 경로·대상 검증은 작업자 쪽에서 `App.Core` 정책으로 다시 한다.
+4. 메시지: 4바이트 길이 + UTF-8 JSON. `System.Text.Json` 소스 생성기로 직렬화(AOT 호환). 명령은 **열거형 화이트리스트**(예: `DeleteSystemTemp`, `SetStartupApproved`, `CreateRestorePoint`)이며 임의 경로·임의 명령 실행 명령은 없다. 경로·대상 검증은 작업자 쪽에서 `Nimbus.Core` 정책으로 다시 한다.
 5. 작업자는 유휴 60초 또는 UI 연결 종료 시 스스로 종료한다. 서비스 중지 같은 위험 단계 전에는 복구 플래그를 디스크에 먼저 기록한다(NFR-R5).
 
 ---
@@ -184,7 +184,13 @@ feature-spec.md 4장 비기능 요구사항과 권한 요구(C6, NFR-S3, 4.5절 
 
 **업데이트 흐름(선정안)**: 앱 실행 시(하루 1회 이하) CDN의 `manifest.json`과 분리 서명(`manifest.json.sig`, ECDSA P-256, 공개키는 앱에 내장)을 받아 검증 → 새 버전이 있으면 알림(강제 설치 없음) → 사용자가 동의하면 설치 파일 다운로드 → SHA-256 + Authenticode 서명자 지문 확인 → 앱 종료 후 무인 설치. 데이터 파일은 앱 재시작 없이 교체한다. 롤백 채널(이전 버전 매니페스트)을 유지한다.
 
-### 5.3 코드 서명
+### 5.3 코드 서명 — 하지 않음 (2026-12 결정)
+
+개인이 자기 PC에서 쓰고 실행 파일을 원격에 올리지 않으므로 Authenticode 서명을 하지 않는다(근거·대체 신뢰 모델: [ADR-001](./decisions/adr-001-unsigned-trust-model.md), roadmap.md Q-6). 상승 작업자·IPC 상대방은 `%ProgramFiles%\Nimbus\` 아래 관리자 전용 경로 + 빌드 시 생성한 SHA-256 허용 목록(`trust-manifest.json`) + PID·세션·토큰 검사로 확인한다. 데이터 파일 ECDSA P-256 분리 서명은 유지하고 개인 키는 로컬에서만 만든다. 시작 프로그램 게시자 표시용 `WinVerifyTrust` 조회는 구현한다.
+
+#### 5.3.1 [향후 배포 시] 코드 서명 원안
+
+> 불특정 다수에게 배포할 때만 쓴다. 전환 절차는 ADR-001 5장.
 
 - 대상: UI, 상승 작업자, 예약 정리기, 설치·제거 프로그램, 업데이트 설치 파일 전부(NFR-R8).
 - 인증서: EV 코드 서명. 2023-06 이후 개인키는 HSM 보관이 필수이므로 **클라우드 HSM 서명**(Azure Key Vault + AzureSignTool, 또는 CA의 원격 서명 서비스)을 CI에서 호출한다. Microsoft의 관리형 서명 서비스(Trusted Signing 계열)는 기준 시점 가입 가능 국가·법인 요건을 확인해 비용이 낮으면 병행한다.
@@ -242,14 +248,14 @@ feature-spec.md 4장 비기능 요구사항과 권한 요구(C6, NFR-S3, 4.5절 
 ```mermaid
 flowchart LR
     subgraph User["일반 권한 (Medium IL)"]
-        UI["App.Ui<br/>WPF .NET 10 · 자체 포함 · ReadyToRun"]
-        SCHU["App.Scheduled (사용자 범위)<br/>.NET 10 Native AOT"]
+        UI["Nimbus.Ui<br/>WPF .NET 10 · 자체 포함 · ReadyToRun"]
+        SCHU["Nimbus.Scheduled (사용자 범위)<br/>.NET 10 Native AOT"]
     end
     subgraph Admin["관리자 권한 (High IL, 작업 단위)"]
-        EW["App.Elevated<br/>.NET 10 Native AOT · 작업 후 종료"]
-        SCHA["App.Scheduled (시스템 범위)<br/>최상위 권한 예약 작업"]
+        EW["Nimbus.Elevated<br/>.NET 10 Native AOT · 작업 후 종료"]
+        SCHA["Nimbus.Scheduled (시스템 범위)<br/>최상위 권한 예약 작업"]
     end
-    CORE["App.Core<br/>정책·검증·변경 기록 모델 (AOT 호환 라이브러리)"]
+    CORE["Nimbus.Core<br/>정책·검증·변경 기록 모델 (AOT 호환 라이브러리)"]
     UI -- "runas 실행 + Named Pipe(ACL·PID·서명 확인)" --> EW
     UI -. "WinGet COM API" .-> WG["WinGet"]
     UI -. "HTTPS: 매니페스트·데이터·라이선스" .-> CDN["CDN / 라이선스 SaaS"]
@@ -263,10 +269,10 @@ flowchart LR
 
 | 구성 요소 | 기술 | 배치 |
 |---|---|---|
-| App.Ui | WPF, .NET 10, CommunityToolkit.Mvvm, Generic Host | 설치 폴더 |
-| App.Core | .NET 10 클래스 라이브러리(`IsAotCompatible=true`) | 각 실행 파일에 포함 |
-| App.Elevated | .NET 10 Native AOT 단일 exe | **관리자 보호 폴더(`%ProgramFiles%`)**만 |
-| App.Scheduled | .NET 10 Native AOT 단일 exe | 예약 작업에 등록하는 실행 파일 경로는 사용자·시스템 범위 모두 `%ProgramFiles%` 아래(security-and-release.md M-4.4로 갱신, RO-12) |
+| Nimbus.Ui | WPF, .NET 10, CommunityToolkit.Mvvm, Generic Host | 설치 폴더 |
+| Nimbus.Core | .NET 10 클래스 라이브러리(`IsAotCompatible=true`) | 각 실행 파일에 포함 |
+| Nimbus.Elevated | .NET 10 Native AOT 단일 exe | **관리자 보호 폴더(`%ProgramFiles%`)**만 |
+| Nimbus.Scheduled | .NET 10 Native AOT 단일 exe | 예약 작업에 등록하는 실행 파일 경로는 사용자·시스템 범위 모두 `%ProgramFiles%` 아래(security-and-release.md M-4.4로 갱신, RO-12) |
 | 설치·업데이트 | Inno Setup 6 + 자체 업데이터, WinGet 매니페스트 | x64·ARM64 설치 파일 각각 |
 
 ### 8.2 선정 근거 (기준 연결)
@@ -284,10 +290,10 @@ flowchart LR
 | # | 리스크 | 영향 | 가능성 | 대응 방안 |
 |---|---|---|---|---|
 | R1 | **WPF 자체 포함 배포로 설치 파일이 60MB(NFR-P8)를 넘음** — WPF는 공식 트리밍·AOT 미지원 | 중 | 중 | 0주차 PoC에서 x64·ARM64 설치 파일을 실제로 빌드해 측정(LZMA2 solid, 위성 어셈블리 ko/en만 포함, 불필요한 런타임 구성 요소 제외). 초과 시 순서대로 ① 아키텍처별 분리 유지 + 미사용 언어 리소스 제거 ② NFR-P8 목표 재협의 ③ 뷰 계층만 WinUI 3 + Native AOT로 전환(뷰모델·도메인 공유 구조라 전환 비용을 뷰로 제한) |
-| R2 | **백신·SmartScreen 오탐(NFR-R6)** — 파일 삭제, 작업 스케줄러 등록, 상승 프로세스 실행 조합은 PUA 휴리스틱 대상 | 상 | 중 | EV 서명 + 클라우드 HSM, 실행 파일 압축기(UPX 등) 사용 금지, PowerShell 호출은 F-03 1건(고정 인수)으로 한정하고 대체 API 조사, 릴리스마다 Defender·V3·알약·VirusTotal 검사를 CI 게이트로 운영, 출시 전 각 백신사 화이트리스트 사전 신고, 베타 기간 평판 축적 |
-| R3 | **사용자 범위 설치 시 상승 바이너리가 사용자 쓰기 가능 폴더에 놓여 권한 상승 경로가 됨**(악성 코드가 작업자를 바꿔치기·DLL 심기) | 상 | 중 | 기본 설치를 컴퓨터 범위(`%ProgramFiles%`)로 하고, 사용자 범위 설치에서는 **첫 상승 시 서명 확인을 거친 작업자를 `%ProgramFiles%\<제품>\`에 배치한 뒤 이후에는 그곳에서만 실행**. 실행 직전 UI가 Authenticode 서명자 지문 확인, 작업자는 단일 파일 AOT + `SetDefaultDllDirectories(System32)`로 DLL 탐색 제한. 시스템 범위 예약 작업도 보호 폴더 경로만 등록 |
+| R2 | **백신·SmartScreen 오탐(NFR-R6)** — 파일 삭제, 작업 스케줄러 등록, 상승 프로세스 실행 조합은 PUA 휴리스틱 대상 | 상 | 중 | (현재 서명 없음: 오탐 시 Microsoft 제출 + 로컬 Defender 검사, ADR-001 3.7절. 아래는 [향후 배포 시] 원안) EV 서명 + 클라우드 HSM, 실행 파일 압축기(UPX 등) 사용 금지, PowerShell 호출은 F-03 1건(고정 인수)으로 한정하고 대체 API 조사, 릴리스마다 Defender·V3·알약·VirusTotal 검사를 CI 게이트로 운영, 출시 전 각 백신사 화이트리스트 사전 신고, 베타 기간 평판 축적 |
+| R3 | **사용자 범위 설치 시 상승 바이너리가 사용자 쓰기 가능 폴더에 놓여 권한 상승 경로가 됨**(악성 코드가 작업자를 바꿔치기·DLL 심기) | 상 | 중 | 기본 설치를 컴퓨터 범위(`%ProgramFiles%`)로 하고, 사용자 범위 설치에서는 **[향후 배포 시 사용자 범위 설치를 다시 열면] 첫 상승 시 확인을 거친 작업자를 `%ProgramFiles%\Nimbus\`에 배치한 뒤 이후에는 그곳에서만 실행**. 실행 직전 UI가 경로·ACL·SHA-256 허용 목록 확인(현재 결정, ADR-001. 서명자 지문 확인은 [향후 배포 시]), 작업자는 단일 파일 AOT + `SetDefaultDllDirectories(System32)`로 DLL 탐색 제한. 시스템 범위 예약 작업도 보호 폴더 경로만 등록 |
 | R4 | **Windows 업데이트로 API·레지스트리 경로·WinGet COM 동작이 바뀜** | 중 | 상 | 빌드별 매핑 표를 데이터 업데이트로 분리(앱 재배포 없이 수정), Windows Insider(Release Preview) 채널 VM으로 사전 검증, NFR-R7 회귀 행렬 자동화, WinGet COM 활성화 실패 시 기능만 비활성화하고 Store 안내(F-12) |
-| R5 | **Native AOT 제약**(리플렉션·동적 COM 불가)으로 일부 라이브러리를 작업자에서 못 씀 | 중 | 중 | `App.Core`에 `IsAotCompatible=true`와 트리밍 분석기를 켜 빌드 경고를 오류로 처리, 작업자 의존성은 CsWin32·System.Text.Json 소스 생성기로 한정, WMI 대신 Win32 API 우선 |
+| R5 | **Native AOT 제약**(리플렉션·동적 COM 불가)으로 일부 라이브러리를 작업자에서 못 씀 | 중 | 중 | `Nimbus.Core`에 `IsAotCompatible=true`와 트리밍 분석기를 켜 빌드 경고를 오류로 처리, 작업자 의존성은 CsWin32·System.Text.Json 소스 생성기로 한정, WMI 대신 Win32 API 우선 |
 | R6 | **팀의 Windows 데스크톱(.NET·Win32) 경험 부족** — Java 경험은 언어 전환에는 유리하지만 UAC·COM·WPF 바인딩은 새 영역 | 중 | 상 | 0주차 PoC를 '상승 작업자 왕복(UAC → 파이프 → `StartupApproved` 변경 → 롤백)' 수직 슬라이스로 잡아 핵심 위험을 먼저 학습, Win32·보안 코드는 2인 리뷰 필수, 보안 민감 부분(IPC 인증, 경로 검증)은 외부 보안 점검 1회(출시 전) |
 | R7 | **코드 서명·배포 정책 변화**(인증서 최대 유효 기간 단축, HSM 의무, Store·WinGet 정책) | 중 | 중 | 클라우드 HSM 서명을 CI에 통합해 인증서 교체를 자동화, 서명자 지문 검증은 **복수 지문 허용 목록**(신·구 인증서 중첩 기간)으로 구현, 매니페스트 서명 키는 코드 서명 인증서와 분리 |
 | R8 | **.NET 10 지원 종료(2028-11)** | 하 | 확정 | v2 로드맵에 .NET 12 LTS 이전(2028 상반기) 포함, 프레임워크 의존 API 최소화 |

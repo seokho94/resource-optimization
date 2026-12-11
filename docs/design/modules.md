@@ -15,16 +15,16 @@
 
 | 절 | 모듈(프로젝트) | 기능 ID | 릴리스 | 주 호스트 |
 |---|---|---|---|---|
-| 3.1 | 정크 파일 정리 (`App.Modules.Cleanup`) | F-02, F-03, F-04, F-05 | MVP | UI(사용자 범위) + Elevated(시스템 범위) + Scheduled |
-| 3.2 | 시작 프로그램·예약 작업 (`App.Modules.Startup`) | F-06, F-07 (+F-08 설명 매칭) | MVP | UI + Elevated |
-| 3.3 | 서비스 프리셋 (`App.Modules.Services`) | F-09 | **v1.x** (작업 요청으로 상세를 미리 정의) | Elevated |
-| 3.4 | 프라이버시 설정 (`App.Modules.Privacy`) | F-10 | MVP | UI |
-| 3.5 | 앱 업데이트 — WinGet (`App.Modules.AppUpdate`) | F-12 | MVP | UI 전용 |
-| 3.6 | 대용량 파일 탐색 (`App.Modules.Storage`) | F-14 | MVP | UI 전용 |
-| 3.7 | 시스템 상태 수집 (`App.Modules.Health`) | F-16, F-17, F-22 | MVP | UI (+Elevated 조회·F-17 복원) |
-| 3.8 | 성능 설정 (`App.Modules.Performance`) | F-23, F-24, F-25, F-26 | MVP | UI + Elevated |
+| 3.1 | 정크 파일 정리 (`Nimbus.Modules.Cleanup`) | F-02, F-03, F-04, F-05 | MVP | UI(사용자 범위) + Elevated(시스템 범위) + Scheduled |
+| 3.2 | 시작 프로그램·예약 작업 (`Nimbus.Modules.Startup`) | F-06, F-07 (+F-08 설명 매칭) | MVP | UI + Elevated |
+| 3.3 | 서비스 프리셋 (`Nimbus.Modules.Services`) | F-09 | **v1.x** (작업 요청으로 상세를 미리 정의) | Elevated |
+| 3.4 | 프라이버시 설정 (`Nimbus.Modules.Privacy`) | F-10 | MVP | UI |
+| 3.5 | 앱 업데이트 — WinGet (`Nimbus.Modules.AppUpdate`) | F-12 | MVP | UI 전용 |
+| 3.6 | 대용량 파일 탐색 (`Nimbus.Modules.Storage`) | F-14 | MVP | UI 전용 |
+| 3.7 | 시스템 상태 수집 (`Nimbus.Modules.Health`) | F-16, F-17, F-22 | MVP | UI (+Elevated 조회·F-17 복원) |
+| 3.8 | 성능 설정 (`Nimbus.Modules.Performance`) | F-23, F-24, F-25, F-26 | MVP | UI + Elevated |
 
-`App.Modules.Services`와 `App.Modules.Storage`는 architecture.md 8장 폴더 구조에 없던 프로젝트다. F-14는 정리 규칙을 쓰지 않는 조회 기능이라 Cleanup과 분리하고, F-09는 v1.x에서 별도 프로젝트로 추가한다(프로젝트 참조 규칙은 다른 Modules와 같다).
+`Nimbus.Modules.Services`와 `Nimbus.Modules.Storage`는 architecture.md 8장 폴더 구조에 없던 프로젝트다. F-14는 정리 규칙을 쓰지 않는 조회 기능이라 Cleanup과 분리하고, F-09는 v1.x에서 별도 프로젝트로 추가한다(프로젝트 참조 규칙은 다른 Modules와 같다).
 
 ### 0.2 모듈이 아닌 MVP 기능
 
@@ -34,7 +34,7 @@ feature-spec.md 5.1절의 MVP 25개 중 아래는 '모듈'이 아니라 엔진·
 |---|---|---|
 | F-01 원클릭 스캔/정리 | UI 오케스트레이터 | 모든 모듈의 `ScanAsync`를 병렬 호출하고 `ModuleDescriptor.ExecutionOrder`로 적용 순서를 정한다(1.1절) |
 | F-18 효과 리포트 | UI | `ApplyOutcome.FreedBytesEstimate`와 세션의 여유 공간 전후 값, 3.7절 부팅 시간 수집기를 쓴다 |
-| F-19 예약 자동 실행 | `App.Scheduled` 호스트 | `ModuleDescriptor.Schedulable == true`이고 위험도 '하'인 정리 규칙만 실행(3.1.8절) |
+| F-19 예약 자동 실행 | `Nimbus.Scheduled` 호스트 | `ModuleDescriptor.Schedulable == true`이고 위험도 '하'인 정리 규칙만 실행(3.1.8절) |
 | F-20 변경 이력·롤백, F-21 복원 지점 | 트랜잭션 실행기 | `ChangeRecord`·`RollbackToken`(2장)과 `ReadStateAsync`(외부 변경 감지)로 연결 |
 | F-27, F-28, F-29 | UI | 모듈과 무관 |
 
@@ -58,7 +58,7 @@ feature-spec.md 5.1절의 MVP 25개 중 아래는 '모듈'이 아니라 엔진·
 ### 1.1 모듈 기술자와 열거형
 
 ```csharp
-namespace App.Engine.Abstractions;
+namespace Nimbus.Engine.Abstractions;
 
 public enum ModuleCategory { Cleanup, Startup, Services, Privacy, AppUpdate, Storage, Health, Performance }
 
@@ -66,7 +66,7 @@ public enum RiskLevel { Low, Medium, High }                      // feature-spec
 
 public enum ElevationRequirement { None, Partial, Required }     // feature-spec '불필요/일부/필요'
 
-public enum ChangeScope { User, Machine }                        // 항목 단위 범위. Machine이면 App.Elevated에서 실행
+public enum ChangeScope { User, Machine }                        // 항목 단위 범위. Machine이면 Nimbus.Elevated에서 실행
 
 [Flags] public enum ScopeSupport { User = 1, Machine = 2, Both = User | Machine }
 
@@ -89,13 +89,13 @@ public sealed record ModuleDescriptor(
     int ExecutionOrder);                // F-01 상세 5: 정크(100) → 프라이버시(200) → 시작 프로그램(300) → 기타(400)
 ```
 
-- 기술자는 `[Module]` 특성 + 소스 생성기(`App.Engine.Generators`)로 컴파일 시점에 등록한다(AD-2). 호스트는 `AllowedHosts`에 자신이 없는 모듈을 열거조차 하지 않는다.
+- 기술자는 `[Module]` 특성 + 소스 생성기(`Nimbus.Engine.Generators`)로 컴파일 시점에 등록한다(AD-2). 호스트는 `AllowedHosts`에 자신이 없는 모듈을 열거조차 하지 않는다.
 - `Schedulable == true`이면서 `MaxRisk != Low`인 기술자는 **소스 생성기가 컴파일 오류**를 낸다(F-19 인수 조건).
 
 ### 1.2 IOptimizationModule
 
 ```csharp
-namespace App.Engine.Abstractions;
+namespace Nimbus.Engine.Abstractions;
 
 public interface IOptimizationModule
 {
@@ -132,10 +132,10 @@ public interface IOptimizationModule
 
 ### 1.3 단계별 컨텍스트와 플랫폼 추상화
 
-모든 OS 접근은 아래 인터페이스를 거친다. 실제 구현은 `App.Platform.Windows`(CsWin32), 테스트 구현은 `App.Testing.Fakes`(5.1절)에 있다. **읽기 인터페이스와 쓰기 인터페이스를 타입으로 분리**해 Scan 단계에서 쓰기를 컴파일 수준에서 막는다(P-4).
+모든 OS 접근은 아래 인터페이스를 거친다. 실제 구현은 `Nimbus.Platform.Windows`(CsWin32), 테스트 구현은 `App.Testing.Fakes`(5.1절)에 있다. **읽기 인터페이스와 쓰기 인터페이스를 타입으로 분리**해 Scan 단계에서 쓰기를 컴파일 수준에서 막는다(P-4).
 
 ```csharp
-namespace App.Engine.Abstractions;
+namespace Nimbus.Engine.Abstractions;
 
 public class ScanContext
 {
@@ -195,14 +195,14 @@ public sealed class PreviewContext
 | M-3 | `ApplyAsync`는 같은 `PlannedChange`로 두 번 호출돼도 결과가 같다(멱등). 중단 세션 재시도에 필요 | 왕복 테스트에서 Apply 2회 호출 |
 | M-4 | 예상 가능한 실패(잠김, 권한 거부, 대상 없음, 정책 잠금)는 `ErrorInfo`로 반환하고 예외를 던지지 않는다. 예외는 실행기가 `Compensating`으로 처리한다(A-4.2) | 단위 테스트 |
 | M-5 | `Process.Kill`, `TerminateProcess`, 서비스 강제 종료(`taskkill` 등) 사용 금지 | 분석기 규칙(A-6.4) |
-| M-6 | 모듈 간 직접 참조 금지. 공유 로직(서명자 판정, 설명 DB 매칭)은 `App.Engine`의 서비스로 둔다 | 프로젝트 참조 규칙(A-8) |
+| M-6 | 모듈 간 직접 참조 금지. 공유 로직(서명자 판정, 설명 DB 매칭)은 `Nimbus.Engine`의 서비스로 둔다 | 프로젝트 참조 규칙(A-8) |
 | M-7 | 사용자 노출 문자열은 리소스 키만 반환한다(C12). 모듈은 번역된 문자열을 만들지 않는다 | `ScanItem.DisplayNameKey` 타입이 `ResourceKey` |
 | M-8 | `RollbackAsync`는 `request.Before`만 기준으로 삼는다. UI가 보낸 값을 시스템 범위에 쓰지 않는다(1.4.1) | IPC 테스트 |
 
 #### 1.4.1 롤백 토큰 해석 규칙
 
-- UI는 롤백 시 `RollbackToken`만 보낸다. **시스템 범위 항목**은 `App.Elevated`가 토큰의 `SessionId`·`ItemId`로 `%ProgramData%\<Product>\history\`의 자기 저장본을 열고, 저장본의 SHA-256이 `token.BeforeSha256`과 같고 `TargetKey`가 같을 때만 `RollbackRequest`를 만든다. 다르면 `E_TOKEN_MISMATCH`로 거부한다(A-3.2.4 'UI가 보낸 변경 전 값 조작' 대응).
-- 사용자 범위 항목은 UI 엔진이 `%LocalAppData%\<Product>\history\`에서 같은 방식으로 해석한다.
+- UI는 롤백 시 `RollbackToken`만 보낸다. **시스템 범위 항목**은 `Nimbus.Elevated`가 토큰의 `SessionId`·`ItemId`로 `%ProgramData%\Nimbus\history\`의 자기 저장본을 열고, 저장본의 SHA-256이 `token.BeforeSha256`과 같고 `TargetKey`가 같을 때만 `RollbackRequest`를 만든다. 다르면 `E_TOKEN_MISMATCH`로 거부한다(A-3.2.4 'UI가 보낸 변경 전 값 조작' 대응).
+- 사용자 범위 항목은 UI 엔진이 `%LocalAppData%\Nimbus\history\`에서 같은 방식으로 해석한다.
 
 ---
 
@@ -213,7 +213,7 @@ public sealed class PreviewContext
 `TargetRef`는 '무엇을'(식별자), `TargetState`는 '어떤 값인지'(스냅숏)다. 둘 다 `System.Text.Json` 다형 직렬화(`$type` 판별자, 소스 생성기)로 이력·IPC·스캔 캐시에서 같은 형식을 쓴다. `TargetState` 하위 타입은 A-5.3.3 백업 레코드 표와 1:1로 대응한다.
 
 ```csharp
-namespace App.Core.Model;
+namespace Nimbus.Core.Model;
 
 [JsonPolymorphic(TypeDiscriminatorPropertyName = "type")]
 [JsonDerivedType(typeof(RegistryValueTarget), "registryValue")]
@@ -265,7 +265,7 @@ public sealed record SystemParameterState(uint UintValue, bool? BoolValue) : Tar
 ### 2.2 ScanResult · ScanItem
 
 ```csharp
-namespace App.Core.Model;
+namespace Nimbus.Core.Model;
 
 public enum ScanStatus { Completed, Partial, TimedOut, Cancelled, NotApplicable, Failed }
 
@@ -309,7 +309,7 @@ public sealed record ScanItem(
 ### 2.3 Selection · ChangeSet · PlannedChange
 
 ```csharp
-namespace App.Core.Model;
+namespace Nimbus.Core.Model;
 
 public sealed record Selection(
     IReadOnlyList<string> SelectedTargetIds,
@@ -351,7 +351,7 @@ public sealed record ExcludedItem(string TargetId, string ReasonCode);   // "L1.
 `ChangeRecord`는 A-5.3.1 세션 파일 `items[]`의 메모리 모델이다. 필드 이름은 JSON 직렬화 시 camelCase로 세션 파일과 같다.
 
 ```csharp
-namespace App.Core.History;
+namespace Nimbus.Core.History;
 
 public enum ItemState { Planned, Skipped, Prepared, Applied, Verified, Compensating, RolledBack, Failed, NeedsAttention }  // A-4.2
 
@@ -384,7 +384,7 @@ public sealed record RollbackToken(
     string SessionId,
     string ItemId,
     string ModuleId,
-    ChangeScope Scope,                                // Machine이면 App.Elevated가 해석
+    ChangeScope Scope,                                // Machine이면 Nimbus.Elevated가 해석
     string TargetKey,                                 // TargetRef.Key
     string BeforeSha256,                              // BackupRecord.Sha256
     RollbackKind Kind,
@@ -403,7 +403,7 @@ public sealed record RollbackRequest(
 ### 2.5 결과 타입과 오류 코드
 
 ```csharp
-namespace App.Core.Model;
+namespace Nimbus.Core.Model;
 
 public sealed record ApplyOutcome(
     bool Success,
@@ -551,7 +551,7 @@ feature-spec 2.2절 예외 표를 그대로 따르며, 구현 매핑은 다음�
 
 #### 3.1.8 예약 실행(F-19) 연동
 
-- `App.Scheduled`는 `scheduler.json`(시스템 범위는 `%ProgramData%`)의 선택 항목 중 `ScanItem.Risk == Low` && 규칙 `schedulable == true`인 것만 Preview에 넣는다. 구성 요소 정리·휴지통 전체·쿠키는 데이터 구조상 선택할 수 없다.
+- `Nimbus.Scheduled`는 `scheduler.json`(시스템 범위는 `%ProgramData%`)의 선택 항목 중 `ScanItem.Risk == Low` && 규칙 `schedulable == true`인 것만 Preview에 넣는다. 구성 요소 정리·휴지통 전체·쿠키는 데이터 구조상 선택할 수 없다.
 - 예약 실행은 `Selection.Source = Scheduled`, 프로세스 우선순위 `BELOW_NORMAL_PRIORITY_CLASS` + I/O 우선순위 Very Low(`PROCESS_MODE_BACKGROUND_BEGIN`)로 실행, 30분 제한.
 
 #### 3.1.9 테스트 방법
@@ -577,7 +577,7 @@ feature-spec 2.2절 예외 표를 그대로 따르며, 구현 매핑은 다음�
 | `StartupAppsModule` | F-06, Both, Partial, Low, Full, Ui+Elevated, 순서 300 |
 | `ScheduledTasksModule` | F-07, Both, Partial, Medium, Full, Ui+Elevated, 순서 310 |
 
-F-08 설명 DB 매칭은 `App.Engine`의 `IDescriptionMatcher`(서명자 + 파일 이름 + 제품 이름 → `DescriptionId`)를 두 모듈과 3.3절이 공유한다.
+F-08 설명 DB 매칭은 `Nimbus.Engine`의 `IDescriptionMatcher`(서명자 + 파일 이름 + 제품 이름 → `DescriptionId`)를 두 모듈과 3.3절이 공유한다.
 
 #### 3.2.2 대상 경로·레지스트리 키·API
 
@@ -630,7 +630,7 @@ F-08 설명 DB 매칭은 `App.Engine`의 `IDescriptionMatcher`(서명자 + 파�
 | `\Microsoft\` 아래 예약 작업, TrustedInstaller 소유 작업 | 목록 제외 + `SetTaskEnabled` 명령에서 경로 검사로 거부 | L1 |
 | 백신·IME·터치패드·오디오·그래픽 유틸·접근성 도구·국내 금융·보안 에이전트 필수 항목 | '끄지 마세요' 배지, 확인 후 허용 | L3 |
 | 그룹 정책으로 배포된 Run 항목, 관리되는 PC의 HKLM 항목 | 변경 불가(C8) | 정책 |
-| 우리 제품 자신의 `\<Product>\ScheduledCleanup` | F-07 목록에서 제외(F-19 화면에서 관리) | L1 |
+| 우리 제품 자신의 `\Nimbus\ScheduledCleanup` | F-07 목록에서 제외(F-19 화면에서 관리) | L1 |
 | 사용자가 제외한 항목(`startupItem` 제외) | 목록에 '제외됨'으로 표시, 선택 불가 | L4 |
 
 #### 3.2.7 예외 처리
@@ -967,7 +967,7 @@ F-17 복원 항목만 롤백 대상(서비스 시작 유형·정책 값 원복, 
 
 ### 3.8 성능 설정 (F-23 · F-24 · F-25 · F-26)
 
-feature-spec 2.11절의 MVP 성능 설정 4개 기능이다. 모두 `App.Modules.Performance` 안의 별도 모듈이며 롤백 가능한 설정 변경이다.
+feature-spec 2.11절의 MVP 성능 설정 4개 기능이다. 모두 `Nimbus.Modules.Performance` 안의 별도 모듈이며 롤백 가능한 설정 변경이다.
 
 | 모듈 | 대상·API | 스캔 | 적용 | 롤백 | 보호 규칙 |
 |---|---|---|---|---|---|
@@ -1229,7 +1229,7 @@ feature-spec 2.11절의 MVP 성능 설정 4개 기능이다. 모두 `App.Modules
 
 ### 4.4 스키마로 표현하지 못하는 로더 검증(L2 의미 검사)
 
-정의 파일 로더(`App.Definitions`)는 서명·해시·스키마 검증 다음에 아래를 검사하고, **하나라도 어기면 파일 전체를 거부**한다(일부 규칙만 버리지 않음 — 서명된 파일이 이상하다는 것은 배포 파이프라인 사고이므로 이전 버전으로 대체, P-6).
+정의 파일 로더(`Nimbus.Definitions`)는 서명·해시·스키마 검증 다음에 아래를 검사하고, **하나라도 어기면 파일 전체를 거부**한다(일부 규칙만 버리지 않음 — 서명된 파일이 이상하다는 것은 배포 파이프라인 사고이므로 이전 버전으로 대체, P-6).
 
 | # | 검사 | 이유 |
 |---|---|---|
@@ -1242,16 +1242,16 @@ feature-spec 2.11절의 MVP 성능 설정 4개 기능이다. 모두 `App.Modules
 | V-7 | `id` 중복 금지, 같은 `id`의 `revision`은 이전 배포본보다 작아지지 않음 | 사용자 선택·이력 연결 유지 |
 | V-8 | `app.detect.anyPathExists`도 V-1 규칙 적용(같은 루트 기준) | 탐지 조건으로 임의 경로 존재 여부를 조사하지 못하게 |
 
-- 작업자(`App.Elevated`)는 UI가 보낸 규칙 ID를 받아 **`%ProgramData%` 기준본**(A-7.4-5)에서 규칙을 다시 읽고, 같은 V-1~V-8 검사를 다시 한다.
+- 작업자(`Nimbus.Elevated`)는 UI가 보낸 규칙 ID를 받아 **`%ProgramData%` 기준본**(A-7.4-5)에서 규칙을 다시 읽고, 같은 V-1~V-8 검사를 다시 한다.
 
 ### 4.5 새 앱 캐시 추가 절차
 
 1. 규칙 작성: `data/definitions/cleanup-rules/` 원본에 규칙을 추가한다(`id`는 `app.<앱>.<대상>` 형식).
-2. 픽스처 작성: `tests/App.Modules.Tests/Fixtures/cleanup/<id>/`에 해당 앱 폴더 구조(캐시 폴더 + 지우면 안 되는 형제 폴더 예: `discord\Local Storage`)를 만든다.
+2. 픽스처 작성: `tests/Nimbus.Modules.Tests/Fixtures/cleanup/<id>/`에 해당 앱 폴더 구조(캐시 폴더 + 지우면 안 되는 형제 폴더 예: `discord\Local Storage`)를 만든다.
 3. CI 게이트: 스키마 검증 → V-1~V-8 검사 → 픽스처 테스트(캐시만 지워지고 형제 폴더 해시 동일) → ko/en 문구 존재 검사.
 4. VM 확인: 실제 앱 설치 이미지에서 정리 후 앱 실행·로그인 유지 확인(체크리스트 기록).
 5. 릴리스 파이프라인에서 `sign-definitions.ps1`로 서명 → 매니페스트 `definitions[]` 갱신(더 높은 `sequence`) → beta 채널 48시간 → stable(security-and-release.md 5.2·5.5절).
-6. 리프 이름이 허용 목록에 없으면(예: 새 엔진의 `ScriptCache`) 정의 파일만으로는 추가할 수 없고, `App.Core` 허용 목록 변경이 포함된 앱 업데이트가 먼저 필요하다.
+6. 리프 이름이 허용 목록에 없으면(예: 새 엔진의 `ScriptCache`) 정의 파일만으로는 추가할 수 없고, `Nimbus.Core` 허용 목록 변경이 포함된 앱 업데이트가 먼저 필요하다.
 
 ### 4.6 버전·호환 규칙
 
