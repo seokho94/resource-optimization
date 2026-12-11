@@ -12,6 +12,9 @@ public enum InterruptedItemStatus
 
     /// <summary>현재 값이 전·후 어느 쪽과도 다르다. 사용자나 다른 프로그램이 이미 바꿨다.</summary>
     ExternallyChanged,
+
+    /// <summary>현재 값을 읽지 못했거나 변경 전 값 기록이 없어 판정할 수 없다.</summary>
+    Unknown,
 }
 
 /// <summary>복구 제안. 어느 경우에도 자동 롤백하지 않는다(설정 변경은 사용자 확인 후에만).</summary>
@@ -95,7 +98,7 @@ public static class InterruptedSessionAnalyzer
         // 현재 값을 읽지 못하거나 기준 값이 없으면 판정할 수 없다 → 확인 필요.
         if (current is null || before is null)
         {
-            return new(itemId, target, InterruptedItemStatus.ExternallyChanged, RecoverySuggestion.NeedsConfirmation, before, expected, current);
+            return new(itemId, target, InterruptedItemStatus.Unknown, RecoverySuggestion.NeedsConfirmation, before, expected, current);
         }
 
         if (StateComparer.Matches(before, current))

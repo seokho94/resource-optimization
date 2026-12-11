@@ -1,8 +1,8 @@
 using Nimbus.Core.History;
-using Xunit;
 using Nimbus.Engine.Recovery;
-using Nimbus.Storage;
 using Nimbus.Storage.Sessions;
+using Xunit;
+using TargetState = Nimbus.Core.History.StateSnapshot;
 
 namespace Nimbus.Storage.Tests;
 
@@ -39,7 +39,12 @@ public sealed class InterruptedSessionTests : IDisposable
     private static (ReadCurrentState Read, Dictionary<string, TargetState> Values, List<string> Reads) Fake(Dictionary<string, TargetState> values)
     {
         var reads = new List<string>();
-        return ((t, _) => { reads.Add(t.ValueName!); return Task.FromResult<TargetState?>(values.GetValueOrDefault(t.ValueName!)); }, values, reads);
+        ReadCurrentState read = (t, _) =>
+        {
+            reads.Add(t.ValueName!);
+            return Task.FromResult<TargetState?>(values.GetValueOrDefault(t.ValueName!));
+        };
+        return (read, values, reads);
     }
 
     [Fact]
@@ -48,7 +53,7 @@ public sealed class InterruptedSessionTests : IDisposable
         WriteInterrupted("S1");
         var (read, _, _) = Fake(new() { ["applied"] = S("01"), ["notapplied"] = S("00"), ["external"] = S("99") });
 
-        var found = await InterruptedSessionDetector.DetectAsync(_store, read, default);
+        var found = await InterruptedSessionDetector.DetectAsync(_store, read, TestContext.Current.CancellationToken);
 
         var session = Assert.Single(found);
         Assert.Equal("S1", session.SessionId);
@@ -70,7 +75,7 @@ public sealed class InterruptedSessionTests : IDisposable
         var snapshot = new Dictionary<string, TargetState>(values);
         var (read, _, reads) = Fake(values);
 
-        var found = await InterruptedSessionDetector.DetectAsync(_store, read, default);
+        var found = await InterruptedSessionDetector.DetectAsync(_store, read, TestContext.Current.CancellationToken);
 
         var external = found.Single().Items.Single(i => i.ItemId == "external");
         Assert.Equal(RecoverySuggestion.NeedsConfirmation, external.Suggestion);
@@ -86,9 +91,13 @@ public sealed class InterruptedSessionTests : IDisposable
         WriteInterrupted("S3");
         var (read, _, _) = Fake(new());
 
-        var found = await InterruptedSessionDetector.DetectAsync(_store, read, default);
+        var found = await InterruptedSessionDetector.DetectAsync(_store, read, TestContext.Current.CancellationToken);
 
-        Assert.All(found.Single().Items, i => Assert.Equal(RecoverySuggestion.NeedsConfirmation, i.Suggestion));
+        Assert.All(found.Single().Items, i =>
+        {
+            Assert.Equal(InterruptedItemStatus.Unknown, i.Status);
+            Assert.Equal(RecoverySuggestion.NeedsConfirmation, i.Suggestion);
+        });
     }
 
     [Fact]
@@ -101,7 +110,7 @@ public sealed class InterruptedSessionTests : IDisposable
         Write("OK", JournalEvent.SessionEnded);
         var (read, _, reads) = Fake(new() { ["a"] = S("01") });
 
-        var found = await InterruptedSessionDetector.DetectAsync(_store, read, default);
+        var found = await InterruptedSessionDetector.DetectAsync(_store, read, TestContext.Current.CancellationToken);
 
         Assert.Empty(found);
         Assert.Empty(_store.ListRecoveryFlags());
@@ -117,7 +126,7 @@ public sealed class InterruptedSessionTests : IDisposable
         Write("P", JournalEvent.Verified, "done", after: S("01"));
         var (read, _, _) = Fake(new() { ["done"] = S("01") });
 
-        var found = await InterruptedSessionDetector.DetectAsync(_store, read, default);
+        var found = await InterruptedSessionDetector.DetectAsync(_store, read, TestContext.Current.CancellationToken);
 
         Assert.Empty(Assert.Single(found).Items);
     }
@@ -146,7 +155,7 @@ public sealed class InterruptedSessionTests : IDisposable
 
         var changes = await ExternalChangeDetector.DetectAsync(
             [Sess("A", now.AddDays(-1), "same"), Sess("B", now.AddDays(-2), "diff"), Sess("C", now.AddDays(-200), "old")],
-            read, now, ExternalChangeDetector.DefaultWindow, default);
+            read, now, ExternalChangeDetector.DefaultWindow, TestContext.Current.CancellationToken);
 
         Assert.Equal(new[] { "diff" }, changes.Select(c => c.ItemId));
     }

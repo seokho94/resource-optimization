@@ -9,6 +9,7 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\Nimbus.Core\Nimbus.Core.csproj" />
+    <ProjectReference Include="..\..\src\Nimbus.Engine\Nimbus.Engine.csproj" />
     <ProjectReference Include="..\..\src\Nimbus.Storage\Nimbus.Storage.csproj" />
   </ItemGroup>
 </Project>

@@ -1,6 +1,4 @@
 // 설계 근거: docs/design/architecture.md 6.3.4. 자동 재적용하지 않는다(N12).
-using Nimbus.Core.History;
-
 namespace Nimbus.Engine.Recovery;
 
 public sealed record ExternalChange(string SessionId, string ItemId, TargetRef Target, TargetState Expected, TargetState? Current);
