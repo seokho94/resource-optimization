@@ -3,6 +3,7 @@ using System.Globalization;
 using System.Windows.Input;
 using Nimbus.Ui.Localization;
 using Nimbus.Ui.Services;
+using Nimbus.Ui.Services.Orchestration;
 
 namespace Nimbus.Ui.ViewModels;
 
@@ -37,7 +38,8 @@ public sealed class ShellViewModel : ObservableObject
         IThemeApplier themeApplier,
         IUserSettingsStore settingsStore,
         INavigationService? navigation = null,
-        Func<ShellViewModel, HomeViewModel>? homeFactory = null)
+        Func<ShellViewModel, HomeViewModel>? homeFactory = null,
+        Func<ShellViewModel, ScanFlowViewModel>? scanFlowFactory = null)
     {
         _localization = localization;
         _themeApplier = themeApplier;
@@ -82,8 +84,20 @@ public sealed class ShellViewModel : ObservableObject
         _settings = settingsStore.Load();
         _consent = _settings.TelemetryConsent;
         _isOnboardingVisible = !_settings.OnboardingCompleted;
-        Home = homeFactory?.Invoke(this) ?? new HomeViewModel(localization, new EmptyHomeStatusSource(), () => _navigation.Navigate(PageId.Cleanup));
+        ScanFlow = scanFlowFactory?.Invoke(this)
+            ?? new ScanFlowViewModel(localization, new EmptyModuleOrchestrator(), new EmptyHomeStatusSource());
+        Home = homeFactory?.Invoke(this) ?? new HomeViewModel(localization, new EmptyHomeStatusSource(), StartScanFlow);
         _navigation.Navigate(PageId.Home);
+    }
+
+    /// <summary>S-03~S-06 원클릭 스캔·정리 흐름.</summary>
+    public ScanFlowViewModel ScanFlow { get; }
+
+    /// <summary>홈의 [스캔]: 흐름 화면으로 가서 스캔을 시작한다(진행 중이면 그대로 둔다).</summary>
+    public void StartScanFlow()
+    {
+        _navigation.Navigate(PageId.Scan);
+        _ = ScanFlow.StartAsync();
     }
 
     /// <summary>S-02 홈 대시보드.</summary>
@@ -139,10 +153,14 @@ public sealed class ShellViewModel : ObservableObject
     public bool IsSettingsSelected => CurrentPage == PageId.Settings;
 
     /// <summary>아직 구현되지 않은 페이지(정리·시작 프로그램·프라이버시·앱 업데이트·변경 기록)의 공통 자리 표시.</summary>
-    public bool IsPlaceholderPage => CurrentPage is not (PageId.Home or PageId.Settings);
+    public bool IsPlaceholderPage => CurrentPage is not (PageId.Home or PageId.Settings or PageId.Scan);
+
+    public bool IsScanPage => CurrentPage == PageId.Scan;
 
     public string CurrentTitle =>
-        (Navigation.Concat(FooterNavigation).FirstOrDefault(n => n.Page == CurrentPage) ?? Navigation[0]).Title;
+        CurrentPage == PageId.Scan
+            ? _localization["Flow_Title"]
+            : (Navigation.Concat(FooterNavigation).FirstOrDefault(n => n.Page == CurrentPage) ?? Navigation[0]).Title;
 
     public bool IsOnboardingVisible
     {
@@ -295,6 +313,7 @@ public sealed class ShellViewModel : ObservableObject
         OnPropertyChanged(nameof(IsHomeSelected));
         OnPropertyChanged(nameof(IsSettingsSelected));
         OnPropertyChanged(nameof(IsPlaceholderPage));
+        OnPropertyChanged(nameof(IsScanPage));
         OnPropertyChanged(nameof(CurrentTitle));
     }
 

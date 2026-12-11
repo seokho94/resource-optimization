@@ -76,4 +76,49 @@
   <data name="Home_RestoreDisabled" xml:space="preserve"><value>System Protection is off, so none was created.</value></data>
   <data name="Home_RestoreSkipped" xml:space="preserve"><value>Skipped by you.</value></data>
   <data name="Home_RestoreFailed" xml:space="preserve"><value>Could not create a restore point.</value></data>
+  <data name="Flow_Title" xml:space="preserve"><value>Scan and clean up</value></data>
+  <data name="Flow_Scanning" xml:space="preserve"><value>Scanning</value></data>
+  <data name="Flow_ReadOnlyNote" xml:space="preserve"><value>Read-only. Nothing is changed.</value></data>
+  <data name="Flow_ProgressCount" xml:space="preserve"><value>{0} / {1}</value></data>
+  <data name="Flow_Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Flow_ScanCancelled" xml:space="preserve"><value>Scan cancelled. Only finished results are shown.</value></data>
+  <data name="Flow_Failed" xml:space="preserve"><value>Something went wrong and the operation stopped. Changes already applied can be undone from History.</value></data>
+  <data name="Flow_ScanError" xml:space="preserve"><value>Could not check ({0})</value></data>
+  <data name="Flow_ResultsTitle" xml:space="preserve"><value>Scan results</value></data>
+  <data name="Flow_ResultsHeadline" xml:space="preserve"><value>{0} can be cleaned up</value></data>
+  <data name="Flow_SelectionValue" xml:space="preserve"><value>{0} selected · {1}</value></data>
+  <data name="Flow_AdminCount" xml:space="preserve"><value>{0} need administrator permission</value></data>
+  <data name="Flow_ClearSelection" xml:space="preserve"><value>Clear selection</value></data>
+  <data name="Flow_Review" xml:space="preserve"><value>Preview selected items</value></data>
+  <data name="Flow_EmptyResult" xml:space="preserve"><value>Nothing to clean up right now.</value></data>
+  <data name="Flow_Home" xml:space="preserve"><value>Back to Home</value></data>
+  <data name="Flow_PreviewTitle" xml:space="preserve"><value>Preview</value></data>
+  <data name="Flow_PreviewHeadline" xml:space="preserve"><value>{1} to free · {0} items</value></data>
+  <data name="Flow_NoticeRestorePoint" xml:space="preserve"><value>A restore point is created before applying (a recent one is reused; you are told if it cannot be created).</value></data>
+  <data name="Flow_NoticeAdmin" xml:space="preserve"><value>Windows asks for administrator permission once. If you decline, only the {0} administrator items are skipped.</value></data>
+  <data name="Flow_NoticeIrreversible" xml:space="preserve"><value>{0} items cannot be undone (deleted without using the Recycle Bin).</value></data>
+  <data name="Flow_ColName" xml:space="preserve"><value>Target</value></data>
+  <data name="Flow_ColRisk" xml:space="preserve"><value>Risk</value></data>
+  <data name="Flow_ColRollback" xml:space="preserve"><value>Undo</value></data>
+  <data name="Flow_ColAdmin" xml:space="preserve"><value>Permission</value></data>
+  <data name="Flow_Back" xml:space="preserve"><value>Back</value></data>
+  <data name="Flow_Apply" xml:space="preserve"><value>Apply</value></data>
+  <data name="Flow_Applying" xml:space="preserve"><value>Applying</value></data>
+  <data name="Flow_DoneTitle" xml:space="preserve"><value>Result</value></data>
+  <data name="Flow_SummaryOk" xml:space="preserve"><value>Applied {0} items.</value></data>
+  <data name="Flow_SummaryPartial" xml:space="preserve"><value>Partly applied. Succeeded {0} · Failed {1} · Skipped {2}</value></data>
+  <data name="Flow_SummaryCancelled" xml:space="preserve"><value>Apply cancelled. Succeeded {0} · Failed {1} · Skipped {2} (the rest were not run)</value></data>
+  <data name="Flow_MachineOk" xml:space="preserve"><value>Administrator items were applied.</value></data>
+  <data name="Flow_MachineDeclined" xml:space="preserve"><value>You declined the administrator prompt, so administrator items were skipped.</value></data>
+  <data name="Flow_MachineUnavailable" xml:space="preserve"><value>The administrator helper could not start, so administrator items were not run.</value></data>
+  <data name="Flow_MachineCancelled" xml:space="preserve"><value>Cancelled, so administrator items were not run.</value></data>
+  <data name="Flow_MachineFailed" xml:space="preserve"><value>Some administrator items failed. Check History.</value></data>
+  <data name="Flow_RestoreNone" xml:space="preserve"><value>Restore point: no record</value></data>
+  <data name="Flow_RestoreCreated" xml:space="preserve"><value>A restore point was created.</value></data>
+  <data name="Flow_EffectTitle" xml:space="preserve"><value>Effect (before → after)</value></data>
+  <data name="Flow_EffectDisk" xml:space="preserve"><value>Free space</value></data>
+  <data name="Flow_EffectMemory" xml:space="preserve"><value>Available memory</value></data>
+  <data name="Flow_EffectStartup" xml:space="preserve"><value>Startup items</value></data>
+  <data name="Flow_EffectUnavailable" xml:space="preserve"><value>Could not read the state before and after, so the effect cannot be compared.</value></data>
+  <data name="Flow_Close" xml:space="preserve"><value>Close</value></data>
 </root>

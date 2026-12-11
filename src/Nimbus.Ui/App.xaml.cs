@@ -7,6 +7,7 @@ using Nimbus.Platform.Windows.Registry;
 using Nimbus.Storage;
 using Nimbus.Ui.Localization;
 using Nimbus.Ui.Services;
+using Nimbus.Ui.Services.Orchestration;
 using Nimbus.Ui.ViewModels;
 using Nimbus.Ui.Views;
 
@@ -25,7 +26,9 @@ public partial class App : Application
         var navigation = new NavigationService();
         var shell = new ShellViewModel(LocalizationService.Instance, new WpfThemeApplier(),
             new JsonUserSettingsStore(JsonUserSettingsStore.DefaultPath()), navigation,
-            _ => new HomeViewModel(LocalizationService.Instance, homeSource, () => navigation.Navigate(PageId.Cleanup)));
+            s => new HomeViewModel(LocalizationService.Instance, homeSource, s.StartScanFlow),
+            // 모듈 레지스트리·스캔 컨텍스트 연결(M1 모듈 화면 작업)이 끝나기 전까지는 빈 오케스트레이터를 쓴다.
+            _ => new ScanFlowViewModel(LocalizationService.Instance, new EmptyModuleOrchestrator(), homeSource));
         new MainWindow { DataContext = shell }.Show();
     }
 }

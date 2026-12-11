@@ -12,6 +12,9 @@ public enum PageId
     Updates,
     History,
     Settings,
+
+    /// <summary>S-03~S-06 스캔 흐름. 메뉴 항목이 아니라 홈의 [스캔]으로만 들어간다.</summary>
+    Scan,
 }
 
 /// <summary>왼쪽 내비게이션 항목. <see cref="Glyph"/>는 Segoe Fluent Icons 글리프(UI 문구 아님).</summary>

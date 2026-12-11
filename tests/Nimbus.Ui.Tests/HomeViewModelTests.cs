@@ -135,14 +135,14 @@ public sealed class HomeViewModelTests
     }
 
     [Fact]
-    public void Shell_exposes_home_and_scan_navigates_to_cleanup()
+    public void Shell_exposes_home_and_scan_navigates_to_scan_flow()
     {
         var localization = new LocalizationService(Resources, LocalizationService.English);
         var shell = new ShellViewModel(localization, new NoopTheme(), new MemorySettingsStore { Current = new UserSettings { OnboardingCompleted = true } });
 
         shell.Home.StartScanCommand.Execute(null);
 
-        Assert.Equal(PageId.Cleanup, shell.CurrentPage);
+        Assert.Equal(PageId.Scan, shell.CurrentPage);
     }
 
     private sealed class NoopTheme : IThemeApplier
