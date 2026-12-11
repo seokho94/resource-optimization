@@ -29,12 +29,18 @@ public interface IElevatedBatchChannel
 /// <see cref="ElevationLauncher"/>로 작업자를 시작하고 <see cref="IpcClient"/>로 연결한다(architecture.md 3절).
 /// 연결은 처음 필요할 때 한 번 만들어 재사용한다.
 /// </summary>
-public sealed class IpcElevatedBatchChannel(ElevationLauncher launcher) : IElevatedBatchChannel, IDisposable
+public sealed class IpcElevatedBatchChannel(ElevationLauncher launcher) : IElevatedBatchChannel, IElevatedRollbackChannel, IDisposable
 {
     private readonly SemaphoreSlim _gate = new(1, 1);
     private IpcClient? _client;
 
-    public async Task<ElevatedBatchResult> ApplyBatchAsync(ApplyBatchPayload payload, Action<IpcProgress>? onProgress, CancellationToken ct)
+    public Task<ElevatedBatchResult> ApplyBatchAsync(ApplyBatchPayload payload, Action<IpcProgress>? onProgress, CancellationToken ct) =>
+        SendAsync(IpcCommand.ApplyBatch, JsonSerializer.SerializeToElement(payload, NimbusJsonContext.Default.ApplyBatchPayload), onProgress, ct);
+
+    public Task<ElevatedBatchResult> RollbackItemsAsync(RollbackItemsPayload payload, CancellationToken ct) =>
+        SendAsync(IpcCommand.RollbackItems, JsonSerializer.SerializeToElement(payload, NimbusJsonContext.Default.RollbackItemsPayload), null, ct);
+
+    private async Task<ElevatedBatchResult> SendAsync(IpcCommand command, JsonElement element, Action<IpcProgress>? onProgress, CancellationToken ct)
     {
         await _gate.WaitAsync(ct).ConfigureAwait(false);
         try
@@ -64,8 +70,7 @@ public sealed class IpcElevatedBatchChannel(ElevationLauncher launcher) : IEleva
 
             try
             {
-                JsonElement element = JsonSerializer.SerializeToElement(payload, NimbusJsonContext.Default.ApplyBatchPayload);
-                IpcResponse response = await _client.SendAsync(IpcCommand.ApplyBatch, element, onProgress, ct).ConfigureAwait(false);
+                IpcResponse response = await _client.SendAsync(command, element, onProgress, ct).ConfigureAwait(false);
                 return new ElevatedBatchResult(ElevatedBatchStatus.Completed, response);
             }
             catch (IpcException ex)

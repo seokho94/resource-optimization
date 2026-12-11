@@ -162,4 +162,25 @@
   <data name="Settings_LicenseUnknown" xml:space="preserve"><value>Unavailable</value></data>
   <data name="Settings_About" xml:space="preserve"><value>About</value></data>
   <data name="Settings_Version" xml:space="preserve"><value>Version</value></data>
+  <data name="History_ItemCount" xml:space="preserve"><value>{0} items</value></data>
+  <data name="History_Kind_Rollback" xml:space="preserve"><value>Rollback record</value></data>
+  <data name="History_ExternallyChanged" xml:space="preserve"><value>Changed externally</value></data>
+  <data name="History_Rollback" xml:space="preserve"><value>Roll back</value></data>
+  <data name="History_Refresh" xml:space="preserve"><value>Refresh</value></data>
+  <data name="History_Empty" xml:space="preserve"><value>No change history.</value></data>
+  <data name="History_Admin" xml:space="preserve"><value>Requires administrator</value></data>
+  <data name="History_LoadFailed" xml:space="preserve"><value>Could not read the change history.</value></data>
+  <data name="History_RolledBack" xml:space="preserve"><value>Rolled back {0} items.</value></data>
+  <data name="History_RolledBackWithExternal" xml:space="preserve"><value>Rolled back {0} items. {2} items changed externally were left as they are.</value></data>
+  <data name="History_RollbackFailed" xml:space="preserve"><value>Could not roll back {1} items. Rolled back: {0}.</value></data>
+  <data name="History_ElevationDeclined" xml:space="preserve"><value>The administrator prompt was cancelled, so system items were not rolled back.</value></data>
+  <data name="History_State_Planned" xml:space="preserve"><value>Planned</value></data>
+  <data name="History_State_Skipped" xml:space="preserve"><value>Skipped</value></data>
+  <data name="History_State_Prepared" xml:space="preserve"><value>Prepared</value></data>
+  <data name="History_State_Applied" xml:space="preserve"><value>Applied</value></data>
+  <data name="History_State_Verified" xml:space="preserve"><value>Applied</value></data>
+  <data name="History_State_Compensating" xml:space="preserve"><value>Rolling back</value></data>
+  <data name="History_State_RolledBack" xml:space="preserve"><value>Rolled back</value></data>
+  <data name="History_State_NeedsAttention" xml:space="preserve"><value>Needs attention</value></data>
+  <data name="History_State_Failed" xml:space="preserve"><value>Failed</value></data>
 </root>
