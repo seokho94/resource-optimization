@@ -49,6 +49,14 @@ internal static unsafe class Native
         }
     }
 
+    public static WIN32_ERROR EnumKey(HKEY key, uint index, char* name, ref uint cchName)
+    {
+        fixed (uint* c = &cchName)
+        {
+            return PInvoke.RegEnumKeyEx(key, index, new PWSTR(name), c, null, default, null, null);
+        }
+    }
+
     public static WIN32_ERROR DeleteValue(HKEY key, string valueName)
     {
         fixed (char* p = valueName)

@@ -14,6 +14,7 @@ public sealed class MemoryRegistry : IRegistryReader, IRegistryWriter
 
     private readonly Dictionary<string, (string Kind, byte[] Data)> _values = [];
     private readonly Dictionary<string, string> _names = [];
+    private readonly Dictionary<string, string> _keyPaths = [];
     private readonly FaultInjector _faults;
 
     public MemoryRegistry(FaultInjector? faults = null) => _faults = faults ?? new FaultInjector();
@@ -37,6 +38,19 @@ public sealed class MemoryRegistry : IRegistryReader, IRegistryWriter
         return _values.Keys.Where(k => k.StartsWith(prefix, StringComparison.Ordinal)).Select(k => _names[k]).ToArray();
     }
 
+    public IReadOnlyList<string> GetSubKeyNames(string hive, string view, string key)
+    {
+        var prefix = $"{hive}|{view}|{key.Trim('\\').ToUpperInvariant()}\\";
+        var found = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var (norm, original) in _keyPaths.Where(p => p.Key.StartsWith(prefix, StringComparison.Ordinal)))
+        {
+            var rest = original.Trim('\\')[(key.Trim('\\').Length + 1)..];
+            var first = rest.Split('\\')[0];
+            found.TryAdd(first, first);
+        }
+        return [.. found.Keys];
+    }
+
     private readonly HashSet<string> _keys = new(StringComparer.Ordinal);
 
     public bool KeyExists(string hive, string view, string key)
@@ -49,6 +63,7 @@ public sealed class MemoryRegistry : IRegistryReader, IRegistryWriter
     public MemoryRegistry SeedKey(string hive, string view, string key)
     {
         _keys.Add(K(hive, view, key, ""));
+        _keyPaths[$"{hive}|{view}|{key.Trim('\\').ToUpperInvariant()}\\"] = key;
         return this;
     }
 
@@ -58,6 +73,7 @@ public sealed class MemoryRegistry : IRegistryReader, IRegistryWriter
         _faults.BeforeWrite();
         _values[k] = (kind, data.ToArray());
         _names[k] = name;
+        _keyPaths[$"{hive}|{view}|{key.Trim('\\').ToUpperInvariant()}\\"] = key;
         WriteLog.Add($"set:{k}");
     }
 
@@ -75,6 +91,7 @@ public sealed class MemoryRegistry : IRegistryReader, IRegistryWriter
         var k = K(hive, view, key, name);
         _values[k] = (kind, data.ToArray());
         _names[k] = name;
+        _keyPaths[$"{hive}|{view}|{key.Trim('\\').ToUpperInvariant()}\\"] = key;
         return this;
     }
 

@@ -30,6 +30,7 @@ RegCloseKey
 RegCreateKeyEx
 RegDeleteTree
 RegDeleteValue
+RegEnumKeyEx
 RegEnumValue
 RegOpenKeyEx
 RegQueryValueEx

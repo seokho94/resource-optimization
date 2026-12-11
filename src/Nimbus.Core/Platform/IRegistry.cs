@@ -58,6 +58,9 @@ public interface IRegistry
     /// <summary>키 바로 아래 값 이름 목록(기본값 제외). 키가 없으면 빈 목록.</summary>
     IReadOnlyList<string> GetValueNames(RegistryHiveId hive, RegistryViewId view, string subKey);
 
+    /// <summary>키 바로 아래 하위 키 이름 목록. 키가 없으면 빈 목록.</summary>
+    IReadOnlyList<string> GetSubKeyNames(RegistryHiveId hive, RegistryViewId view, string subKey);
+
     bool KeyExists(RegistryHiveId hive, RegistryViewId view, string subKey);
 
     /// <summary>키와 하위 키 전체를 지운다. 키가 없으면 false.</summary>

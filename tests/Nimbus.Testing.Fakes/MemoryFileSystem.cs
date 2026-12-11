@@ -102,6 +102,39 @@ public sealed class MemoryFileSystem : IFileSystemReader, IFileSystemWriter
 
     public long GetVolumeFreeSpace(string volume) => _freeSpace.GetValueOrDefault(volume);
 
+    private readonly Dictionary<string, string> _rootPaths = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, long> _fileSizes = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>허용 루트 ID가 가리키는 전체 경로를 지정한다(<see cref="ResolveRootPath"/>용).</summary>
+    public MemoryFileSystem SetRootPath(string root, string fullPath)
+    {
+        _rootPaths[root] = fullPath;
+        return this;
+    }
+
+    /// <summary>허용 루트 밖 파일(예: 설치 폴더의 실행 파일)의 크기를 지정한다.</summary>
+    public MemoryFileSystem SetFileSize(string fullPath, long size)
+    {
+        _fileSizes[fullPath] = size;
+        return this;
+    }
+
+    public string? ResolveRootPath(string allowedRootId) => _rootPaths.GetValueOrDefault(allowedRootId);
+
+    public long? GetFileSize(string fullPath)
+    {
+        if (_fileSizes.TryGetValue(fullPath, out var size)) return size;
+        foreach (var (root, rootPath) in _rootPaths)
+        {
+            var prefix = rootPath.TrimEnd('\\') + "\\";
+            if (fullPath.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)
+                && _nodes.TryGetValue(Key(root, fullPath[prefix.Length..]), out var node))
+                return node.Size;
+        }
+
+        return null;
+    }
+
     public DeleteResult DeleteUnderRoot(string allowedRootId, FileEntry entry, DateTime expectedLastWriteUtc)
     {
         var key = Key(allowedRootId, entry.RelativePath);

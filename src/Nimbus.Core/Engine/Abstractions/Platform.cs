@@ -34,6 +34,12 @@ public interface IFileSystemReader
 {
     IAsyncEnumerable<FileEntry> EnumerateAsync(string allowedRootId, CancellationToken ct);
     long GetVolumeFreeSpace(string volume);
+
+    /// <summary>허용 루트 ID가 가리키는 폴더의 전체 경로. 알 수 없으면 null(서명·크기 조회를 건너뛴다).</summary>
+    string? ResolveRootPath(string allowedRootId) => null;
+
+    /// <summary>파일 크기(바이트). 파일이 없거나 알 수 없으면 null. 시작 영향 근사에만 쓴다.</summary>
+    long? GetFileSize(string fullPath) => null;
 }
 
 public enum DeleteResult { Deleted, Locked, AccessDenied, Changed, Gone }
@@ -53,6 +59,9 @@ public interface IRegistryReader
 
     /// <summary>키 바로 아래 값 이름 목록(기본값 제외, 키가 없으면 빈 목록).</summary>
     IReadOnlyList<string> GetValueNames(string hive, string view, string key);
+
+    /// <summary>키 바로 아래 하위 키 이름 목록(키가 없으면 빈 목록).</summary>
+    IReadOnlyList<string> GetSubKeyNames(string hive, string view, string key);
 
     /// <summary>키가 있는지(값이 하나도 없는 표지 키 포함). 구현이 없으면 값 이름이 있는 키만 있는 것으로 본다.</summary>
     bool KeyExists(string hive, string view, string key) => GetValueNames(hive, view, key).Count > 0;
