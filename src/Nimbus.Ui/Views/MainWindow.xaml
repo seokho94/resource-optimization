@@ -264,7 +264,8 @@
                   </ItemsControl.ItemTemplate>
                 </ItemsControl>
                 <DataGrid Margin="0,12,0,0" ItemsSource="{Binding PreviewRows}" AutoGenerateColumns="False"
-                          IsReadOnly="True" HeadersVisibility="Column" CanUserAddRows="False">
+                          IsReadOnly="True" HeadersVisibility="Column" CanUserAddRows="False"
+                          AutomationProperties.Name="{Binding [Flow_PreviewTitle], Source={x:Static loc:LocalizationService.Instance}}">
                   <DataGrid.Columns>
                     <DataGridTextColumn Width="*" Binding="{Binding Name}"
                                         Header="{Binding [Flow_ColName], Source={x:Static loc:LocalizationService.Instance}}" />
