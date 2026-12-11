@@ -10,7 +10,7 @@
 | 테마 | 내장 Fluent 테마 `ThemeMode`(`App.xaml`·`MainWindow.xaml`, 전환은 `WpfThemeApplier`). 시스템 따름·라이트·다크. `ThemeMode`는 .NET 10에서 평가판 API라 `WPF0001`을 이 프로젝트에서만 끈다 |
 | 셸 | 왼쪽 내비게이션(`ListBox`, 240px) + 페이지 2개(홈·설정, 내용 없음). ui-ux.md 2.1의 첫 항목과 하단 고정 항목만 반영 |
 | 다국어 | `Resources/Strings.resx`(기본=ko), `Strings.ko-KR.resx`, `Strings.en-US.resx`. `LocalizationService`의 인덱서(`Item[]`) 바인딩으로 재시작 없이 전환 |
-| 접근성 | 창·내비게이션·항목·콤보 상자에 `AutomationProperties.Name`(리소스 바인딩). 장식용 글리프는 `AccessibilityView=Raw` |
+| 접근성 | 창·내비게이션·항목·콤보 상자에 `AutomationProperties.Name`(리소스 바인딩). 장식용 글리프는 템플릿 안 TextBlock이라 컨트롤 뷰에서 빠진다(WPF에는 `AccessibilityView`가 없음) |
 | 창 제목·앱 이름 | `App_Title` = Nimbus |
 | 단위 테스트 | `tests/Nimbus.Ui.Tests/LocalizationTests.cs` (언어 전환 후 문자열 변경, 변경 알림, 테마 적용, 키 누락 검사) |
 

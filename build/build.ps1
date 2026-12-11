@@ -75,7 +75,7 @@ try {
         if (Test-Path $results) { Remove-Item -LiteralPath $results -Recurse -Force }
         New-Item -ItemType Directory -Force -Path $results | Out-Null
         Invoke-Step 'test' {
-            dotnet test --solution $solution -c $Configuration --no-build --nologo `
+            dotnet test --solution $solution -c $Configuration --no-build `
                 --report-xunit-trx --results-directory $results
         }
         $trx = @(Get-ChildItem -LiteralPath $results -Recurse -Filter *.trx -ErrorAction SilentlyContinue)

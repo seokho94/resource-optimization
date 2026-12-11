@@ -21,11 +21,11 @@
              AutomationProperties.Name="{Binding [Nav_Label], Source={x:Static loc:LocalizationService.Instance}}">
       <ListBox.ItemTemplate>
         <DataTemplate>
+          <!-- 장식용 글리프: 템플릿 안 TextBlock은 WPF 컨트롤 뷰에 나오지 않는다(AccessibilityView는 WPF에 없음) -->
           <StackPanel Orientation="Horizontal" Margin="4,8"
                       AutomationProperties.Name="{Binding Title}">
             <TextBlock Text="{Binding Glyph}" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
-                       FontSize="20" Margin="0,0,12,0" VerticalAlignment="Center"
-                       AutomationProperties.AccessibilityView="Raw" />
+                       FontSize="20" Margin="0,0,12,0" VerticalAlignment="Center" />
             <TextBlock Text="{Binding Title}" FontSize="16" VerticalAlignment="Center" />
           </StackPanel>
         </DataTemplate>
