@@ -39,7 +39,7 @@ public static class L2Rules
         var segments = Segments.Split(normalized.Key!);
         foreach (var prefix in AllowedRegistryPrefixes)
         {
-            if (segments.Length > prefix.Length && Segments.StartsWith(segments, prefix))
+            if ((segments.Length > prefix.Length || (segments.Length == prefix.Length && IsExactKeyAllowed(prefix))) && Segments.StartsWith(segments, prefix))
             {
                 return true;
             }
@@ -47,6 +47,9 @@ public static class L2Rules
 
         return false;
     }
+
+    /// <summary>접두어 키 자체에 값을 쓰는 것을 허용하는 접두어. HttpAcceptLanguageOptOut(F-10)이 User Profile 키 바로 아래에 있다.</summary>
+    private static bool IsExactKeyAllowed(string[] prefix) => prefix[^1] == "User Profile";
 
     public static bool IsPersonalDataRoot(AllowedRootId root) => root is AllowedRootId.LocalAppData or AllowedRootId.RoamingAppData;
 }

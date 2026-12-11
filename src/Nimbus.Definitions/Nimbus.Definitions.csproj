@@ -8,5 +8,7 @@
   <ItemGroup>
     <!-- 로더가 쓰는 스키마는 data/schemas의 원본을 그대로 내장한다. -->
     <EmbeddedResource Include="..\..\data\schemas\cleanup-rules.schema.json" LogicalName="cleanup-rules.schema.json" />
+    <EmbeddedResource Include="..\..\data\schemas\registry-map.schema.json" LogicalName="registry-map.schema.json" />
+    <EmbeddedResource Include="..\..\data\definitions\registry-map.json" LogicalName="registry-map.json" />
   </ItemGroup>
 </Project>
