@@ -132,6 +132,9 @@
   <data name="Startup_Disable" xml:space="preserve"><value>끄기</value></data>
   <data name="Startup_Empty" xml:space="preserve"><value>표시할 시작 프로그램이 없습니다.</value></data>
   <data name="Startup_PublisherUnverified" xml:space="preserve"><value>확인 안 됨</value></data>
+  <data name="Startup_Recommend_keep" xml:space="preserve"><value>권장: 켜 두기</value></data>
+  <data name="Startup_Recommend_optional" xml:space="preserve"><value>권장: 안 쓰면 끄기</value></data>
+  <data name="Startup_Recommend_disable" xml:space="preserve"><value>권장: 끄기</value></data>
   <data name="Startup_Impact_High" xml:space="preserve"><value>높음</value></data>
   <data name="Startup_Impact_Medium" xml:space="preserve"><value>보통</value></data>
   <data name="Startup_Impact_Low" xml:space="preserve"><value>낮음</value></data>

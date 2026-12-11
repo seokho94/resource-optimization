@@ -10,5 +10,7 @@
     <EmbeddedResource Include="..\..\data\schemas\cleanup-rules.schema.json" LogicalName="cleanup-rules.schema.json" />
     <EmbeddedResource Include="..\..\data\schemas\registry-map.schema.json" LogicalName="registry-map.schema.json" />
     <EmbeddedResource Include="..\..\data\definitions\registry-map.json" LogicalName="registry-map.json" />
+    <EmbeddedResource Include="..\..\data\schemas\descriptions.schema.json" LogicalName="descriptions.schema.json" />
+    <EmbeddedResource Include="..\..\data\definitions\descriptions.json" LogicalName="descriptions.json" />
   </ItemGroup>
 </Project>

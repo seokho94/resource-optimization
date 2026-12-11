@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using System.Windows.Input;
+using Nimbus.Definitions;
 using Nimbus.Ui.Localization;
 using Nimbus.Ui.Services;
 
@@ -21,7 +22,7 @@ public enum StartupTab
 }
 
 /// <summary>S-08 목록 한 줄. 상태 변경은 <see cref="StartupAppsViewModel.ToggleAsync"/>로만 한다.</summary>
-public sealed class StartupEntryViewModel(StartupEntry entry, LocalizationService localization) : ObservableObject
+public sealed class StartupEntryViewModel(StartupEntry entry, LocalizationService localization, DescriptionMatchResult? description = null) : ObservableObject
 {
     private bool _isEnabled = entry.IsEnabled;
     private bool _isBusy;
@@ -41,6 +42,18 @@ public sealed class StartupEntryViewModel(StartupEntry entry, LocalizationServic
     public string PublisherText => string.IsNullOrWhiteSpace(Entry.Publisher) ? localization["Startup_PublisherUnverified"] : Entry.Publisher!;
 
     public string ImpactText => localization["Startup_Impact_" + Entry.Impact];
+
+    /// <summary>설명 DB(F-08)에서 찾은 항목. 미일치면 null.</summary>
+    public DescriptionMatchResult? Description { get; } = description;
+
+    public bool HasDescription => Description is not null;
+
+    /// <summary>현재 언어의 설명 문구. 미일치면 빈 문자열.</summary>
+    public string DescriptionText => Description is null
+        ? string.Empty
+        : (localization.Culture.TwoLetterISOLanguageName == "ko" ? Description.Entry.Text.Ko : Description.Entry.Text.En).Description;
+
+    public string RecommendationText => Description is null ? string.Empty : localization["Startup_Recommend_" + Description.Entry.Recommendation];
 
     public bool CanToggle => Entry.CanToggle && IsEnabled && !_isBusy;
 
@@ -68,6 +81,8 @@ public sealed class StartupEntryViewModel(StartupEntry entry, LocalizationServic
     {
         OnPropertyChanged(nameof(PublisherText));
         OnPropertyChanged(nameof(ImpactText));
+        OnPropertyChanged(nameof(DescriptionText));
+        OnPropertyChanged(nameof(RecommendationText));
     }
 }
 
@@ -79,16 +94,18 @@ public sealed class StartupAppsViewModel : ObservableObject
 {
     private readonly LocalizationService _localization;
     private readonly IStartupAppsService _service;
+    private readonly DescriptionMatcher _matcher;
     private readonly Stack<(StartupEntryViewModel Row, StartupUndoHandle Handle)> _undo = new();
     private StartupSort _sort = StartupSort.Impact;
     private StartupTab _tab = StartupTab.Apps;
     private bool _isBusy;
     private string? _message;
 
-    public StartupAppsViewModel(LocalizationService localization, IStartupAppsService service)
+    public StartupAppsViewModel(LocalizationService localization, IStartupAppsService service, DescriptionMatcher? matcher = null)
     {
         _localization = localization;
         _service = service;
+        _matcher = matcher ?? new DescriptionMatcher(DescriptionsLoader.BuiltinFile);
         RefreshCommand = new RelayCommand(() => _ = LoadAsync(), () => !IsBusy);
         UndoCommand = new RelayCommand(() => _ = UndoAsync(), () => CanUndo && !IsBusy);
         ToggleCommand = new RelayCommand<StartupEntryViewModel>(row => _ = ToggleAsync(row), row => row is { CanToggle: true } && !IsBusy);
@@ -172,7 +189,7 @@ public sealed class StartupAppsViewModel : ObservableObject
             _undo.Clear();
             Items.Clear();
             foreach (var e in entries)
-                Items.Add(new StartupEntryViewModel(e, _localization));
+                Items.Add(new StartupEntryViewModel(e, _localization, _matcher.Match(new DescriptionQuery(e.Path, e.Publisher))));
             ApplySort();
             SetMessage(null);
         }
