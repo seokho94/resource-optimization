@@ -30,6 +30,9 @@ public sealed class MemoryFileSystem : IFileSystemReader, IFileSystemWriter
     /// <summary>성공한 삭제 기록. 형식 "delete:root:relativePath".</summary>
     public List<string> WriteLog { get; } = [];
 
+    /// <summary>다른 페이크와 호출 순서를 함께 기록할 때 쓰는 목록("delete:루트:경로").</summary>
+    public List<string>? EventSink { get; set; }
+
     private static (string, string) Key(string root, string path) =>
         (root, path.Replace('/', '\\').TrimStart('\\').ToUpperInvariant());
 
@@ -109,6 +112,7 @@ public sealed class MemoryFileSystem : IFileSystemReader, IFileSystemWriter
         _faults.BeforeWrite();
         _nodes.Remove(key);
         WriteLog.Add($"delete:{allowedRootId}:{entry.RelativePath}");
+        EventSink?.Add($"delete:{allowedRootId}:{entry.RelativePath}");
         return DeleteResult.Deleted;
     }
 

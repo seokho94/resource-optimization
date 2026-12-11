@@ -43,6 +43,7 @@ public static class ModuleHostContexts
             TaskWriter = tasks,
             RecoveryFlags = artifacts,
             Artifacts = artifacts,
+            ToolRunner = new Nimbus.Platform.Windows.Info.WindowsExternalToolRunner(),
         };
     }
 

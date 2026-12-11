@@ -234,9 +234,9 @@ public class CleanupModuleTests
     }
 
     [Fact]
-    public async Task Machine_scope_rules_are_not_handled_by_the_user_module()
+    public async Task Machine_scope_rules_are_not_offered_to_the_scheduled_host()
     {
-        var env = new ModuleTestEnvironment();
+        var env = new ModuleTestEnvironment { Host = HostKind.Scheduled };
         env.Files.AddFile("WindowsTemp", "sys.tmp", 5, Old);
         var machine = Rule("temp.system", "F-02", "WindowsTemp", [""], new RuleFilters(168), scope: "machine");
         var module = new TempCleanupModule(() => Rules(machine));
@@ -524,14 +524,15 @@ public class CleanupModuleTests
     }
 
     [Fact]
-    public void Descriptors_are_valid_and_scoped_to_the_user()
+    public void Descriptors_are_valid_and_only_the_temp_module_also_runs_system_scope_in_the_elevated_host()
     {
         foreach (FileCleanupModuleBase module in new FileCleanupModuleBase[] { new TempCleanupModule(), new RecycleBinModule(), new BrowserCacheModule() })
         {
+            var isTemp = module is TempCleanupModule;
             Assert.Null(module.Descriptor.Validate());
-            Assert.Equal(ScopeSupport.User, module.Descriptor.Scopes);
+            Assert.Equal(isTemp ? ScopeSupport.Both : ScopeSupport.User, module.Descriptor.Scopes);
             Assert.Equal(RollbackKind.None, module.Descriptor.Rollback);
-            Assert.False(module.Descriptor.IsAllowedOn(HostKind.Elevated));
+            Assert.Equal(isTemp, module.Descriptor.IsAllowedOn(HostKind.Elevated));
         }
     }
 
