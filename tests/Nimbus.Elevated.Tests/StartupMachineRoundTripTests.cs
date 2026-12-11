@@ -97,7 +97,7 @@ public sealed class StartupMachineRoundTripTests : IDisposable
         Assert.True(rollback.Ok, rollback.ErrorMessage);
         Assert.Equal(Original, Approved("Contoso"));
         Assert.Equal(ItemState.RolledBack, Assert.Single(_store.ReadSession(_store.ListSessionFiles().First(f => Path.GetFileNameWithoutExtension(f) == "sys-1-m")).Items).State);
-        string rollbackId = rollback.Payload!.Value.GetString()!;
+        string rollbackId = rollback.Payload!.Value.Deserialize(NimbusJsonContext.Default.RollbackResultPayload)!.RollbackSessionId!;
         Assert.Contains(_store.ReadJournal(rollbackId).Records, r => r.Event == JournalEvent.RolledBack && r.ItemId == "i-0001");
     }
 
@@ -112,6 +112,9 @@ public sealed class StartupMachineRoundTripTests : IDisposable
 
         Assert.False(rollback.Ok);
         Assert.Equal(IpcErrorCode.RollbackFailed, rollback.ErrorCode);
+        RollbackResultPayload result = rollback.Payload!.Value.Deserialize(NimbusJsonContext.Default.RollbackResultPayload)!;
+        Assert.Equal(["i-0001"], result.ExternallyChangedItemIds);
+        Assert.Null(result.RollbackSessionId); // 외부 변경 항목은 롤백 대상에서 빠져 롤백 세션이 만들어지지 않는다.
         Assert.Equal(external, Approved("Contoso"));
     }
 

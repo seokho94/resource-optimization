@@ -78,3 +78,54 @@ public sealed record RollbackItemsPayload
     public required string SessionId { get; init; }
     public required IReadOnlyList<string> ItemIds { get; init; }
 }
+
+/// <summary>CreateRestorePoint 요청(F-21). 설명 문자열은 작업자가 만들며 경로를 받지 않는다. 생략하면 시도형(Attempt)이다.</summary>
+public sealed record CreateRestorePointPayload
+{
+    /// <summary>true면 필수형: 만들 수 없을 때 '없이 계속' 선택지가 없고 진행하지 않는다.</summary>
+    public required bool Mandatory { get; init; }
+}
+
+/// <summary>CreateRestorePoint 결과. 열거형 이름을 문자열로 담는다(RestorePointOutcomeKind·SkipReason·Choice).</summary>
+public sealed record RestorePointResultPayload
+{
+    public required string Kind { get; init; }
+    public required string SkipReason { get; init; }
+    public required IReadOnlyList<string> Choices { get; init; }
+    public required long SequenceNumber { get; init; }
+}
+
+/// <summary>EndRestorePoint 요청. 작업자가 만든 순번만 받아들인다.</summary>
+public sealed record EndRestorePointPayload
+{
+    public required long SequenceNumber { get; init; }
+}
+
+/// <summary>RollbackItems 결과. 외부에서 바뀐 항목은 롤백 대상에서 빠지고 여기에 표시된다(N12).</summary>
+public sealed record RollbackResultPayload
+{
+    /// <summary>롤백 세션 ID. 롤백할 항목이 하나도 남지 않았으면 null.</summary>
+    public string? RollbackSessionId { get; init; }
+    public required IReadOnlyList<string> ExternallyChangedItemIds { get; init; }
+}
+
+/// <summary>중단 세션 하나의 복구 제안. 자동 롤백하지 않는다.</summary>
+public sealed record RecoverySessionInfo
+{
+    public required string SessionId { get; init; }
+
+    /// <summary>항목별 판정(InterruptedItemStatus 이름)과 제안(RecoverySuggestion 이름).</summary>
+    public required IReadOnlyList<RecoveryItemInfo> Items { get; init; }
+}
+
+public sealed record RecoveryItemInfo
+{
+    public required string ItemId { get; init; }
+    public required string Status { get; init; }
+    public required string Suggestion { get; init; }
+}
+
+public sealed record ProcessRecoveryResultPayload
+{
+    public required IReadOnlyList<RecoverySessionInfo> Sessions { get; init; }
+}

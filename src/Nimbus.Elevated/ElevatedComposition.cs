@@ -23,6 +23,10 @@ public static class ElevatedComposition
             machineStore,
             appVersion);
 
+    /// <summary>중단 세션 복구 서비스(ProcessRecoveryFlags). 같은 시스템 범위 이력 저장소를 쓴다.</summary>
+    public static HistoryRecoveryService CreateRecoveryService(IRegistry registry, HistoryStore machineStore) =>
+        new(machineStore, sessionId => ModuleHostContexts.CreateMutation(HostKind.Elevated, ChangeScope.Machine, sessionId, registry));
+
     public static SessionRunnerBatchExecutor CreateExecutor(
         Func<string, MutationContext> contextFactory, PreviewContext preview, HistoryStore machineStore, string appVersion = "0.0.0")
     {
