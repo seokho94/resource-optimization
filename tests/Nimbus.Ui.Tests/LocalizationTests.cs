@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Resources;
 using Nimbus.Ui.Localization;
+using Nimbus.Ui.Services;
 using Nimbus.Ui.ViewModels;
 using Xunit;
 
@@ -22,7 +23,7 @@ public sealed class LocalizationTests
     {
         localization = new LocalizationService(Resources, culture);
         theme = new FakeThemeApplier();
-        return new ShellViewModel(localization, theme);
+        return new ShellViewModel(localization, theme, new MemorySettingsStore { Current = new UserSettings { OnboardingCompleted = true } });
     }
 
     [Fact]
@@ -45,7 +46,7 @@ public sealed class LocalizationTests
         var raised = new List<string?>();
         localization.PropertyChanged += (_, e) => raised.Add(e.PropertyName);
         var titleChanged = false;
-        shell.Navigation[1].PropertyChanged += (_, e) => titleChanged |= e.PropertyName == nameof(NavigationItemViewModel.Title);
+        shell.Navigation[0].PropertyChanged += (_, e) => titleChanged |= e.PropertyName == nameof(NavigationItemViewModel.Title);
 
         shell.SelectedLanguage = shell.Languages.Single(l => l.Culture.Equals(LocalizationService.English));
 
@@ -75,7 +76,7 @@ public sealed class LocalizationTests
     {
         var shell = CreateShell(LocalizationService.Korean, out _, out _);
         Assert.True(shell.IsHomeSelected);
-        shell.SelectedNavigation = shell.Navigation[1];
+        shell.SelectedFooterNavigation = shell.FooterNavigation[0];
         Assert.True(shell.IsSettingsSelected);
         Assert.False(shell.IsHomeSelected);
     }
