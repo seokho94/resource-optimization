@@ -47,4 +47,33 @@
   <data name="Privacy_NothingSent" xml:space="preserve"><value>This version sends no data at all. Never collected: file names and paths, user names, document contents.</value></data>
   <data name="Settings_Privacy" xml:space="preserve"><value>Privacy</value></data>
   <data name="Settings_ReplayOnboarding" xml:space="preserve"><value>Show the welcome guide again</value></data>
+  <data name="Home_ScanButton" xml:space="preserve"><value>Scan now</value></data>
+  <data name="Home_ScanHint" xml:space="preserve"><value>Finds what can be cleaned up. Nothing changes until you review and apply it.</value></data>
+  <data name="Home_Refresh" xml:space="preserve"><value>Refresh</value></data>
+  <data name="Home_Unknown" xml:space="preserve"><value>Unavailable</value></data>
+  <data name="Home_StatusTitle" xml:space="preserve"><value>System status</value></data>
+  <data name="Home_DiskLabel" xml:space="preserve"><value>Free disk space</value></data>
+  <data name="Home_DiskValue" xml:space="preserve"><value>{0} free of {1} ({2})</value></data>
+  <data name="Home_MemoryLabel" xml:space="preserve"><value>Memory</value></data>
+  <data name="Home_MemoryValue" xml:space="preserve"><value>{0} available of {1}</value></data>
+  <data name="Home_StartupLabel" xml:space="preserve"><value>Startup apps</value></data>
+  <data name="Home_StartupValue" xml:space="preserve"><value>{0} enabled</value></data>
+  <data name="Home_UptimeLabel" xml:space="preserve"><value>Uptime</value></data>
+  <data name="Home_UptimeValue" xml:space="preserve"><value>{0}d {1}h {2}m</value></data>
+  <data name="Home_StabilityTitle" xml:space="preserve"><value>Stability (last {0} days)</value></data>
+  <data name="Home_UnexpectedShutdownsLabel" xml:space="preserve"><value>Unexpected shutdowns</value></data>
+  <data name="Home_DiskErrorsLabel" xml:space="preserve"><value>Disk errors</value></data>
+  <data name="Home_AppCrashesLabel" xml:space="preserve"><value>App crashes</value></data>
+  <data name="Home_CountValue" xml:space="preserve"><value>{0}</value></data>
+  <data name="Home_LastResultTitle" xml:space="preserve"><value>Last cleanup result</value></data>
+  <data name="Home_LastResultNone" xml:space="preserve"><value>No cleanup has been run yet.</value></data>
+  <data name="Home_LastResultValue" xml:space="preserve"><value>{0} · {1} succeeded, {2} skipped, {3} failed or need attention</value></data>
+  <data name="Home_LastFreedValue" xml:space="preserve"><value>Space freed: {0}</value></data>
+  <data name="Home_RestoreTitle" xml:space="preserve"><value>Restore point</value></data>
+  <data name="Home_RestoreNone" xml:space="preserve"><value>No restore point on record.</value></data>
+  <data name="Home_RestoreCreated" xml:space="preserve"><value>Created before the last apply ({0})</value></data>
+  <data name="Home_RestoreReused" xml:space="preserve"><value>Reused a recent restore point ({0})</value></data>
+  <data name="Home_RestoreDisabled" xml:space="preserve"><value>System Protection is off, so none was created.</value></data>
+  <data name="Home_RestoreSkipped" xml:space="preserve"><value>Skipped by you.</value></data>
+  <data name="Home_RestoreFailed" xml:space="preserve"><value>Could not create a restore point.</value></data>
 </root>

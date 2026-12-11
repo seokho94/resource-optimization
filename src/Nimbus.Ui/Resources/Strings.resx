@@ -47,4 +47,33 @@
   <data name="Privacy_NothingSent" xml:space="preserve"><value>현재 버전은 어떤 데이터도 전송하지 않습니다. 수집하지 않는 항목: 파일 이름·경로, 사용자 이름, 문서 내용.</value></data>
   <data name="Settings_Privacy" xml:space="preserve"><value>개인정보</value></data>
   <data name="Settings_ReplayOnboarding" xml:space="preserve"><value>시작 안내 다시 보기</value></data>
+  <data name="Home_ScanButton" xml:space="preserve"><value>지금 스캔</value></data>
+  <data name="Home_ScanHint" xml:space="preserve"><value>버튼을 누르면 정리할 수 있는 항목을 찾습니다. 아무것도 바꾸지 않고, 적용 전에 미리 보여 드립니다.</value></data>
+  <data name="Home_Refresh" xml:space="preserve"><value>새로 고침</value></data>
+  <data name="Home_Unknown" xml:space="preserve"><value>확인할 수 없음</value></data>
+  <data name="Home_StatusTitle" xml:space="preserve"><value>시스템 상태</value></data>
+  <data name="Home_DiskLabel" xml:space="preserve"><value>디스크 여유 공간</value></data>
+  <data name="Home_DiskValue" xml:space="preserve"><value>{0} 남음 / 전체 {1} ({2})</value></data>
+  <data name="Home_MemoryLabel" xml:space="preserve"><value>메모리</value></data>
+  <data name="Home_MemoryValue" xml:space="preserve"><value>사용 가능 {0} / 전체 {1}</value></data>
+  <data name="Home_StartupLabel" xml:space="preserve"><value>시작 프로그램</value></data>
+  <data name="Home_StartupValue" xml:space="preserve"><value>{0}개 사용 중</value></data>
+  <data name="Home_UptimeLabel" xml:space="preserve"><value>가동 시간</value></data>
+  <data name="Home_UptimeValue" xml:space="preserve"><value>{0}일 {1}시간 {2}분</value></data>
+  <data name="Home_StabilityTitle" xml:space="preserve"><value>안정성 (최근 {0}일)</value></data>
+  <data name="Home_UnexpectedShutdownsLabel" xml:space="preserve"><value>예기치 않은 종료</value></data>
+  <data name="Home_DiskErrorsLabel" xml:space="preserve"><value>디스크 오류</value></data>
+  <data name="Home_AppCrashesLabel" xml:space="preserve"><value>앱 충돌</value></data>
+  <data name="Home_CountValue" xml:space="preserve"><value>{0}건</value></data>
+  <data name="Home_LastResultTitle" xml:space="preserve"><value>최근 정리 결과</value></data>
+  <data name="Home_LastResultNone" xml:space="preserve"><value>아직 정리한 기록이 없습니다.</value></data>
+  <data name="Home_LastResultValue" xml:space="preserve"><value>{0} · 성공 {1}건, 건너뜀 {2}건, 실패·확인 필요 {3}건</value></data>
+  <data name="Home_LastFreedValue" xml:space="preserve"><value>확보한 공간: {0}</value></data>
+  <data name="Home_RestoreTitle" xml:space="preserve"><value>복원 지점</value></data>
+  <data name="Home_RestoreNone" xml:space="preserve"><value>복원 지점 기록이 없습니다.</value></data>
+  <data name="Home_RestoreCreated" xml:space="preserve"><value>마지막 적용 전에 만들었습니다 ({0})</value></data>
+  <data name="Home_RestoreReused" xml:space="preserve"><value>최근 만든 복원 지점을 사용했습니다 ({0})</value></data>
+  <data name="Home_RestoreDisabled" xml:space="preserve"><value>시스템 보호가 꺼져 있어 만들 수 없었습니다.</value></data>
+  <data name="Home_RestoreSkipped" xml:space="preserve"><value>사용자가 건너뛰었습니다.</value></data>
+  <data name="Home_RestoreFailed" xml:space="preserve"><value>복원 지점을 만들지 못했습니다.</value></data>
 </root>

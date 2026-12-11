@@ -114,10 +114,84 @@
         </Border>
 
         <Grid Grid.Row="2" Margin="0,16,0,0">
-          <!-- 홈 -->
-          <TextBlock FontSize="16" TextWrapping="Wrap"
-                     Visibility="{Binding IsHomeSelected, Converter={StaticResource BoolToVisibility}}"
-                     Text="{Binding [Home_Placeholder], Source={x:Static loc:LocalizationService.Instance}}" />
+          <!-- 홈: 원클릭 스캔 + 상태 카드(S-02). 결제 유도 없음(UX-6) -->
+          <ScrollViewer VerticalScrollBarVisibility="Auto"
+                        Visibility="{Binding IsHomeSelected, Converter={StaticResource BoolToVisibility}}">
+            <StackPanel DataContext="{Binding Home}">
+              <StackPanel Orientation="Horizontal">
+                <Button MinWidth="160" MinHeight="48" FontSize="18" Command="{Binding StartScanCommand}"
+                        Content="{Binding [Home_ScanButton], Source={x:Static loc:LocalizationService.Instance}}" />
+                <Button Margin="12,0,0,0" MinHeight="48" Padding="16,0" FontSize="16" Command="{Binding RefreshCommand}"
+                        Content="{Binding [Home_Refresh], Source={x:Static loc:LocalizationService.Instance}}" />
+              </StackPanel>
+              <TextBlock Margin="0,8,0,16" FontSize="14" TextWrapping="Wrap"
+                         Text="{Binding [Home_ScanHint], Source={x:Static loc:LocalizationService.Instance}}" />
+
+              <Border Padding="16" Margin="0,0,0,12" BorderThickness="1"
+                      BorderBrush="{DynamicResource {x:Static SystemColors.ControlDarkBrushKey}}"
+                      AutomationProperties.Name="{Binding [Home_StatusTitle], Source={x:Static loc:LocalizationService.Instance}}">
+                <StackPanel>
+                  <TextBlock FontSize="18" FontWeight="SemiBold"
+                             Text="{Binding [Home_StatusTitle], Source={x:Static loc:LocalizationService.Instance}}" />
+                  <TextBlock Margin="0,8,0,0" FontSize="14"
+                             Text="{Binding [Home_DiskLabel], Source={x:Static loc:LocalizationService.Instance}}" />
+                  <TextBlock FontSize="16" Text="{Binding DiskText}" />
+                  <ProgressBar Margin="0,4,0,0" Height="8" Maximum="100" Value="{Binding DiskUsedPercent, Mode=OneWay}"
+                               AutomationProperties.Name="{Binding DiskText}" />
+                  <TextBlock Margin="0,8,0,0" FontSize="14"
+                             Text="{Binding [Home_MemoryLabel], Source={x:Static loc:LocalizationService.Instance}}" />
+                  <TextBlock FontSize="16" Text="{Binding MemoryText}" />
+                  <ProgressBar Margin="0,4,0,0" Height="8" Maximum="100" Value="{Binding MemoryUsedPercent, Mode=OneWay}"
+                               AutomationProperties.Name="{Binding MemoryText}" />
+                  <TextBlock Margin="0,8,0,0" FontSize="14"
+                             Text="{Binding [Home_StartupLabel], Source={x:Static loc:LocalizationService.Instance}}" />
+                  <TextBlock FontSize="16" Text="{Binding StartupText}" />
+                  <TextBlock Margin="0,8,0,0" FontSize="14"
+                             Text="{Binding [Home_UptimeLabel], Source={x:Static loc:LocalizationService.Instance}}" />
+                  <TextBlock FontSize="16" Text="{Binding UptimeText}" />
+                </StackPanel>
+              </Border>
+
+              <Border Padding="16" Margin="0,0,0,12" BorderThickness="1"
+                      BorderBrush="{DynamicResource {x:Static SystemColors.ControlDarkBrushKey}}"
+                      AutomationProperties.Name="{Binding StabilityTitle}">
+                <StackPanel>
+                  <TextBlock FontSize="18" FontWeight="SemiBold" Text="{Binding StabilityTitle}" />
+                  <TextBlock Margin="0,8,0,0" FontSize="14"
+                             Text="{Binding [Home_UnexpectedShutdownsLabel], Source={x:Static loc:LocalizationService.Instance}}" />
+                  <TextBlock FontSize="16" Text="{Binding UnexpectedShutdownsText}" />
+                  <TextBlock Margin="0,8,0,0" FontSize="14"
+                             Text="{Binding [Home_DiskErrorsLabel], Source={x:Static loc:LocalizationService.Instance}}" />
+                  <TextBlock FontSize="16" Text="{Binding DiskErrorsText}" />
+                  <TextBlock Margin="0,8,0,0" FontSize="14"
+                             Text="{Binding [Home_AppCrashesLabel], Source={x:Static loc:LocalizationService.Instance}}" />
+                  <TextBlock FontSize="16" Text="{Binding AppCrashesText}" />
+                </StackPanel>
+              </Border>
+
+              <Border Padding="16" Margin="0,0,0,12" BorderThickness="1"
+                      BorderBrush="{DynamicResource {x:Static SystemColors.ControlDarkBrushKey}}"
+                      AutomationProperties.Name="{Binding [Home_LastResultTitle], Source={x:Static loc:LocalizationService.Instance}}">
+                <StackPanel>
+                  <TextBlock FontSize="18" FontWeight="SemiBold"
+                             Text="{Binding [Home_LastResultTitle], Source={x:Static loc:LocalizationService.Instance}}" />
+                  <TextBlock Margin="0,8,0,0" FontSize="16" TextWrapping="Wrap" Text="{Binding LastResultText}" />
+                  <TextBlock FontSize="16" TextWrapping="Wrap" Text="{Binding LastFreedText}"
+                             Visibility="{Binding HasLastFreed, Converter={StaticResource BoolToVisibility}}" />
+                </StackPanel>
+              </Border>
+
+              <Border Padding="16" BorderThickness="1"
+                      BorderBrush="{DynamicResource {x:Static SystemColors.ControlDarkBrushKey}}"
+                      AutomationProperties.Name="{Binding [Home_RestoreTitle], Source={x:Static loc:LocalizationService.Instance}}">
+                <StackPanel>
+                  <TextBlock FontSize="18" FontWeight="SemiBold"
+                             Text="{Binding [Home_RestoreTitle], Source={x:Static loc:LocalizationService.Instance}}" />
+                  <TextBlock Margin="0,8,0,0" FontSize="16" TextWrapping="Wrap" Text="{Binding RestorePointText}" />
+                </StackPanel>
+              </Border>
+            </StackPanel>
+          </ScrollViewer>
 
           <!-- 아직 구현되지 않은 페이지 -->
           <TextBlock FontSize="16" TextWrapping="Wrap"
