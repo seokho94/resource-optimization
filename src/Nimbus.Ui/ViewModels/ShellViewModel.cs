@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.Globalization;
 using System.Windows.Input;
+using Nimbus.Modules.AppUpdate;
 using Nimbus.Ui.Localization;
 using Nimbus.Ui.Services;
 using Nimbus.Ui.Services.Orchestration;
@@ -40,7 +41,9 @@ public sealed class ShellViewModel : ObservableObject
         INavigationService? navigation = null,
         Func<ShellViewModel, HomeViewModel>? homeFactory = null,
         Func<ShellViewModel, ScanFlowViewModel>? scanFlowFactory = null,
-        Func<ShellViewModel, CleanupViewModel>? cleanupFactory = null)
+        Func<ShellViewModel, CleanupViewModel>? cleanupFactory = null,
+        Func<ShellViewModel, PrivacyViewModel>? privacyFactory = null,
+        Func<ShellViewModel, UpdatesViewModel>? updatesFactory = null)
     {
         _localization = localization;
         _themeApplier = themeApplier;
@@ -88,9 +91,18 @@ public sealed class ShellViewModel : ObservableObject
         ScanFlow = scanFlowFactory?.Invoke(this)
             ?? new ScanFlowViewModel(localization, new EmptyModuleOrchestrator(), new EmptyHomeStatusSource());
         Cleanup = cleanupFactory?.Invoke(this) ?? new CleanupViewModel(localization, new EmptyModuleOrchestrator());
+        Privacy = privacyFactory?.Invoke(this) ?? new PrivacyViewModel(localization, new EmptyModuleOrchestrator(), new NoRollbackService());
+        Updates = updatesFactory?.Invoke(this)
+            ?? new UpdatesViewModel(localization, new AppUpdateGuide(new UnavailableWinGetCatalog()), new WpfClipboardService(), new ShellLinkLauncher());
         Home = homeFactory?.Invoke(this) ?? new HomeViewModel(localization, new EmptyHomeStatusSource(), StartScanFlow);
         _navigation.Navigate(PageId.Home);
     }
+
+    /// <summary>S-09 프라이버시.</summary>
+    public PrivacyViewModel Privacy { get; }
+
+    /// <summary>S-10 앱 업데이트 안내.</summary>
+    public UpdatesViewModel Updates { get; }
 
     /// <summary>S-07 정리 모듈별 상세(공간 정리).</summary>
     public CleanupViewModel Cleanup { get; }
@@ -157,10 +169,14 @@ public sealed class ShellViewModel : ObservableObject
 
     public bool IsSettingsSelected => CurrentPage == PageId.Settings;
 
-    /// <summary>아직 구현되지 않은 페이지(정리·시작 프로그램·프라이버시·앱 업데이트·변경 기록)의 공통 자리 표시.</summary>
-    public bool IsPlaceholderPage => CurrentPage is not (PageId.Home or PageId.Settings or PageId.Scan or PageId.Cleanup);
+    /// <summary>아직 구현되지 않은 페이지(시작 프로그램·변경 기록)의 공통 자리 표시.</summary>
+    public bool IsPlaceholderPage => CurrentPage is not (PageId.Home or PageId.Settings or PageId.Scan or PageId.Cleanup or PageId.Privacy or PageId.Updates);
 
     public bool IsCleanupPage => CurrentPage == PageId.Cleanup;
+
+    public bool IsPrivacyPage => CurrentPage == PageId.Privacy;
+
+    public bool IsUpdatesPage => CurrentPage == PageId.Updates;
 
     public bool IsScanPage => CurrentPage == PageId.Scan;
 
@@ -319,6 +335,14 @@ public sealed class ShellViewModel : ObservableObject
         {
             _ = Cleanup.LoadAsync();
         }
+        else if (page == PageId.Privacy)
+        {
+            _ = Privacy.LoadAsync();
+        }
+        else if (page == PageId.Updates)
+        {
+            _ = Updates.LoadAsync();
+        }
     }
 
     private void RaiseNavigationChanged()
@@ -331,6 +355,8 @@ public sealed class ShellViewModel : ObservableObject
         OnPropertyChanged(nameof(IsPlaceholderPage));
         OnPropertyChanged(nameof(IsScanPage));
         OnPropertyChanged(nameof(IsCleanupPage));
+        OnPropertyChanged(nameof(IsPrivacyPage));
+        OnPropertyChanged(nameof(IsUpdatesPage));
         OnPropertyChanged(nameof(CurrentTitle));
     }
 
