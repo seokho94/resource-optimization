@@ -2,6 +2,9 @@
   <PropertyGroup>
   </PropertyGroup>
   <ItemGroup>
+    <InternalsVisibleTo Include="Nimbus.Modules.Tests" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\..\Nimbus.Core\Nimbus.Core.csproj" />
     <ProjectReference Include="..\..\Nimbus.Platform.Windows\Nimbus.Platform.Windows.csproj" />
     <ProjectReference Include="..\..\Nimbus.Engine\Nimbus.Engine.csproj" />

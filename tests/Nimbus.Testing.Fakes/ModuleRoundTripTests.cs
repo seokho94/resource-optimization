@@ -99,10 +99,9 @@ public abstract class ModuleRoundTripTests<TModule> where TModule : IOptimizatio
         }
 
         // Rollback은 적용의 역순으로 한다. 끝나면 처음과 같아야 한다.
-        var n = 0;
         foreach (var (change, before) in Enumerable.Reverse(backups))
         {
-            var token = new RollbackToken(env.SessionId, change.ItemId, module.Id, change.Scope, $"t{n++}",
+            var token = new RollbackToken(env.SessionId, change.ItemId, module.Id, change.Scope, TargetKeys.Of(change.Target),
                 before.Sha256, change.Rollback, env.Clock.UtcNow);
             var request = new RollbackRequest(token, before, observed[change.ItemId], ConflictResolution.StopOnConflict, "rb-1");
             var rb = await module.RollbackAsync(request, mutCtx, ct);

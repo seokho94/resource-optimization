@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- 개발 확인용 명령줄 도구(배포 대상 아님). Debug 빌드에서 빌드 출력 폴더의 상승 작업자에 UI 역할로 연결한다. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Nimbus.Core\Nimbus.Core.csproj" />
+    <ProjectReference Include="..\..\src\Nimbus.Engine\Nimbus.Engine.csproj" />
+    <ProjectReference Include="..\..\src\Nimbus.Storage\Nimbus.Storage.csproj" />
+    <ProjectReference Include="..\..\src\Nimbus.Ipc\Nimbus.Ipc.csproj" />
+    <ProjectReference Include="..\..\src\Nimbus.Platform.Windows\Nimbus.Platform.Windows.csproj" />
+    <ProjectReference Include="..\..\src\Modules\Nimbus.Modules.Startup\Nimbus.Modules.Startup.csproj" />
+    <!-- 작업자를 같은 빌드에서 만들어 둔다(실행 파일만 필요하므로 어셈블리는 참조하지 않는다). -->
+    <ProjectReference Include="..\..\src\Nimbus.Elevated\Nimbus.Elevated.csproj" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- UI 프로젝트(WPF)를 참조하지 않고 UAC 실행기 소스만 같이 컴파일한다. -->
+    <Compile Include="..\..\src\Nimbus.Ui\Services\ElevationLauncher.cs" Link="Shared\ElevationLauncher.cs" />
+    <Compile Include="..\..\src\Nimbus.Ui\Services\ElevationLauncherFactory.cs" Link="Shared\ElevationLauncherFactory.cs" />
+  </ItemGroup>
+</Project>

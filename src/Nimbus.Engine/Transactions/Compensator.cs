@@ -73,6 +73,5 @@ public static class Compensator
         return module.RollbackAsync(request, ctx, ct);
     }
 
-    private static string TargetKey(TargetRef t) =>
-        string.Join('|', t.Type, t.Hive, t.View, t.Key, t.ValueName, t.ServiceName, t.TaskPath, t.PackageId);
+    private static string TargetKey(TargetRef t) => TargetKeys.Of(t);
 }

@@ -50,6 +50,9 @@ public sealed record RegValue(bool Exists, string? Kind, byte[]? Bytes);
 public interface IRegistryReader
 {
     RegValue GetValue(string hive, string view, string key, string name);
+
+    /// <summary>키 바로 아래 값 이름 목록(기본값 제외, 키가 없으면 빈 목록).</summary>
+    IReadOnlyList<string> GetValueNames(string hive, string view, string key);
 }
 
 public interface IRegistryWriter

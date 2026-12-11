@@ -49,6 +49,79 @@ UAC 화면과 프로세스 수명은 자동 테스트로 확인할 수 없어 �
 - [ ] UI가 연결하지 않으면 60초 뒤 작업자가 종료된다.
 - [ ] 같은 파이프에 두 번째 클라이언트(다른 프로세스)가 연결되지 않는다.
 
+## 6. F-06 시작 프로그램 왕복(UAC → 파이프 → 변경 → 롤백)
+
+`tools\Nimbus.DevCli`로 시스템 범위(HKLM) StartupApproved 변경과 롤백을 실기에서 확인한다. 설계 근거: modules.md 3.2절, architecture.md 4절.
+Debug 구성 전용이다(작업자가 빌드 출력 폴더 `artifacts\`의 DevCli를 UI 역할로 받아들인다). 이 절의 모든 값은 이름이 `NimbusDevDummy.`로 시작하는 더미 Run 값이며, 다른 시작 프로그램은 읽지도 바꾸지도 않는다.
+
+### 6.1 준비
+
+1. `dotnet build Nimbus.slnx`로 DevCli와 `Nimbus.Elevated.exe`를 함께 빌드한다(DevCli가 작업자를 같은 빌드에 포함한다).
+2. DevCli 실행 파일: `artifacts\bin\Nimbus.DevCli\debug\Nimbus.DevCli.exe` (아래에서는 `devcli`로 줄여 쓴다).
+3. **관리자 권한으로 연 터미널**에서 HKLM 더미 값을 만든다. 이름은 매번 새로 정한다.
+
+   ```powershell
+   devcli startup seed-machine --name NimbusDevDummy.manual1
+   ```
+
+   `HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Run`에 더미 Run 값이, `...\Explorer\StartupApproved\Run`에 사용 상태 값 `06000000AABBCCDD01020304`가 만들어진다(시각 자리를 일부러 비표준 값으로 둔 12바이트).
+
+### 6.2 시스템 범위 왕복
+
+**일반(상승하지 않은) 터미널**에서 실행한다. UAC는 DevCli가 띄운다.
+
+```powershell
+devcli startup roundtrip --scope machine --name NimbusDevDummy.manual1
+```
+
+- [ ] `[2]` 단계에서 UAC 동의 화면이 1회 뜬다. [예]를 누른다.
+- [ ] `[3]` 파이프 연결 후 작업자 PID가 출력되고 `상승 확인 예`가 나온다.
+- [ ] `[4]` 변경 성공. 승인 값이 `03000000` + 시각 8바이트로 바뀐다(첫 바이트 홀수 = 사용 안 함).
+- [ ] 같은 시점에 작업 관리자 > 시작 앱에서 더미 항목이 "사용 안 함"으로 보이지 않아도 정상이다(파일이 없는 더미라 목록에 안 뜰 수 있다). 판정은 레지스트리 바이트로 한다.
+- [ ] `[5]` 롤백 성공. 승인 값이 `06000000AABBCCDD01020304`로 돌아온다.
+- [ ] 마지막 줄이 `PASS: 원래 바이트와 같습니다.`이고 종료 코드가 0이다.
+- [ ] 작업 관리자에 `Nimbus.Elevated.exe`가 남아 있지 않다(DevCli 종료 후 작업자도 종료).
+
+### 6.3 세션 JSON·저널 확인
+
+`[6]`에 출력된 세션 ID로 **관리자 터미널**에서 확인한다(시스템 범위 이력 폴더는 관리자만 읽을 수 있다).
+
+```powershell
+$id = '<출력된 세션 ID>'
+Get-ChildItem "$env:ProgramData\Nimbus\history\sessions" -Recurse -Filter "$id.json" | Get-Content
+Get-Content "$env:ProgramData\Nimbus\history\journal\$id.jsonl"
+```
+
+- [ ] 세션 JSON: `scope`가 `machine`, 항목 1건(`moduleId` `F-06`, `state` `rolledBack`, `requiredPrivilege` `admin`), `before`·`after`에 base64 바이트가 있다.
+- [ ] 저널: `sessionStarted` → `prepared` → `applied` → `verified` → `sessionEnded` 순서다.
+- [ ] 롤백 세션 JSON(`kind` `rollback`, `rollbackOf`가 위 세션 ID)과 저널(`rolledBack`)이 따로 있다.
+- [ ] `%ProgramData%\Nimbus\history` 폴더 ACL이 SYSTEM·Administrators만 허용한다(`icacls`).
+
+### 6.4 UAC 취소·실패 경로
+
+- [ ] 6.2를 다시 실행하고 UAC에서 [아니요]를 누르면 `FAIL: 상승 작업자를 시작하지 못했습니다: UserCancelled ... Win32 1223`이 나오고 종료 코드가 1이다. HKLM 승인 값은 원래대로다.
+- [ ] `--name`이 `NimbusDevDummy.`로 시작하지 않으면 시작하기 전에 거부한다.
+- [ ] HKLM 더미 Run 값이 없는 이름이면 UAC를 띄우기 전에 `seed-machine`을 먼저 하라는 메시지로 끝난다.
+
+### 6.5 사용자 범위 왕복과 정리
+
+사용자 범위는 UAC 없이 DevCli 프로세스 안에서 처리된다(HKCU 더미 값을 만들고 끝나면 지운다).
+
+```powershell
+devcli startup roundtrip --scope user
+```
+
+- [ ] `[2]` Verified, `[3]` RolledBack, `PASS`가 출력되고 `[5]`에서 더미 값을 지운다.
+- [ ] 출력된 세션 JSON·저널 경로(`%LocalAppData%\Nimbus\history\...`)에 파일이 있다. 확인 후 지워도 된다.
+
+끝나면 **관리자 터미널**에서 HKLM 더미 값을 지운다.
+
+```powershell
+devcli startup cleanup-machine --name NimbusDevDummy.manual1
+```
+
+- [ ] `HKLM\...\Run`과 `...\StartupApproved\Run`에서 `NimbusDevDummy.*` 값이 남아 있지 않다.
+
 ## 결과
 
 - 통과 / 실패 / 보류:

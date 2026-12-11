@@ -22,6 +22,7 @@ namespace Nimbus.Core.Serialization;
 [JsonSerializable(typeof(RollbackItemsPayload))]
 [JsonSerializable(typeof(SessionRecord))]
 [JsonSerializable(typeof(JournalRecord))]
+[JsonSerializable(typeof(string))]
 public partial class NimbusJsonContext : JsonSerializerContext
 {
 }

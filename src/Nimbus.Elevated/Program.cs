@@ -4,6 +4,9 @@ using Nimbus.Elevated;
 using Nimbus.Engine.Abstractions;
 using Nimbus.Engine.Registry;
 using Nimbus.Platform.Windows.Info;
+using Nimbus.Platform.Windows.Registry;
+using Nimbus.Platform.Windows.Trust;
+using Nimbus.Storage;
 
 // DLL 탐색 제한(architecture.md 3.1): 시스템 폴더에서만 DLL을 읽는다. 다른 코드가 실행되기 전에 호출한다.
 const uint LoadLibrarySearchSystem32 = 0x00000800;
@@ -11,14 +14,19 @@ NativeMethods.SetDefaultDllDirectories(LoadLibrarySearchSystem32);
 
 // 모듈 카탈로그(소스 생성기 산출물)는 모듈 어셈블리가 구현되면 여기에 인자로 추가한다.
 // 등록은 컴파일 시점에 끝나므로 상승 프로세스는 리플렉션으로 모듈을 찾지 않는다(AD-2).
-ModuleRegistry registry = ModuleRegistry.Create(HostKind.Elevated);
+ModuleRegistry registry = ElevatedComposition.CreateModuleRegistry();
 
 var inspector = new WindowsProcessInspector();
+var executor = ElevatedComposition.CreateExecutor(
+    new WindowsRegistry(),
+    HistoryStore.CreateMachineScope(new AdminOnlyHistoryProvisioner()),
+    typeof(ElevatedHost).Assembly.GetName().Version?.ToString() ?? "0.0.0");
 var host = new ElevatedHost(
     ElevatedHost.CreateDefaultVerifier(inspector),
     inspector,
     registry,
-    new UnavailableBatchExecutor())
+    executor,
+    executor)
 {
     Log = ElevatedLog.Write,
 };
