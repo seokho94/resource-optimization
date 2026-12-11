@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Nimbus.Modules.Tests" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\Nimbus.Core\Nimbus.Core.csproj" />
+  </ItemGroup>
+</Project>
