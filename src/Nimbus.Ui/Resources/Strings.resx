@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="App_Title" xml:space="preserve"><value>Nimbus</value></data>
+  <data name="Nav_Home" xml:space="preserve"><value>홈</value></data>
+  <data name="Nav_Settings" xml:space="preserve"><value>설정</value></data>
+  <data name="Nav_Label" xml:space="preserve"><value>주 메뉴</value></data>
+  <data name="Home_Title" xml:space="preserve"><value>홈</value></data>
+  <data name="Home_Placeholder" xml:space="preserve"><value>홈 화면은 이후 단계에서 구현됩니다.</value></data>
+  <data name="Settings_Title" xml:space="preserve"><value>설정</value></data>
+  <data name="Settings_Placeholder" xml:space="preserve"><value>설정 항목은 이후 단계에서 구현됩니다.</value></data>
+  <data name="Settings_Language" xml:space="preserve"><value>언어</value></data>
+  <data name="Settings_Theme" xml:space="preserve"><value>테마</value></data>
+  <data name="Theme_System" xml:space="preserve"><value>시스템 설정 따름</value></data>
+  <data name="Theme_Light" xml:space="preserve"><value>라이트</value></data>
+  <data name="Theme_Dark" xml:space="preserve"><value>다크</value></data>
+  <data name="Language_Korean" xml:space="preserve"><value>한국어</value></data>
+  <data name="Language_English" xml:space="preserve"><value>English</value></data>
+</root>

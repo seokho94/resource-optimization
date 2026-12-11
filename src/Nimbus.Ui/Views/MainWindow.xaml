@@ -1,0 +1,67 @@
+<Window x:Class="Nimbus.Ui.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:loc="clr-namespace:Nimbus.Ui.Localization"
+        Title="{Binding [App_Title], Source={x:Static loc:LocalizationService.Instance}}"
+        AutomationProperties.Name="{Binding [App_Title], Source={x:Static loc:LocalizationService.Instance}}"
+        Width="1280" Height="720" MinWidth="1000" MinHeight="600"
+        ThemeMode="System">
+  <Window.Resources>
+    <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
+  </Window.Resources>
+  <Grid>
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="240" />
+      <ColumnDefinition Width="*" />
+    </Grid.ColumnDefinitions>
+
+    <ListBox Grid.Column="0" Margin="8" BorderThickness="0"
+             ItemsSource="{Binding Navigation}"
+             SelectedItem="{Binding SelectedNavigation}"
+             AutomationProperties.Name="{Binding [Nav_Label], Source={x:Static loc:LocalizationService.Instance}}">
+      <ListBox.ItemTemplate>
+        <DataTemplate>
+          <StackPanel Orientation="Horizontal" Margin="4,8"
+                      AutomationProperties.Name="{Binding Title}">
+            <TextBlock Text="{Binding Glyph}" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                       FontSize="20" Margin="0,0,12,0" VerticalAlignment="Center"
+                       AutomationProperties.AccessibilityView="Raw" />
+            <TextBlock Text="{Binding Title}" FontSize="16" VerticalAlignment="Center" />
+          </StackPanel>
+        </DataTemplate>
+      </ListBox.ItemTemplate>
+    </ListBox>
+
+    <!-- 홈 페이지(빈 페이지) -->
+    <StackPanel Grid.Column="1" Margin="36,24"
+                Visibility="{Binding IsHomeSelected, Converter={StaticResource BoolToVisibility}}">
+      <TextBlock FontSize="28" FontWeight="SemiBold"
+                 Text="{Binding [Home_Title], Source={x:Static loc:LocalizationService.Instance}}" />
+      <TextBlock Margin="0,12,0,0" FontSize="16"
+                 Text="{Binding [Home_Placeholder], Source={x:Static loc:LocalizationService.Instance}}" />
+    </StackPanel>
+
+    <!-- 설정 페이지(언어·테마 선택만) -->
+    <StackPanel Grid.Column="1" Margin="36,24"
+                Visibility="{Binding IsSettingsSelected, Converter={StaticResource BoolToVisibility}}">
+      <TextBlock FontSize="28" FontWeight="SemiBold"
+                 Text="{Binding [Settings_Title], Source={x:Static loc:LocalizationService.Instance}}" />
+      <TextBlock Margin="0,12,0,0" FontSize="16"
+                 Text="{Binding [Settings_Placeholder], Source={x:Static loc:LocalizationService.Instance}}" />
+
+      <TextBlock Margin="0,24,0,4" FontSize="16"
+                 Text="{Binding [Settings_Language], Source={x:Static loc:LocalizationService.Instance}}" />
+      <ComboBox Width="260" HorizontalAlignment="Left"
+                ItemsSource="{Binding Languages}" SelectedItem="{Binding SelectedLanguage}"
+                DisplayMemberPath="DisplayName"
+                AutomationProperties.Name="{Binding [Settings_Language], Source={x:Static loc:LocalizationService.Instance}}" />
+
+      <TextBlock Margin="0,16,0,4" FontSize="16"
+                 Text="{Binding [Settings_Theme], Source={x:Static loc:LocalizationService.Instance}}" />
+      <ComboBox Width="260" HorizontalAlignment="Left"
+                ItemsSource="{Binding Themes}" SelectedItem="{Binding SelectedTheme}"
+                DisplayMemberPath="DisplayName"
+                AutomationProperties.Name="{Binding [Settings_Theme], Source={x:Static loc:LocalizationService.Instance}}" />
+    </StackPanel>
+  </Grid>
+</Window>
