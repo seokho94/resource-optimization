@@ -36,7 +36,8 @@ public sealed class ShellViewModel : ObservableObject
         LocalizationService localization,
         IThemeApplier themeApplier,
         IUserSettingsStore settingsStore,
-        INavigationService? navigation = null)
+        INavigationService? navigation = null,
+        Func<ShellViewModel, HomeViewModel>? homeFactory = null)
     {
         _localization = localization;
         _themeApplier = themeApplier;
@@ -81,8 +82,12 @@ public sealed class ShellViewModel : ObservableObject
         _settings = settingsStore.Load();
         _consent = _settings.TelemetryConsent;
         _isOnboardingVisible = !_settings.OnboardingCompleted;
+        Home = homeFactory?.Invoke(this) ?? new HomeViewModel(localization, new EmptyHomeStatusSource(), () => _navigation.Navigate(PageId.Cleanup));
         _navigation.Navigate(PageId.Home);
     }
+
+    /// <summary>S-02 홈 대시보드.</summary>
+    public HomeViewModel Home { get; }
 
     public IReadOnlyList<NavigationItemViewModel> Navigation { get; }
 

@@ -13,5 +13,6 @@
     <ProjectReference Include="..\Nimbus.Definitions\Nimbus.Definitions.csproj" />
     <ProjectReference Include="..\Nimbus.Ipc\Nimbus.Ipc.csproj" />
     <ProjectReference Include="..\Modules\Nimbus.Modules.Startup\Nimbus.Modules.Startup.csproj" />
+    <ProjectReference Include="..\Modules\Nimbus.Modules.Health\Nimbus.Modules.Health.csproj" />
   </ItemGroup>
 </Project>
