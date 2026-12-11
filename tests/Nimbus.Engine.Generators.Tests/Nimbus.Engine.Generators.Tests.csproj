@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Nimbus.Core\Nimbus.Core.csproj" />
+    <ProjectReference Include="..\..\src\Nimbus.Engine\Nimbus.Engine.csproj" />
+    <!-- 실제 생성기를 이 테스트 어셈블리의 샘플 모듈에도 적용한다(생성 카탈로그 → 레지스트리 경로 검증). -->
+    <ProjectReference Include="..\..\src\Nimbus.Engine.Generators\Nimbus.Engine.Generators.csproj"
+                      OutputItemType="Analyzer" ReferenceOutputAssembly="true" />
+  </ItemGroup>
+</Project>
