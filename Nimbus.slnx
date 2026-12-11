@@ -12,6 +12,9 @@
     <Project Path="src/Nimbus.Storage/Nimbus.Storage.csproj" />
     <Project Path="src/Nimbus.Ui/Nimbus.Ui.csproj" />
   </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/Nimbus.DevCli/Nimbus.DevCli.csproj" />
+  </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Nimbus.Core.Tests/Nimbus.Core.Tests.csproj" />
     <Project Path="tests/Nimbus.Elevated.Tests/Nimbus.Elevated.Tests.csproj" />

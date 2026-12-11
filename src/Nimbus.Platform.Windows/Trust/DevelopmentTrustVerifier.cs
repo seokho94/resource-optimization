@@ -49,14 +49,15 @@ public sealed class DevelopmentTrustVerifier : IBinaryTrustVerifier
         if (!path.StartsWith(_outputRoot + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
             return Fail(TrustFailure.PathNotAllowed, path);
 
-        string? expected = purpose switch
+        string[] expected = purpose switch
         {
-            TrustPurpose.ElevatedWorker => "Nimbus.Elevated.exe",
-            TrustPurpose.ScheduledCleaner => "Nimbus.Scheduled.exe",
-            TrustPurpose.UiClient => "Nimbus.Ui.exe",
-            _ => null,
+            TrustPurpose.ElevatedWorker => ["Nimbus.Elevated.exe"],
+            TrustPurpose.ScheduledCleaner => ["Nimbus.Scheduled.exe"],
+            // 개발 도구(tools/Nimbus.DevCli)도 UI 역할로 작업자에 연결해 볼 수 있다. 이 클래스는 Debug 빌드에만 있다.
+            TrustPurpose.UiClient => ["Nimbus.Ui.exe", "Nimbus.DevCli.exe"],
+            _ => [],
         };
-        if (expected is not null && !string.Equals(Path.GetFileName(path), expected, StringComparison.OrdinalIgnoreCase))
+        if (expected.Length > 0 && !expected.Contains(Path.GetFileName(path), StringComparer.OrdinalIgnoreCase))
             return Fail(TrustFailure.PurposeMismatch, path);
 
         SafeFileHandle handle;
