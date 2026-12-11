@@ -167,3 +167,15 @@ public sealed class FakeEventLogReader : IEventLogReader
             .Take(Math.Max(0, query.MaxResults))
             .ToList();
 }
+
+/// <summary><see cref="ISystemStatsReader"/> 페이크. 값을 직접 지정한다.</summary>
+public sealed class FakeSystemStatsReader : ISystemStatsReader
+{
+    public DiskSpace Disk { get; set; } = new("C:", 100L << 30, 500L << 30);
+    public MemoryStatus Memory { get; set; } = new(16L << 30, 8L << 30);
+    public TimeSpan Uptime { get; set; } = TimeSpan.FromHours(5);
+
+    public DiskSpace GetSystemDiskSpace() => Disk;
+    public MemoryStatus GetMemoryStatus() => Memory;
+    public TimeSpan GetUptime() => Uptime;
+}

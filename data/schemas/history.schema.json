@@ -27,12 +27,42 @@
     "freeSpace": {
       "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/freeSpace" }]
     },
+    "health": {
+      "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/healthPair" }]
+    },
     "result": {
       "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/result" }]
     },
     "items": { "type": "array", "items": { "$ref": "#/$defs/item" } }
   },
   "$defs": {
+    "healthPair": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "before": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/healthSnapshot" }] },
+        "after": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/healthSnapshot" }] }
+      }
+    },
+    "healthSnapshot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["capturedAt", "systemVolume", "diskFreeBytes", "diskTotalBytes", "memoryTotalBytes", "memoryAvailableBytes", "startupItemCount", "uptimeSeconds", "stabilityWindowDays"],
+      "properties": {
+        "capturedAt": { "type": "string" },
+        "systemVolume": { "type": "string" },
+        "diskFreeBytes": { "type": "integer", "minimum": 0 },
+        "diskTotalBytes": { "type": "integer", "minimum": 0 },
+        "memoryTotalBytes": { "type": "integer", "minimum": 0 },
+        "memoryAvailableBytes": { "type": "integer", "minimum": 0 },
+        "startupItemCount": { "type": "integer", "minimum": 0 },
+        "uptimeSeconds": { "type": "integer", "minimum": 0 },
+        "stabilityWindowDays": { "type": "integer", "minimum": 1 },
+        "unexpectedShutdowns": { "type": ["integer", "null"], "minimum": 0 },
+        "diskErrors": { "type": ["integer", "null"], "minimum": 0 },
+        "appCrashes": { "type": ["integer", "null"], "minimum": 0 }
+      }
+    },
     "restorePoint": {
       "type": "object",
       "additionalProperties": false,
