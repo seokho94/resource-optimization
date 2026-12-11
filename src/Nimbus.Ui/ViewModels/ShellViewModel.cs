@@ -39,7 +39,8 @@ public sealed class ShellViewModel : ObservableObject
         IUserSettingsStore settingsStore,
         INavigationService? navigation = null,
         Func<ShellViewModel, HomeViewModel>? homeFactory = null,
-        Func<ShellViewModel, ScanFlowViewModel>? scanFlowFactory = null)
+        Func<ShellViewModel, ScanFlowViewModel>? scanFlowFactory = null,
+        Func<ShellViewModel, StartupAppsViewModel>? startupFactory = null)
     {
         _localization = localization;
         _themeApplier = themeApplier;
@@ -86,6 +87,12 @@ public sealed class ShellViewModel : ObservableObject
         _isOnboardingVisible = !_settings.OnboardingCompleted;
         ScanFlow = scanFlowFactory?.Invoke(this)
             ?? new ScanFlowViewModel(localization, new EmptyModuleOrchestrator(), new EmptyHomeStatusSource());
+        StartupApps = startupFactory?.Invoke(this) ?? new StartupAppsViewModel(localization, new EmptyStartupAppsService());
+        _navigation.Navigated += page =>
+        {
+            if (page == PageId.Startup)
+                _ = StartupApps.LoadAsync();
+        };
         Home = homeFactory?.Invoke(this) ?? new HomeViewModel(localization, new EmptyHomeStatusSource(), StartScanFlow);
         _navigation.Navigate(PageId.Home);
     }
@@ -99,6 +106,9 @@ public sealed class ShellViewModel : ObservableObject
         _navigation.Navigate(PageId.Scan);
         _ = ScanFlow.StartAsync();
     }
+
+    /// <summary>S-08 시작 프로그램 관리.</summary>
+    public StartupAppsViewModel StartupApps { get; }
 
     /// <summary>S-02 홈 대시보드.</summary>
     public HomeViewModel Home { get; }
@@ -153,7 +163,9 @@ public sealed class ShellViewModel : ObservableObject
     public bool IsSettingsSelected => CurrentPage == PageId.Settings;
 
     /// <summary>아직 구현되지 않은 페이지(정리·시작 프로그램·프라이버시·앱 업데이트·변경 기록)의 공통 자리 표시.</summary>
-    public bool IsPlaceholderPage => CurrentPage is not (PageId.Home or PageId.Settings or PageId.Scan);
+    public bool IsPlaceholderPage => CurrentPage is not (PageId.Home or PageId.Settings or PageId.Scan or PageId.Startup);
+
+    public bool IsStartupPage => CurrentPage == PageId.Startup;
 
     public bool IsScanPage => CurrentPage == PageId.Scan;
 
@@ -314,6 +326,7 @@ public sealed class ShellViewModel : ObservableObject
         OnPropertyChanged(nameof(IsSettingsSelected));
         OnPropertyChanged(nameof(IsPlaceholderPage));
         OnPropertyChanged(nameof(IsScanPage));
+        OnPropertyChanged(nameof(IsStartupPage));
         OnPropertyChanged(nameof(CurrentTitle));
     }
 

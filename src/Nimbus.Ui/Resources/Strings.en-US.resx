@@ -121,4 +121,25 @@
   <data name="Flow_EffectStartup" xml:space="preserve"><value>Startup items</value></data>
   <data name="Flow_EffectUnavailable" xml:space="preserve"><value>Could not read the state before and after, so the effect cannot be compared.</value></data>
   <data name="Flow_Close" xml:space="preserve"><value>Close</value></data>
+  <data name="Startup_Title" xml:space="preserve"><value>Startup apps</value></data>
+  <data name="Startup_Tab_Apps" xml:space="preserve"><value>Startup apps</value></data>
+  <data name="Startup_Tab_Scheduled" xml:space="preserve"><value>Scheduled tasks</value></data>
+  <data name="Startup_Scheduled_Placeholder" xml:space="preserve"><value>Scheduled task management will arrive in a later step.</value></data>
+  <data name="Startup_SortImpact" xml:space="preserve"><value>By startup impact</value></data>
+  <data name="Startup_SortName" xml:space="preserve"><value>By name</value></data>
+  <data name="Startup_Undo" xml:space="preserve"><value>Undo</value></data>
+  <data name="Startup_Refresh" xml:space="preserve"><value>Refresh</value></data>
+  <data name="Startup_Disable" xml:space="preserve"><value>Turn off</value></data>
+  <data name="Startup_Empty" xml:space="preserve"><value>No startup apps to show.</value></data>
+  <data name="Startup_PublisherUnverified" xml:space="preserve"><value>Not verified</value></data>
+  <data name="Startup_Impact_High" xml:space="preserve"><value>High</value></data>
+  <data name="Startup_Impact_Medium" xml:space="preserve"><value>Medium</value></data>
+  <data name="Startup_Impact_Low" xml:space="preserve"><value>Low</value></data>
+  <data name="Startup_Impact_NotMeasured" xml:space="preserve"><value>Not measured</value></data>
+  <data name="Startup_Disabled" xml:space="preserve"><value>Startup app turned off. You can undo it.</value></data>
+  <data name="Startup_Undone" xml:space="preserve"><value>Restored.</value></data>
+  <data name="Startup_DisableFailed" xml:space="preserve"><value>Could not turn it off. Nothing was changed.</value></data>
+  <data name="Startup_UndoFailed" xml:space="preserve"><value>Could not undo. Check the change history.</value></data>
+  <data name="Startup_LoadFailed" xml:space="preserve"><value>Could not read the startup app list.</value></data>
+  <data name="Startup_Admin" xml:space="preserve"><value>Requires administrator</value></data>
 </root>

@@ -121,4 +121,25 @@
   <data name="Flow_EffectStartup" xml:space="preserve"><value>시작 프로그램 수</value></data>
   <data name="Flow_EffectUnavailable" xml:space="preserve"><value>적용 전후 상태를 읽지 못해 효과를 비교할 수 없습니다.</value></data>
   <data name="Flow_Close" xml:space="preserve"><value>닫기</value></data>
+  <data name="Startup_Title" xml:space="preserve"><value>시작 프로그램</value></data>
+  <data name="Startup_Tab_Apps" xml:space="preserve"><value>시작 앱</value></data>
+  <data name="Startup_Tab_Scheduled" xml:space="preserve"><value>예약 작업</value></data>
+  <data name="Startup_Scheduled_Placeholder" xml:space="preserve"><value>예약 작업 관리는 이후 단계에서 제공됩니다.</value></data>
+  <data name="Startup_SortImpact" xml:space="preserve"><value>시작 영향순</value></data>
+  <data name="Startup_SortName" xml:space="preserve"><value>이름순</value></data>
+  <data name="Startup_Undo" xml:space="preserve"><value>실행 취소</value></data>
+  <data name="Startup_Refresh" xml:space="preserve"><value>새로 고침</value></data>
+  <data name="Startup_Disable" xml:space="preserve"><value>끄기</value></data>
+  <data name="Startup_Empty" xml:space="preserve"><value>표시할 시작 프로그램이 없습니다.</value></data>
+  <data name="Startup_PublisherUnverified" xml:space="preserve"><value>확인 안 됨</value></data>
+  <data name="Startup_Impact_High" xml:space="preserve"><value>높음</value></data>
+  <data name="Startup_Impact_Medium" xml:space="preserve"><value>보통</value></data>
+  <data name="Startup_Impact_Low" xml:space="preserve"><value>낮음</value></data>
+  <data name="Startup_Impact_NotMeasured" xml:space="preserve"><value>측정 안 됨</value></data>
+  <data name="Startup_Disabled" xml:space="preserve"><value>시작 프로그램을 껐습니다. 실행 취소로 되돌릴 수 있습니다.</value></data>
+  <data name="Startup_Undone" xml:space="preserve"><value>되돌렸습니다.</value></data>
+  <data name="Startup_DisableFailed" xml:space="preserve"><value>끄지 못했습니다. 변경 사항은 없습니다.</value></data>
+  <data name="Startup_UndoFailed" xml:space="preserve"><value>되돌리지 못했습니다. 변경 기록에서 확인하세요.</value></data>
+  <data name="Startup_LoadFailed" xml:space="preserve"><value>시작 프로그램 목록을 읽지 못했습니다.</value></data>
+  <data name="Startup_Admin" xml:space="preserve"><value>관리자 권한 필요</value></data>
 </root>
