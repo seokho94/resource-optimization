@@ -1,4 +1,5 @@
 using System.Windows;
+using Nimbus.Core.Licensing;
 using Nimbus.Engine.Abstractions;
 using Nimbus.Modules.Health;
 using Nimbus.Platform.Windows.Events;
@@ -16,6 +17,9 @@ namespace Nimbus.Ui;
 /// <summary>WPF 응용 프로그램 진입점. 셸 창을 띄운다.</summary>
 public partial class App : Application
 {
+    /// <summary>라이선스 공급자(architecture B-7 교체 지점). 개인용은 항상 Pro.</summary>
+    public static ILicenseProvider LicenseProvider { get; } = new LocalLicenseProvider();
+
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
