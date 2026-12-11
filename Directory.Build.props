@@ -13,4 +13,8 @@
     <Product>Nimbus</Product>
     <ArtifactsPath>$(MSBuildThisFileDirectory)artifacts</ArtifactsPath>
   </PropertyGroup>
+  <ItemGroup>
+    <!-- SDK 10.0.100이 내려받는 Microsoft.DotNet.ILCompiler 10.0.0(빌드 시점 도구)의 권고. SDK 갱신 시 제거한다. -->
+    <NuGetAuditSuppress Include="https://github.com/advisories/GHSA-p3jp-9v83-76w9" />
+  </ItemGroup>
 </Project>
