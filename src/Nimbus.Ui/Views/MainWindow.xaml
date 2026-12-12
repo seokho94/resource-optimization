@@ -493,7 +493,7 @@
                          Visibility="{Binding HasMessage, Converter={StaticResource BoolToVisibility}}" AutomationProperties.LiveSetting="Polite" />
               <TextBlock DockPanel.Dock="Top" FontSize="16" Text="{Binding [Scheduled_Empty], Source={x:Static loc:LocalizationService.Instance}}"
                          Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVisibility}}" />
-              <ListBox ItemsSource="{Binding Items}" HorizontalContentAlignment="Stretch">
+              <ListBox AutomationProperties.Name="{Binding [Startup_Tab_Scheduled], Source={x:Static loc:LocalizationService.Instance}}" ItemsSource="{Binding Items}" HorizontalContentAlignment="Stretch">
                 <ListBox.ItemTemplate>
                   <DataTemplate>
                     <Grid Margin="0,4">
@@ -527,7 +527,7 @@
                          Visibility="{Binding HasMessage, Converter={StaticResource BoolToVisibility}}" AutomationProperties.LiveSetting="Polite" />
               <TextBlock DockPanel.Dock="Top" FontSize="16" Text="{Binding [Startup_Empty], Source={x:Static loc:LocalizationService.Instance}}"
                          Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVisibility}}" />
-              <ListBox ItemsSource="{Binding Items}" HorizontalContentAlignment="Stretch">
+              <ListBox AutomationProperties.Name="{Binding [Startup_Tab_Apps], Source={x:Static loc:LocalizationService.Instance}}" ItemsSource="{Binding Items}" HorizontalContentAlignment="Stretch">
                 <ListBox.ItemTemplate>
                   <DataTemplate>
                     <Grid Margin="0,4">
@@ -566,7 +566,7 @@
                        Visibility="{Binding HasMessage, Converter={StaticResource BoolToVisibility}}" AutomationProperties.LiveSetting="Polite" />
             <TextBlock DockPanel.Dock="Top" FontSize="16" Text="{Binding [History_Empty], Source={x:Static loc:LocalizationService.Instance}}"
                        Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVisibility}}" />
-            <ListBox ItemsSource="{Binding Sessions}" HorizontalContentAlignment="Stretch">
+            <ListBox AutomationProperties.Name="{Binding [Nav_History], Source={x:Static loc:LocalizationService.Instance}}" ItemsSource="{Binding Sessions}" HorizontalContentAlignment="Stretch">
               <ListBox.ItemTemplate>
                 <DataTemplate>
                   <StackPanel Margin="0,4">
@@ -658,7 +658,7 @@
               <TextBlock Margin="0,24,0,4" FontSize="16" FontWeight="SemiBold"
                          Text="{Binding [Settings_About], Source={x:Static loc:LocalizationService.Instance}}" />
               <TextBlock FontSize="16">
-                <Run Text="{Binding [Settings_Version], Source={x:Static loc:LocalizationService.Instance}}" /> <Run Text="{Binding VersionText, Mode=OneWay}" />
+                <Run Text="{Binding [Settings_Version], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" /> <Run Text="{Binding VersionText, Mode=OneWay}" />
               </TextBlock>
 
               <Button Margin="0,24,0,0" HorizontalAlignment="Left" Command="{Binding ReplayOnboardingCommand}"

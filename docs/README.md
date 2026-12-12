@@ -27,6 +27,8 @@
 | 설계 | [design/decisions/adr-001-unsigned-trust-model.md](./design/decisions/adr-001-unsigned-trust-model.md) | RO-23 | 코드 서명 없는 개인용 배포의 신뢰 모델(O-1~O-3 대체): 작업자 실행 전 확인·파이프 인증 검사표, IBinaryTrustVerifier(해시 허용 목록, 나중에 Authenticode), 개발 모드·정의 키 분실 절차, SmartScreen 동작, 남는 위험, 서명 전환 방법 |
 | 개발 | [development/getting-started.md](./development/getting-started.md) | RO-46 | 개발 시작 가이드: 필요 도구, 빌드·테스트, 정의 파일 키 생성, 개발 모드 상승 테스트, 프로젝트 구조, 새 모듈 추가 절차 |
 | 보고서 | [reports/m0-poc-report.md](./reports/m0-poc-report.md) | RO-45 | M0 PoC 5개 항목 결과 표(PoC 4만 실측 통과, 나머지 미측정), M0 완료 기준 ①~⑥ 판정(④⑤⑥은 서명 없음 결정으로 대체), R1 잠정 판정, 남은 위험과 M1 착수 전 할 일 |
+| 보고서 | [reports/m1-report.md](./reports/m1-report.md) | RO-75 | M1 범위(F-29 골격, F-12 업데이트 안내 방식), 기능 17개 상태·근거 테스트 추적표, 빌드·테스트 실행 기록(788개 통과), `scripts/measure-m1.ps1` 측정값(시작·메모리·스캔 대리 값), 남은 위험(UI 모듈 미연결 등)과 M1 완료 기준 판정 |
+| 테스트 | [testing/m1-manual-verification.md](./testing/m1-manual-verification.md) | RO-75 | M1 이후 사람이 한꺼번에 확인할 체크리스트: M0 5.2절 5개(내레이터·UAC·설치 파일·VM 왕복·Defender)와 M1 4개(원클릭 정리·복원 지점·제거 시 되돌리기·업데이트 안내 명령)의 절차·기대 결과·기록 칸 |
 
 ---
 

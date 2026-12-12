@@ -42,6 +42,10 @@ public class UiStaticCheckTests
         Assert.Empty(XamlFiles().SelectMany(f => UiStaticChecks.FindHardcodedStrings(File.ReadAllText(f), Path.GetFileName(f))));
 
     [Fact]
+    public void Run_text_bindings_are_one_way() =>
+        Assert.Empty(XamlFiles().SelectMany(f => UiStaticChecks.FindTwoWayRunBindings(File.ReadAllText(f), Path.GetFileName(f))));
+
+    [Fact]
     public void Strings_have_no_forbidden_phrases()
     {
         var strings = new[] { "", "ko-KR", "en-US" }
@@ -82,6 +86,13 @@ public class UiStaticCheckTests
     {
         var bad = Xaml("<TextBlock Text=\"안녕하세요\" /><Button Content=\"OK\" /><TextBlock Text=\"{Binding X}\" /><TextBlock Text=\"&#x2192;\" />");
         Assert.Equal(2, UiStaticChecks.FindHardcodedStrings(bad, "s").Count());
+    }
+
+    [Fact]
+    public void Sample_two_way_run_binding_is_flagged()
+    {
+        var xaml = Xaml("<TextBlock><Run Text=\"{Binding [K], Source={x:Static loc:L.Instance}}\" /><Run Text=\"{Binding V, Mode=OneWay}\" /></TextBlock>");
+        Assert.Single(UiStaticChecks.FindTwoWayRunBindings(xaml, "s"));
     }
 
     [Theory]
