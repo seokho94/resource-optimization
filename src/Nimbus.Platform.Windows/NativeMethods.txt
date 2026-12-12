@@ -86,3 +86,15 @@ EvtQuery
 EvtNext
 EvtRender
 EvtClose
+
+ITaskService
+TaskScheduler
+ITaskFolder
+ITaskFolderCollection
+IRegisteredTask
+IRegisteredTaskCollection
+VARIANT
+VariantClear
+SysAllocString
+SysFreeString
+SysStringLen

@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.example.invalid/nimbus/descriptions/v1.json",
+  "title": "descriptions v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "name", "version", "issuedAt", "minAppVersion", "entries"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "name": { "const": "descriptions" },
+    "version": { "type": "string", "pattern": "^[0-9]{4}\\.[0-9]{2}\\.[0-9]{2}(\\.[0-9]+)?$" },
+    "issuedAt": { "type": "string", "format": "date-time" },
+    "minAppVersion": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+    "notes": { "type": "array", "maxItems": 20, "items": { "type": "string", "maxLength": 400 } },
+    "entries": { "type": "array", "minItems": 1, "maxItems": 5000, "items": { "$ref": "#/$defs/entry" } }
+  },
+  "$defs": {
+    "entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "match", "text", "recommendation", "source"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9]+(\\.[a-z0-9-]+)+$", "description": "안정 ID" },
+        "match": { "$ref": "#/$defs/match" },
+        "text": {
+          "type": "object", "additionalProperties": false, "required": ["ko", "en"],
+          "properties": { "ko": { "$ref": "#/$defs/localized" }, "en": { "$ref": "#/$defs/localized" } }
+        },
+        "recommendation": { "enum": ["keep", "optional", "disable"], "description": "keep: 켜 두기, optional: 안 써도 되면 끄기, disable: 끄는 것을 권장" },
+        "source": {
+          "type": "object", "additionalProperties": false, "required": ["url", "verifiedAt", "verification"],
+          "properties": {
+            "url": { "type": "string", "maxLength": 300, "pattern": "^https://[A-Za-z0-9.-]+/[^\\s]*$" },
+            "verifiedAt": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+            "verification": { "enum": ["documented", "sample"], "description": "sample: 샘플 항목, 콘텐츠 작성 때 출처를 확인해야 함" }
+          }
+        }
+      }
+    },
+    "match": {
+      "type": "object", "additionalProperties": false,
+      "description": "executableNames나 pathPatterns 중 하나는 있어야 한다(로더가 확인). publishers는 있으면 추가 조건",
+      "properties": {
+        "executableNames": { "type": "array", "minItems": 1, "maxItems": 10, "items": { "type": "string", "minLength": 5, "maxLength": 100, "pattern": "^[^\\\\/:*?\"<>|]+\\.(exe|com|bat|cmd)$" } },
+        "publishers": { "type": "array", "minItems": 1, "maxItems": 10, "items": { "type": "string", "minLength": 1, "maxLength": 100 } },
+        "pathPatterns": { "type": "array", "minItems": 1, "maxItems": 10, "items": { "type": "string", "minLength": 3, "maxLength": 260, "pattern": "^[^\"<>|]+$" }, "description": "* ? 와일드카드, 대소문자 무시, 구분자는 \\" }
+      }
+    },
+    "localized": {
+      "type": "object", "additionalProperties": false, "required": ["name", "description"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "description": { "type": "string", "minLength": 1, "maxLength": 400 }
+      }
+    }
+  }
+}

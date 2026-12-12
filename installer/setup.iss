@@ -61,7 +61,20 @@ Filename: "{app}\Nimbus.Ui.exe"; Description: "Nimbus 실행"; Flags: nowait pos
 procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
 var
   HistoryDir: String;
+  ResultCode: Integer;
 begin
+  // 프로그램 파일을 지우기 전에 '설정 되돌린 뒤 제거'를 묻는다. 자동(무음) 제거에서는 묻지 않고 되돌리지 않는다.
+  // Nimbus.Ui.exe --revert-all 은 창 없이 이력의 모든 변경을 되돌리고 종료 코드(0=완료, 2=일부 실패)를 돌려준다.
+  // 실패해도 제거는 계속한다. 실측은 사람 확인 목록(docs/testing/uninstall-revert-manual-check.md).
+  if CurUninstallStep = usUninstall then
+  begin
+    if (not UninstallSilent) and FileExists(ExpandConstant('{app}\Nimbus.Ui.exe')) then
+      if MsgBox('Nimbus가 바꾼 설정을 먼저 원래대로 되돌린 뒤 제거할까요?' + #13#10 +
+                '아니요를 고르면 설정은 현재 상태로 남습니다.',
+                mbConfirmation, MB_YESNO or MB_DEFBUTTON1) = IDYES then
+        Exec(ExpandConstant('{app}\Nimbus.Ui.exe'), '--revert-all', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
+  end;
+
   if CurUninstallStep = usPostUninstall then
   begin
     HistoryDir := ExpandConstant('{commonappdata}\Nimbus');

@@ -121,6 +121,37 @@
   <data name="Flow_EffectStartup" xml:space="preserve"><value>Startup items</value></data>
   <data name="Flow_EffectUnavailable" xml:space="preserve"><value>Could not read the state before and after, so the effect cannot be compared.</value></data>
   <data name="Flow_Close" xml:space="preserve"><value>Close</value></data>
+  <data name="Startup_Title" xml:space="preserve"><value>Startup apps</value></data>
+  <data name="Startup_Tab_Apps" xml:space="preserve"><value>Startup apps</value></data>
+  <data name="Startup_Tab_Scheduled" xml:space="preserve"><value>Scheduled tasks</value></data>
+  <data name="Scheduled_Empty" xml:space="preserve"><value>No scheduled tasks start at sign-in.</value></data>
+  <data name="Scheduled_Disable" xml:space="preserve"><value>Turn off</value></data>
+  <data name="Scheduled_Disabled" xml:space="preserve"><value>Scheduled task turned off. You can undo it.</value></data>
+  <data name="Scheduled_Undone" xml:space="preserve"><value>Scheduled task restored.</value></data>
+  <data name="Scheduled_DisableFailed" xml:space="preserve"><value>Could not turn the task off. Nothing was changed.</value></data>
+  <data name="Scheduled_UndoFailed" xml:space="preserve"><value>Could not undo. Check the change history.</value></data>
+  <data name="Scheduled_LoadFailed" xml:space="preserve"><value>Could not read the scheduled task list.</value></data>
+  <data name="Scheduled_Note" xml:space="preserve"><value>Built-in Windows tasks (Microsoft folder) are not shown.</value></data>
+  <data name="Startup_SortImpact" xml:space="preserve"><value>By startup impact</value></data>
+  <data name="Startup_SortName" xml:space="preserve"><value>By name</value></data>
+  <data name="Startup_Undo" xml:space="preserve"><value>Undo</value></data>
+  <data name="Startup_Refresh" xml:space="preserve"><value>Refresh</value></data>
+  <data name="Startup_Disable" xml:space="preserve"><value>Turn off</value></data>
+  <data name="Startup_Empty" xml:space="preserve"><value>No startup apps to show.</value></data>
+  <data name="Startup_PublisherUnverified" xml:space="preserve"><value>Not verified</value></data>
+  <data name="Startup_Recommend_keep" xml:space="preserve"><value>Recommended: keep on</value></data>
+  <data name="Startup_Recommend_optional" xml:space="preserve"><value>Recommended: turn off if unused</value></data>
+  <data name="Startup_Recommend_disable" xml:space="preserve"><value>Recommended: turn off</value></data>
+  <data name="Startup_Impact_High" xml:space="preserve"><value>High</value></data>
+  <data name="Startup_Impact_Medium" xml:space="preserve"><value>Medium</value></data>
+  <data name="Startup_Impact_Low" xml:space="preserve"><value>Low</value></data>
+  <data name="Startup_Impact_NotMeasured" xml:space="preserve"><value>Not measured</value></data>
+  <data name="Startup_Disabled" xml:space="preserve"><value>Startup app turned off. You can undo it.</value></data>
+  <data name="Startup_Undone" xml:space="preserve"><value>Restored.</value></data>
+  <data name="Startup_DisableFailed" xml:space="preserve"><value>Could not turn it off. Nothing was changed.</value></data>
+  <data name="Startup_UndoFailed" xml:space="preserve"><value>Could not undo. Check the change history.</value></data>
+  <data name="Startup_LoadFailed" xml:space="preserve"><value>Could not read the startup app list.</value></data>
+  <data name="Startup_Admin" xml:space="preserve"><value>Requires administrator</value></data>
   <data name="Cleanup_Title" xml:space="preserve"><value>Space cleanup</value></data>
   <data name="Cleanup_Empty" xml:space="preserve"><value>Nothing to clean up here.</value></data>
   <data name="Cleanup_Total" xml:space="preserve"><value>Total {0}</value></data>
@@ -155,4 +186,35 @@
   <data name="Updates_OpenAppInstaller" xml:space="preserve"><value>Open App Installer page</value></data>
   <data name="Updates_Installed" xml:space="preserve"><value>Current {0}</value></data>
   <data name="Updates_Available" xml:space="preserve"><value>New {0}</value></data>
+  <data name="Settings_Cleanup" xml:space="preserve"><value>Cleanup options</value></data>
+  <data name="Settings_UseRecycleBin" xml:space="preserve"><value>Send cleaned files to the Recycle Bin</value></data>
+  <data name="Settings_CreateRestorePoint" xml:space="preserve"><value>Create a restore point before cleaning</value></data>
+  <data name="Settings_License" xml:space="preserve"><value>License</value></data>
+  <data name="Settings_LicensePro" xml:space="preserve"><value>Personal (Pro)</value></data>
+  <data name="Settings_LicenseFree" xml:space="preserve"><value>Free</value></data>
+  <data name="Settings_LicenseLoading" xml:space="preserve"><value>Checking...</value></data>
+  <data name="Settings_LicenseUnknown" xml:space="preserve"><value>Unavailable</value></data>
+  <data name="Settings_About" xml:space="preserve"><value>About</value></data>
+  <data name="Settings_Version" xml:space="preserve"><value>Version</value></data>
+  <data name="History_ItemCount" xml:space="preserve"><value>{0} items</value></data>
+  <data name="History_Kind_Rollback" xml:space="preserve"><value>Rollback record</value></data>
+  <data name="History_ExternallyChanged" xml:space="preserve"><value>Changed externally</value></data>
+  <data name="History_Rollback" xml:space="preserve"><value>Roll back</value></data>
+  <data name="History_Refresh" xml:space="preserve"><value>Refresh</value></data>
+  <data name="History_Empty" xml:space="preserve"><value>No change history.</value></data>
+  <data name="History_Admin" xml:space="preserve"><value>Requires administrator</value></data>
+  <data name="History_LoadFailed" xml:space="preserve"><value>Could not read the change history.</value></data>
+  <data name="History_RolledBack" xml:space="preserve"><value>Rolled back {0} items.</value></data>
+  <data name="History_RolledBackWithExternal" xml:space="preserve"><value>Rolled back {0} items. {2} items changed externally were left as they are.</value></data>
+  <data name="History_RollbackFailed" xml:space="preserve"><value>Could not roll back {1} items. Rolled back: {0}.</value></data>
+  <data name="History_ElevationDeclined" xml:space="preserve"><value>The administrator prompt was cancelled, so system items were not rolled back.</value></data>
+  <data name="History_State_Planned" xml:space="preserve"><value>Planned</value></data>
+  <data name="History_State_Skipped" xml:space="preserve"><value>Skipped</value></data>
+  <data name="History_State_Prepared" xml:space="preserve"><value>Prepared</value></data>
+  <data name="History_State_Applied" xml:space="preserve"><value>Applied</value></data>
+  <data name="History_State_Verified" xml:space="preserve"><value>Applied</value></data>
+  <data name="History_State_Compensating" xml:space="preserve"><value>Rolling back</value></data>
+  <data name="History_State_RolledBack" xml:space="preserve"><value>Rolled back</value></data>
+  <data name="History_State_NeedsAttention" xml:space="preserve"><value>Needs attention</value></data>
+  <data name="History_State_Failed" xml:space="preserve"><value>Failed</value></data>
 </root>

@@ -2,6 +2,7 @@ using System.IO;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Nimbus.Storage;
+using Nimbus.Ui.ViewModels;
 
 namespace Nimbus.Ui.Services;
 
@@ -17,6 +18,17 @@ public sealed record UserSettings
 
     /// <summary>F-28 텔레메트리 동의. 기본은 '보내지 않음'.</summary>
     public bool TelemetryConsent { get; init; }
+
+    /// <summary>선택한 언어(문화권 이름, 예: "ko-KR"). null이면 시스템 기본을 따른다.</summary>
+    public string? Language { get; init; }
+
+    public AppTheme Theme { get; init; } = AppTheme.System;
+
+    /// <summary>정리한 파일을 영구 삭제하지 않고 휴지통으로 보낸다. 기본 켜짐.</summary>
+    public bool UseRecycleBin { get; init; } = true;
+
+    /// <summary>정리 전에 시스템 복원 지점을 만든다. 기본 켜짐.</summary>
+    public bool CreateRestorePoint { get; init; } = true;
 }
 
 public interface IUserSettingsStore

@@ -86,9 +86,31 @@ public sealed class FakeToolRunner : IExternalToolRunner
 
 public sealed class StubTasks : ITaskSchedulerReader, ITaskSchedulerWriter
 {
-    public IReadOnlyList<TaskInfo> Enumerate(bool includeHidden) => [];
-    public string? GetXml(string taskPath) => null;
-    public void SetEnabled(string taskPath, bool enabled) { }
+    private readonly List<(string Path, bool Enabled, bool Hidden, string Xml)> _tasks = [];
+
+    /// <summary>SetEnabled 호출 기록(경로|값).</summary>
+    public List<string> Writes { get; } = [];
+
+    /// <summary>SetEnabled가 던질 예외. null이면 정상 처리한다.</summary>
+    public Exception? FailWith { get; set; }
+
+    public void Add(string path, string xml, bool enabled = true, bool hidden = false) => _tasks.Add((path, enabled, hidden, xml));
+
+    public bool IsEnabled(string path) => _tasks.Single(t => t.Path == path).Enabled;
+
+    public IReadOnlyList<TaskInfo> Enumerate(bool includeHidden) =>
+        [.. _tasks.Where(t => includeHidden || !t.Hidden).Select(t => new TaskInfo(t.Path, t.Enabled, t.Hidden))];
+
+    public string? GetXml(string taskPath) => _tasks.Where(t => t.Path == taskPath).Select(t => t.Xml).FirstOrDefault();
+
+    public void SetEnabled(string taskPath, bool enabled)
+    {
+        if (FailWith is not null) throw FailWith;
+        var i = _tasks.FindIndex(t => t.Path == taskPath);
+        if (i < 0) throw new InvalidOperationException("no such task");
+        Writes.Add($"{taskPath}|{enabled}");
+        _tasks[i] = _tasks[i] with { Enabled = enabled };
+    }
 }
 
 public sealed class StubInspectors : ISignatureInspector, IProcessInspector, IEventLogReader

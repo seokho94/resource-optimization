@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.Globalization;
 using System.Windows.Input;
+using Nimbus.Core.Licensing;
 using Nimbus.Modules.AppUpdate;
 using Nimbus.Ui.Localization;
 using Nimbus.Ui.Services;
@@ -33,6 +34,8 @@ public sealed class ShellViewModel : ObservableObject
     private bool _consent;
     private RestorePointStatus _restorePointStatus;
     private int _interruptedSessionCount;
+    private string _licenseText = string.Empty;
+    private LicenseStatus? _license;
 
     public ShellViewModel(
         LocalizationService localization,
@@ -41,7 +44,10 @@ public sealed class ShellViewModel : ObservableObject
         INavigationService? navigation = null,
         Func<ShellViewModel, HomeViewModel>? homeFactory = null,
         Func<ShellViewModel, ScanFlowViewModel>? scanFlowFactory = null,
+        Func<ShellViewModel, StartupAppsViewModel>? startupFactory = null,
         Func<ShellViewModel, CleanupViewModel>? cleanupFactory = null,
+        Func<ShellViewModel, HistoryViewModel>? historyFactory = null,
+        ILicenseProvider? licenseProvider = null,
         Func<ShellViewModel, PrivacyViewModel>? privacyFactory = null,
         Func<ShellViewModel, UpdatesViewModel>? updatesFactory = null)
     {
@@ -87,16 +93,29 @@ public sealed class ShellViewModel : ObservableObject
         // 첫 실행 여부에 따라 온보딩 또는 홈으로 간다.
         _settings = settingsStore.Load();
         _consent = _settings.TelemetryConsent;
+        RestoreLanguageAndTheme();
+        _licenseText = _localization["Settings_LicenseLoading"];
+        _ = LoadLicenseAsync(licenseProvider ?? new LocalLicenseProvider());
         _isOnboardingVisible = !_settings.OnboardingCompleted;
         ScanFlow = scanFlowFactory?.Invoke(this)
             ?? new ScanFlowViewModel(localization, new EmptyModuleOrchestrator(), new EmptyHomeStatusSource());
+        StartupApps = startupFactory?.Invoke(this) ?? new StartupAppsViewModel(localization, new EmptyStartupAppsService());
+        _navigation.Navigated += page =>
+        {
+            if (page == PageId.Startup)
+                _ = StartupApps.LoadAsync();
+        };
         Cleanup = cleanupFactory?.Invoke(this) ?? new CleanupViewModel(localization, new EmptyModuleOrchestrator());
+        History = historyFactory?.Invoke(this) ?? new HistoryViewModel(localization, new EmptyHistoryService());
         Privacy = privacyFactory?.Invoke(this) ?? new PrivacyViewModel(localization, new EmptyModuleOrchestrator(), new NoRollbackService());
         Updates = updatesFactory?.Invoke(this)
             ?? new UpdatesViewModel(localization, new AppUpdateGuide(new UnavailableWinGetCatalog()), new WpfClipboardService(), new ShellLinkLauncher());
         Home = homeFactory?.Invoke(this) ?? new HomeViewModel(localization, new EmptyHomeStatusSource(), StartScanFlow);
         _navigation.Navigate(PageId.Home);
     }
+
+    /// <summary>S-11 변경 이력·롤백.</summary>
+    public HistoryViewModel History { get; }
 
     /// <summary>S-09 프라이버시.</summary>
     public PrivacyViewModel Privacy { get; }
@@ -116,6 +135,9 @@ public sealed class ShellViewModel : ObservableObject
         _navigation.Navigate(PageId.Scan);
         _ = ScanFlow.StartAsync();
     }
+
+    /// <summary>S-08 시작 프로그램 관리.</summary>
+    public StartupAppsViewModel StartupApps { get; }
 
     /// <summary>S-02 홈 대시보드.</summary>
     public HomeViewModel Home { get; }
@@ -169,8 +191,13 @@ public sealed class ShellViewModel : ObservableObject
 
     public bool IsSettingsSelected => CurrentPage == PageId.Settings;
 
-    /// <summary>아직 구현되지 않은 페이지(시작 프로그램·변경 기록)의 공통 자리 표시.</summary>
-    public bool IsPlaceholderPage => CurrentPage is not (PageId.Home or PageId.Settings or PageId.Scan or PageId.Cleanup or PageId.Privacy or PageId.Updates);
+    /// <summary>아직 구현되지 않은 페이지의 공통 자리 표시. 현재 모든 메뉴 페이지가 구현되어 있다.</summary>
+    public bool IsPlaceholderPage => CurrentPage is not (PageId.Home or PageId.Settings or PageId.Scan or PageId.Cleanup
+        or PageId.Startup or PageId.History or PageId.Privacy or PageId.Updates);
+
+    public bool IsStartupPage => CurrentPage == PageId.Startup;
+
+    public bool IsHistoryPage => CurrentPage == PageId.History;
 
     public bool IsCleanupPage => CurrentPage == PageId.Cleanup;
 
@@ -233,6 +260,81 @@ public sealed class ShellViewModel : ObservableObject
         }
     }
 
+    /// <summary>정리 옵션: 휴지통 사용. 바꾸는 즉시 저장한다.</summary>
+    public bool UseRecycleBin
+    {
+        get => _settings.UseRecycleBin;
+        set
+        {
+            if (value != _settings.UseRecycleBin)
+            {
+                Save(_settings with { UseRecycleBin = value });
+                OnPropertyChanged();
+            }
+        }
+    }
+
+    /// <summary>정리 옵션: 복원 지점 생성. 바꾸는 즉시 저장한다.</summary>
+    public bool CreateRestorePoint
+    {
+        get => _settings.CreateRestorePoint;
+        set
+        {
+            if (value != _settings.CreateRestorePoint)
+            {
+                Save(_settings with { CreateRestorePoint = value });
+                OnPropertyChanged();
+            }
+        }
+    }
+
+    /// <summary>라이선스 행(읽기 전용). ILicenseProvider 상태를 표시한다.</summary>
+    public string LicenseText
+    {
+        get => _licenseText;
+        private set => SetProperty(ref _licenseText, value);
+    }
+
+    /// <summary>정보 행: 앱 버전.</summary>
+    public string VersionText => typeof(ShellViewModel).Assembly.GetName().Version?.ToString(3) ?? "0.0.0";
+
+    private async Task LoadLicenseAsync(ILicenseProvider provider)
+    {
+        try
+        {
+            var status = await provider.GetStatusAsync().ConfigureAwait(true);
+            _license = status;
+            LicenseText = FormatLicense(status);
+        }
+        catch (Exception)
+        {
+            LicenseText = _localization["Settings_LicenseUnknown"];
+        }
+    }
+
+    private string FormatLicense(LicenseStatus status) =>
+        _localization[status.Edition == LicenseEdition.Pro ? "Settings_LicensePro" : "Settings_LicenseFree"];
+
+    private void RestoreLanguageAndTheme()
+    {
+        if (_settings.Language is { } name)
+        {
+            var match = Languages.FirstOrDefault(l => l.Culture.Name.Equals(name, StringComparison.OrdinalIgnoreCase));
+            if (match is not null)
+            {
+                _selectedLanguage = match;
+                _localization.Culture = match.Culture;
+            }
+        }
+        if (Enum.IsDefined(_settings.Theme))
+        {
+            _selectedTheme = Themes.First(t => t.Value == _settings.Theme);
+            // 기본(시스템)은 앱 시작 상태 그대로이므로 저장된 테마가 다를 때만 적용한다.
+            if (_settings.Theme != AppTheme.System)
+                _themeApplier.Apply(_settings.Theme);
+        }
+    }
+
     public RestorePointStatus RestorePointStatus => _restorePointStatus;
 
     public int InterruptedSessionCount => _interruptedSessionCount;
@@ -279,6 +381,7 @@ public sealed class ShellViewModel : ObservableObject
             if (value is not null && SetProperty(ref _selectedLanguage, value))
             {
                 _localization.Culture = value.Culture;
+                Save(_settings with { Language = value.Culture.Name });
             }
         }
     }
@@ -291,6 +394,7 @@ public sealed class ShellViewModel : ObservableObject
             if (value is not null && SetProperty(ref _selectedTheme, value))
             {
                 _themeApplier.Apply(value.Value);
+                Save(_settings with { Theme = value.Value });
             }
         }
     }
@@ -335,6 +439,10 @@ public sealed class ShellViewModel : ObservableObject
         {
             _ = Cleanup.LoadAsync();
         }
+        else if (page == PageId.History)
+        {
+            _ = History.LoadAsync();
+        }
         else if (page == PageId.Privacy)
         {
             _ = Privacy.LoadAsync();
@@ -354,7 +462,9 @@ public sealed class ShellViewModel : ObservableObject
         OnPropertyChanged(nameof(IsSettingsSelected));
         OnPropertyChanged(nameof(IsPlaceholderPage));
         OnPropertyChanged(nameof(IsScanPage));
+        OnPropertyChanged(nameof(IsStartupPage));
         OnPropertyChanged(nameof(IsCleanupPage));
+        OnPropertyChanged(nameof(IsHistoryPage));
         OnPropertyChanged(nameof(IsPrivacyPage));
         OnPropertyChanged(nameof(IsUpdatesPage));
         OnPropertyChanged(nameof(CurrentTitle));
@@ -372,6 +482,8 @@ public sealed class ShellViewModel : ObservableObject
     {
         OnPropertyChanged(nameof(CurrentTitle));
         OnPropertyChanged(nameof(OnboardingStepText));
+        if (_license is { } license)
+            LicenseText = FormatLicense(license);
         RaiseInfoBarChanged();
     }
 }
