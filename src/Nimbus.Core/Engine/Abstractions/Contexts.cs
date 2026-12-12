@@ -26,7 +26,10 @@ public class ScanContext
     public IVolumeInspector Volumes { get; init; } = UnsupportedVolumeInspector.Instance;
 
     /// <summary>전원 상태(F-23 배터리 경고). 연결하지 않으면 알 수 없음.</summary>
-    public IPowerStatus Power { get; init; } = UnknownPowerStatus.Instance;
+    public IPowerStatus PowerStatus { get; init; } = UnknownPowerStatus.Instance;
+
+    /// <summary>전원 구성표·오버레이(F-24). 연결하지 않으면 호출 때 예외를 던진다.</summary>
+    public Nimbus.Core.Platform.IPowerSettings Power { get; init; } = Nimbus.Core.Platform.UnsupportedPowerSettings.Instance;
 }
 
 /// <summary>Capture·Apply·Verify·Rollback 단계. 읽기 객체에 쓰기 객체가 더해진다.</summary>

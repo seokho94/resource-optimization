@@ -34,6 +34,9 @@ public sealed class RegistryPolicyEvaluator : IPolicyEvaluator
             // F-25 시각 효과(사용자 범위 SPI 값). 글꼴 다듬기는 모듈이 만들지 않는다.
             TargetType.SystemParameter when scope == ChangeScope.User && target.Key == "VisualEffects" =>
                 Nimbus.Core.Policy.PolicyDecision.Allowed,
+            // F-24 전원 구성표·오버레이(사용자 범위). 구성표 생성·값 쓰기 대상은 만들지 않는다.
+            TargetType.PowerScheme when scope == ChangeScope.User && target.Key is "Scheme" or "Overlay" =>
+                Nimbus.Core.Policy.PolicyDecision.Allowed,
             _ => Nimbus.Core.Policy.PolicyDecision.Deny("Policy.UnsupportedTarget"),
         };
 

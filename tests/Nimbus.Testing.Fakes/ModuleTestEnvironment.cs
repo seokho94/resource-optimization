@@ -15,8 +15,9 @@ public sealed class ModuleTestEnvironment
     public FakeToolRunner Tools { get; } = new();
     public FakeSystemParameters SystemParameters { get; } = new();
     public FakeVolumes Volumes { get; } = new();
-    public FakePower Power { get; } = new();
+    public FakePower PowerStatus { get; } = new();
     public FakeDefragRunner Defrag { get; } = new();
+    public FakePowerSettings Power { get; } = new();
 
     /// <summary>서비스·도구·파일 삭제 호출을 한 줄로 모은 순서 기록.</summary>
     public List<string> Events { get; } = [];
@@ -42,10 +43,10 @@ public sealed class ModuleTestEnvironment
 
     /// <summary>파일·레지스트리 전체 상태. 두 시점의 값이 같으면 원상태다.</summary>
     public IReadOnlyList<string> Snapshot() =>
-        [.. Files.Snapshot().Select(s => "fs|" + s), .. Registry.Snapshot().Select(s => "reg|" + s), .. SystemParameters.Snapshot().Select(s => "spi|" + s)];
+        [.. Files.Snapshot().Select(s => "fs|" + s), .. Registry.Snapshot().Select(s => "reg|" + s), .. SystemParameters.Snapshot().Select(s => "spi|" + s), .. Power.Snapshot().Select(s => "pwr|" + s)];
 
     /// <summary>파일·레지스트리에 성공한 쓰기 호출 수.</summary>
-    public int WriteCount => Files.WriteLog.Count + Registry.WriteLog.Count + SystemParameters.WriteLog.Count;
+    public int WriteCount => Files.WriteLog.Count + Registry.WriteLog.Count + SystemParameters.WriteLog.Count + Power.WriteLog.Count;
 
     public ScanContext CreateScanContext() => new()
     {
@@ -64,6 +65,7 @@ public sealed class ModuleTestEnvironment
         Log = Log,
         SystemParameters = SystemParameters,
         Volumes = Volumes,
+        PowerStatus = PowerStatus,
         Power = Power,
     };
 
@@ -84,6 +86,7 @@ public sealed class ModuleTestEnvironment
         Log = Log,
         SystemParameters = SystemParameters,
         Volumes = Volumes,
+        PowerStatus = PowerStatus,
         Power = Power,
         SessionId = SessionId,
         Scope = Scope,

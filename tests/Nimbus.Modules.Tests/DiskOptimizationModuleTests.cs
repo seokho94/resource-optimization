@@ -133,7 +133,7 @@ public class DiskOptimizationModuleTests
     public async Task Scan_in_ui_host_reads_media_trim_last_optimized_and_battery_without_writing()
     {
         var env = Env(elevated: false);
-        env.Power.OnBattery = true;
+        env.PowerStatus.OnBattery = true;
         var optimized = new DateTimeOffset(2026, 11, 1, 3, 0, 0, TimeSpan.Zero);
         env.Registry.Seed("HKLM", "64", DiskOptimizationCollector.LastOptimizedKey, "C:", "REG_QWORD", BitConverter.GetBytes(optimized.ToFileTime()));
         env.Registry.Seed("HKLM", "64", DiskOptimizationCollector.FileSystemKey, DiskOptimizationCollector.TrimValue, "REG_DWORD", BitConverter.GetBytes(0u));

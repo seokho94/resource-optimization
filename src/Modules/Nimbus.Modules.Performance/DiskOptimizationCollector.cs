@@ -35,7 +35,7 @@ public static class DiskOptimizationCollector
             .Select(v => new DiskVolumeStatus(v.Volume, v.FileSystem, v.Media, v.TrimSupported, ReadLastOptimized(ctx.Registry, v.Volume),
                 IsApplicable(v.FileSystem)))
             .ToList();
-        return new DiskOptimizationSnapshot(volumes, ReadTrimEnabled(ctx.Registry), ReadSchedule(ctx.Tasks), ctx.Power.IsOnBattery());
+        return new DiskOptimizationSnapshot(volumes, ReadTrimEnabled(ctx.Registry), ReadSchedule(ctx.Tasks), ctx.PowerStatus.IsOnBattery());
     }
 
     /// <summary>NTFS만 대상이다. ReFS(Dev Drive 포함)와 그 밖의 파일 시스템은 '대상 아님'.</summary>
