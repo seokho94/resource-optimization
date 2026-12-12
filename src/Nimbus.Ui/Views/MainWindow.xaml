@@ -369,6 +369,100 @@
             </StackPanel>
           </ScrollViewer>
 
+          <!-- S-09 프라이버시 -->
+          <ScrollViewer VerticalScrollBarVisibility="Auto"
+                        Visibility="{Binding IsPrivacyPage, Converter={StaticResource BoolToVisibility}}">
+            <StackPanel DataContext="{Binding Privacy}" MaxWidth="900" HorizontalAlignment="Left">
+              <TextBlock FontSize="18" FontWeight="SemiBold" Text="{Binding SummaryText}" />
+              <TextBlock Margin="0,8,0,0" FontSize="16" TextWrapping="Wrap" Text="{Binding ResultText}"
+                         Visibility="{Binding HasResult, Converter={StaticResource BoolToVisibility}}" />
+              <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                <Button MinWidth="96" Command="{Binding ApplyAllCommand}"
+                        Content="{Binding [Privacy_ApplyAll], Source={x:Static loc:LocalizationService.Instance}}" />
+                <Button Margin="8,0,0,0" MinWidth="96" Command="{Binding UndoAllCommand}"
+                        Content="{Binding [Privacy_UndoAll], Source={x:Static loc:LocalizationService.Instance}}" />
+                <Button Margin="8,0,0,0" MinWidth="96" Command="{Binding RefreshCommand}"
+                        Content="{Binding [Privacy_Refresh], Source={x:Static loc:LocalizationService.Instance}}" />
+              </StackPanel>
+              <ItemsControl Margin="0,16,0,0" ItemsSource="{Binding Items}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <StackPanel Margin="0,0,0,16">
+                      <StackPanel Orientation="Horizontal">
+                        <TextBlock FontSize="16" FontWeight="SemiBold" Text="{Binding Name}" />
+                        <TextBlock Margin="8,0,0,0" FontSize="14"
+                                   Text="{Binding [Privacy_Applied], Source={x:Static loc:LocalizationService.Instance}}"
+                                   Visibility="{Binding IsApplied, Converter={StaticResource BoolToVisibility}}" />
+                      </StackPanel>
+                      <TextBlock FontSize="14" TextWrapping="Wrap" Text="{Binding Description}" />
+                      <TextBlock FontSize="13" TextWrapping="Wrap">
+                        <Run Text="{Binding [Privacy_Loses], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" /><Run Text="{Binding Loses, Mode=OneWay}" />
+                      </TextBlock>
+                      <TextBlock FontSize="13" TextWrapping="Wrap"
+                                 Text="{Binding [Privacy_OrgPolicy], Source={x:Static loc:LocalizationService.Instance}}"
+                                 Visibility="{Binding IsOrgPolicy, Converter={StaticResource BoolToVisibility}}" />
+                      <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                        <Button MinWidth="80" Command="{Binding ApplyCommand}"
+                                Content="{Binding [Privacy_Apply], Source={x:Static loc:LocalizationService.Instance}}"
+                                AutomationProperties.Name="{Binding Name}" />
+                        <Button Margin="8,0,0,0" MinWidth="80" Command="{Binding UndoCommand}"
+                                Content="{Binding [Privacy_Undo], Source={x:Static loc:LocalizationService.Instance}}"
+                                AutomationProperties.Name="{Binding Name}" />
+                      </StackPanel>
+                    </StackPanel>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <TextBlock FontSize="14" TextWrapping="Wrap"
+                         Text="{Binding [Privacy_Empty], Source={x:Static loc:LocalizationService.Instance}}"
+                         Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVisibility}}" />
+            </StackPanel>
+          </ScrollViewer>
+
+          <!-- S-10 앱 업데이트 안내(실행 버튼 없음: 명령 복사·Store 열기만) -->
+          <ScrollViewer VerticalScrollBarVisibility="Auto"
+                        Visibility="{Binding IsUpdatesPage, Converter={StaticResource BoolToVisibility}}">
+            <StackPanel DataContext="{Binding Updates}" MaxWidth="900" HorizontalAlignment="Left">
+              <TextBlock FontSize="18" FontWeight="SemiBold" TextWrapping="Wrap" Text="{Binding StatusText}" />
+              <TextBlock Margin="0,8,0,0" FontSize="14" TextWrapping="Wrap" Text="{Binding GuideText}" />
+              <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                <Button MinWidth="96" Command="{Binding CopyAllCommand}"
+                        Content="{Binding [Updates_CopyAll], Source={x:Static loc:LocalizationService.Instance}}" />
+                <Button Margin="8,0,0,0" MinWidth="96" Command="{Binding OpenStoreCommand}"
+                        Content="{Binding [Updates_OpenStore], Source={x:Static loc:LocalizationService.Instance}}" />
+                <Button Margin="8,0,0,0" MinWidth="96" Command="{Binding RefreshCommand}"
+                        Content="{Binding [Updates_Refresh], Source={x:Static loc:LocalizationService.Instance}}" />
+              </StackPanel>
+              <Button Margin="0,8,0,0" HorizontalAlignment="Left" Command="{Binding OpenAppInstallerCommand}"
+                      Visibility="{Binding IsUnavailable, Converter={StaticResource BoolToVisibility}}"
+                      Content="{Binding [Updates_OpenAppInstaller], Source={x:Static loc:LocalizationService.Instance}}" />
+              <ItemsControl Margin="0,16,0,0" ItemsSource="{Binding Items}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <StackPanel Margin="0,0,0,12">
+                      <TextBlock FontSize="16" FontWeight="SemiBold" Text="{Binding Name}" />
+                      <StackPanel Orientation="Horizontal">
+                        <TextBlock FontSize="14" Text="{Binding InstalledVersion}" />
+                        <TextBlock Margin="8,0,8,0" FontSize="14" Text="&#x2192;" />
+                        <TextBlock FontSize="14" Text="{Binding AvailableVersion}" />
+                      </StackPanel>
+                      <TextBlock FontSize="13" FontFamily="Consolas" Text="{Binding Command}" />
+                      <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                        <Button MinWidth="96" Command="{Binding CopyCommand}"
+                                Content="{Binding [Updates_Copy], Source={x:Static loc:LocalizationService.Instance}}"
+                                AutomationProperties.Name="{Binding Name}" />
+                        <Button Margin="8,0,0,0" MinWidth="96" Command="{Binding OpenStoreCommand}"
+                                Visibility="{Binding ShowStoreButton, Converter={StaticResource BoolToVisibility}}"
+                                Content="{Binding [Updates_OpenStore], Source={x:Static loc:LocalizationService.Instance}}"
+                                AutomationProperties.Name="{Binding Name}" />
+                      </StackPanel>
+                    </StackPanel>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </ScrollViewer>
+
           <!-- 아직 구현되지 않은 페이지 -->
           <TextBlock FontSize="16" TextWrapping="Wrap"
                      Visibility="{Binding IsPlaceholderPage, Converter={StaticResource BoolToVisibility}}"
