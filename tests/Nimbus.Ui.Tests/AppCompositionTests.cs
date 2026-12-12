@@ -43,7 +43,7 @@ public sealed class AppCompositionTests : IDisposable
         var channel = new FakeChannel();
         var services = AppComposition.Create(new AppCompositionInputs(
             _env.CreateScanContext, _ => _env.CreateMutationContext(), _env.CreatePreviewContext(),
-            store, channel, _env.Clock, new DefinitionBootstrapResult(DefinitionSource.Builtin, false, [])));
+            store, channel, _env.Clock, new DefinitionBootstrapResult(DefinitionSource.Builtin, false, []), new EmptyHistoryService()));
         return (services, store, channel);
     }
 
@@ -119,6 +119,51 @@ public sealed class AppCompositionTests : IDisposable
         Assert.False(result.PrivacyMapFromFile);
     }
 
+    private static Nimbus.Ui.Localization.LocalizationService Korean() => new(
+        new System.Resources.ResourceManager("Nimbus.Ui.Resources.Strings", typeof(Nimbus.Ui.Localization.LocalizationService).Assembly),
+        Nimbus.Ui.Localization.LocalizationService.Korean);
+
+    [Fact]
+    public void Composition_uses_the_orchestrator_backed_startup_services()
+    {
+        var (services, _, _) = Create();
+
+        Assert.IsType<OrchestratorStartupAppsService>(services.StartupApps);
+        Assert.IsType<OrchestratorScheduledTasksService>(services.ScheduledTasks);
+    }
+
+    [Fact]
+    public async Task Startup_view_model_lists_a_fake_registry_run_entry_with_a_description_from_the_top_30()
+    {
+        _env.Registry.Seed("HKCU", "64", @"Software\Microsoft\Windows\CurrentVersion\Run", "TouchEnKey", "REG_SZ",
+            System.Text.Encoding.Unicode.GetBytes(@"C:\Program Files\RaonSecure\TouchEnKey.exe"));
+        var (services, _, _) = Create();
+        var vm = services.CreateStartupAppsViewModel(Korean());
+
+        await vm.LoadAsync(TestContext.Current.CancellationToken);
+
+        var row = Assert.Single(vm.Items, r => r.Name == "TouchEnKey");
+        Assert.NotNull(row.Description);
+        Assert.StartsWith("security.", row.Description!.Entry.Id, StringComparison.Ordinal);
+        Assert.False(string.IsNullOrEmpty(row.DescriptionText));
+    }
+
+    [Fact]
+    public async Task Scheduled_tasks_view_model_lists_user_tasks_and_marks_microsoft_tasks_as_not_changeable()
+    {
+        _env.Tasks.Add(@"\ContosoUpdater",
+            "<Task xmlns=\"http://schemas.microsoft.com/windows/2004/02/mit/task\"><Triggers><LogonTrigger><Enabled>true</Enabled></LogonTrigger></Triggers><Principals><Principal><UserId>S-1-5-21-test</UserId></Principal></Principals><Actions><Exec><Command>C:\\a.exe</Command></Exec></Actions></Task>");
+        var (services, _, _) = Create();
+        var vm = services.CreateStartupAppsViewModel(Korean());
+        await vm.ScheduledTasks.LoadAsync(TestContext.Current.CancellationToken);
+        Assert.Contains(vm.ScheduledTasks.Items, r => r.Name == "ContosoUpdater" && !r.IsProtected);
+
+        var system = new Nimbus.Ui.ViewModels.ScheduledTaskViewModel(
+            new ScheduledTaskEntry(@"\Microsoft\Windows\Shell\Thing", "Thing", @"\Microsoft\Windows\Shell\Thing", null, true, true, true));
+        Assert.True(system.IsProtected);
+        Assert.False(system.CanToggle);
+    }
+
     [Fact]
     public void App_and_composition_do_not_use_the_empty_stand_ins()
     {
@@ -128,6 +173,8 @@ public sealed class AppCompositionTests : IDisposable
             string text = File.ReadAllText(file);
             Assert.DoesNotContain("EmptyModuleOrchestrator", text, StringComparison.Ordinal);
             Assert.DoesNotContain("NoRollbackService", text, StringComparison.Ordinal);
+            Assert.DoesNotContain("EmptyStartupAppsService", text, StringComparison.Ordinal);
+            Assert.DoesNotContain("EmptyScheduledTasksService", text, StringComparison.Ordinal);
         }
     }
 
