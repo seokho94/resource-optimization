@@ -32,6 +32,8 @@ public abstract class ModuleRoundTripTests<TModule> where TModule : IOptimizatio
         env.Files.WriteLog.Clear();
         env.Registry.WriteLog.Clear();
         env.SystemParameters.WriteLog.Clear();
+        env.Power.WriteLog.Clear();
+        env.Power.CallLog.Clear();
         return (CreateModule(), env);
     }
 
