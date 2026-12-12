@@ -262,3 +262,160 @@ public class GameModeModuleTests
         Assert.Equal(PolicyDecision.Allowed, verdict.Decision);
     }
 }
+
+/// <summary>F-24 S3 왕복: 균형 조정 → 고성능 전환 후 롤백하면 이전 활성 GUID가 복구된다.</summary>
+public class PowerModeSchemeRoundTripTests : ModuleRoundTripTests<PowerModeModule>
+{
+    protected override PowerModeModule CreateModule() => new();
+
+    protected override void Seed(ModuleTestEnvironment env) => env.Power.ActiveScheme = FakePowerSettings.PowerSaver;
+
+    protected override Selection CreateSelection(ScanResult scan) =>
+        new([PowerModeModule.ItemId], new Dictionary<string, string> { [PowerModeModule.ModeOption] = "highPerformance" }, SelectionSource.Manual);
+}
+
+/// <summary>F-24 Modern Standby 왕복: 오버레이를 바꾼 뒤 롤백하면 이전 오버레이가 복구된다.</summary>
+public class PowerModeOverlayRoundTripTests : ModuleRoundTripTests<PowerModeModule>
+{
+    protected override PowerModeModule CreateModule() => new();
+
+    protected override void Seed(ModuleTestEnvironment env)
+    {
+        env.Power.ModernStandby = true;
+        env.Power.Overlay = PowerModeModule.OverlayGuids["powerSaver"];
+    }
+
+    protected override Selection CreateSelection(ScanResult scan) =>
+        new([PowerModeModule.ItemId], new Dictionary<string, string> { [PowerModeModule.ModeOption] = "highPerformance" }, SelectionSource.Manual);
+}
+
+public class PowerModeModuleTests
+{
+    private static async Task<(ChangeSet Plan, PlannedChange Change)> PlanAsync(PowerModeModule module, ModuleTestEnvironment env, string mode)
+    {
+        var scan = await module.ScanAsync(env.CreateScanContext(), CancellationToken.None);
+        var selection = new Selection([PowerModeModule.ItemId], new Dictionary<string, string> { [PowerModeModule.ModeOption] = mode }, SelectionSource.Manual);
+        var plan = await module.PreviewAsync(scan, selection, env.CreatePreviewContext(), CancellationToken.None);
+        return (plan, plan.Changes.Single());
+    }
+
+    [Fact]
+    public void Descriptor_is_user_scope_without_elevation()
+    {
+        var d = new PowerModeModule().Descriptor;
+        Assert.Equal(ScopeSupport.User, d.Scopes);
+        Assert.Equal(ElevationRequirement.None, d.Elevation);
+        Assert.Equal(HostKind.Ui, d.AllowedHosts);
+        Assert.Null(d.Validate());
+    }
+
+    [Fact]
+    public async Task Modern_standby_never_creates_duplicates_or_writes_scheme_values()
+    {
+        var env = new ModuleTestEnvironment();
+        env.Power.ModernStandby = true;
+        var module = new PowerModeModule();
+        var (_, change) = await PlanAsync(module, env, "highPerformance");
+        var ctx = env.CreateMutationContext();
+        var backup = await module.CaptureAsync(change, ctx, CancellationToken.None);
+        await module.ApplyAsync(change, ctx, CancellationToken.None);
+        await module.VerifyAsync(change, backup, ctx, CancellationToken.None);
+
+        // 구성표 전환조차 하지 않고 오버레이만 바꾼다. 생성·복제·PowerWrite*ValueIndex는 인터페이스에 없다.
+        Assert.DoesNotContain("SetActiveScheme", env.Power.CallLog);
+        Assert.Contains("TrySetOverlay", env.Power.CallLog);
+        Assert.Single(env.Power.WriteLog);
+        Assert.StartsWith("overlay=", env.Power.WriteLog[0]);
+    }
+
+    [Fact]
+    public void Module_source_has_no_scheme_creation_or_value_write_calls()
+    {
+        var dir = AppContext.BaseDirectory;
+        while (dir is not null && !File.Exists(Path.Combine(dir, "Nimbus.slnx"))) dir = Path.GetDirectoryName(dir);
+        Assert.NotNull(dir);
+        var source = File.ReadAllText(Path.Combine(dir!, "src", "Modules", "Nimbus.Modules.Performance", "PowerModeModule.cs"));
+        string[] banned = ["PowerDuplicateScheme", "PowerCreate", "PowerWriteACValueIndex", "PowerWriteDCValueIndex", "PowerWriteSettings", "PowerDeleteScheme"];
+        Assert.DoesNotContain(banned, b => source.Contains(b, StringComparison.Ordinal));
+        Assert.DoesNotContain(typeof(Nimbus.Core.Platform.IPowerSettings).GetMethods(), m => m.Name.Contains("Duplicate") || m.Name.Contains("Create") || m.Name.Contains("Write"));
+    }
+
+    [Fact]
+    public async Task S3_switches_only_among_default_schemes()
+    {
+        var env = new ModuleTestEnvironment();
+        var module = new PowerModeModule();
+        var (_, change) = await PlanAsync(module, env, "highPerformance");
+        var outcome = await module.ApplyAsync(change, env.CreateMutationContext(), CancellationToken.None);
+
+        Assert.True(outcome.Success);
+        Assert.Equal(PowerModeModule.SchemeGuids["highPerformance"], env.Power.ActiveScheme);
+        Assert.Single(env.Power.WriteLog);
+    }
+
+    [Fact]
+    public async Task Missing_scheme_is_not_applied()
+    {
+        var env = new ModuleTestEnvironment();
+        env.Power.Schemes.Remove(FakePowerSettings.HighPerformance);
+        var module = new PowerModeModule();
+        var (_, change) = await PlanAsync(module, env, "highPerformance");
+        var outcome = await module.ApplyAsync(change, env.CreateMutationContext(), CancellationToken.None);
+
+        Assert.False(outcome.Success);
+        Assert.Equal(ErrorCodes.TargetGone, outcome.Error!.Code);
+        Assert.Empty(env.Power.WriteLog);
+    }
+
+    [Fact]
+    public async Task Overlay_failure_returns_settings_app_guidance_and_changes_nothing()
+    {
+        var env = new ModuleTestEnvironment();
+        env.Power.ModernStandby = true;
+        env.Power.OverlayWriteFails = true;
+        var module = new PowerModeModule();
+        var (_, change) = await PlanAsync(module, env, "highPerformance");
+        var outcome = await module.ApplyAsync(change, env.CreateMutationContext(), CancellationToken.None);
+
+        Assert.False(outcome.Success);
+        Assert.Equal(PowerModeModule.SettingsFallbackUri, outcome.Error!.DetailCode);
+        Assert.Empty(env.Power.WriteLog);
+    }
+
+    [Fact]
+    public async Task Overlay_api_unavailable_is_reported_by_scan_with_fallback_uri()
+    {
+        var env = new ModuleTestEnvironment();
+        env.Power.ModernStandby = true;
+        env.Power.Overlay = null;
+        var scan = await new PowerModeModule().ScanAsync(env.CreateScanContext(), CancellationToken.None);
+
+        Assert.Contains(scan.Issues, i => i.Code == "F24.OverlayUnavailable");
+        Assert.Equal(PowerModeModule.SettingsFallbackUri, scan.Items.Single().Details!["settingsUri"]);
+    }
+
+    [Fact]
+    public async Task Vendor_power_app_gets_a_badge()
+    {
+        var env = new ModuleTestEnvironment();
+        var module = new PowerModeModule();
+        var plain = await module.ScanAsync(env.CreateScanContext(), CancellationToken.None);
+        Assert.DoesNotContain(PowerModeModule.VendorAppBadge, plain.Items.Single().Badges);
+
+        env.Inspectors.RunningImages.Add(PowerModeModule.DefaultVendorProcesses[0]);
+        var scan = await module.ScanAsync(env.CreateScanContext(), CancellationToken.None);
+        Assert.Contains(PowerModeModule.VendorAppBadge, scan.Items.Single().Badges);
+    }
+
+    [Fact]
+    public async Task Apply_is_refused_from_elevated_host()
+    {
+        var env = new ModuleTestEnvironment { Host = HostKind.Elevated };
+        var module = new PowerModeModule();
+        var scan = await module.ScanAsync(env.CreateScanContext(), CancellationToken.None);
+        var change = new PlannedChange("i-0001", "F-24", PowerModeModule.SetOperation, scan.Items[0].Target, scan.Items[0].Current,
+            scan.Items[0].Proposed, ChangeScope.User, RiskLevel.Low, RollbackKind.Full, PolicyDecision.Allowed, "x", new Dictionary<string, string>());
+        var outcome = await module.ApplyAsync(change, env.CreateMutationContext(), CancellationToken.None);
+        Assert.Equal(ErrorCodes.NotPermittedInHost, outcome.Error!.Code);
+    }
+}
