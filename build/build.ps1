@@ -17,6 +17,9 @@
 .PARAMETER Installer
   Inno Setup(ISCC)로 설치 파일을 만든다(artifacts\installer). 세 publish 결과를 artifacts\stage\<rid>에 합치고
   설치 루트용 trust-manifest.json을 새로 만들어 넣는다. ISCC가 없으면 안내 후 이 단계만 건너뛴다.
+.PARAMETER Smoke
+  publish 후 Nimbus.Ui.exe를 실행해 주 창이 10초 안에 뜨는지 확인한다(기본 켬, build/smoke-app.ps1). 끄려면 -Smoke:$false.
+  x64에서만 실행한다(ARM64 교차 publish 결과는 실행할 수 없다). 창이 뜨지 않으면 빌드가 실패한다.
 .PARAMETER SkipTests
   테스트 단계를 건너뛴다.
 .PARAMETER Clean
@@ -30,6 +33,7 @@ param(
     [switch]$Sbom,
     [switch]$Installer,
     [switch]$SkipTests,
+    [bool]$Smoke = $true,
     [switch]$Clean,
     [string]$Configuration = 'Release'
 )
@@ -113,6 +117,17 @@ try {
             & (Join-Path $PSScriptRoot 'new-trust-manifest.ps1') -PublishDir (Join-Path $artifacts "publish\$($t.Name)\release_$rid")
         }
         $global:LASTEXITCODE = 0
+    }
+
+    if ($Smoke -and -not $Arm64) {
+        Invoke-Step 'smoke' {
+            # 앱 시작 연기 검사: 주 창이 10초 안에 뜨는지 확인한다(실패하면 종료 코드 1)
+            & (Join-Path $PSScriptRoot 'smoke-app.ps1') -AppPath (Join-Path $artifacts "publish\Nimbus.Ui\release_$rid\Nimbus.Ui.exe")
+            if ($LASTEXITCODE -ne 0) { throw '앱 시작 연기 검사 실패(주 창이 뜨지 않음)' }
+        }
+    } else {
+        $reason = if ($Arm64) { 'ARM64 교차 빌드' } else { '-Smoke:$false' }
+        $summary.Add(('{0,-10} 건너뜀 ({1})' -f 'smoke', $reason))
     }
 
     if ($Sbom) {
