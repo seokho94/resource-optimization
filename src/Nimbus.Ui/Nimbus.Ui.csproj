@@ -13,6 +13,7 @@
     <ProjectReference Include="..\Nimbus.Definitions\Nimbus.Definitions.csproj" />
     <ProjectReference Include="..\Nimbus.Ipc\Nimbus.Ipc.csproj" />
     <ProjectReference Include="..\Modules\Nimbus.Modules.Startup\Nimbus.Modules.Startup.csproj" />
+    <ProjectReference Include="..\Modules\Nimbus.Modules.Cleanup\Nimbus.Modules.Cleanup.csproj" />
     <ProjectReference Include="..\Modules\Nimbus.Modules.Health\Nimbus.Modules.Health.csproj" />
     <ProjectReference Include="..\Modules\Nimbus.Modules.Privacy\Nimbus.Modules.Privacy.csproj" />
     <ProjectReference Include="..\Modules\Nimbus.Modules.AppUpdate\Nimbus.Modules.AppUpdate.csproj" />
