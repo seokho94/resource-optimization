@@ -10,6 +10,7 @@ public static class L2Rules
     [
         ["HKCU", "Software", "Microsoft", "Windows", "CurrentVersion"],
         ["HKCU", "Control Panel", "International", "User Profile"],
+        ["HKCU", "Software", "Microsoft", "GameBar"], // F-26 AutoGameModeEnabled
         ["HKLM", "SOFTWARE", "Microsoft", "Windows", "CurrentVersion", "Explorer", "StartupApproved"],
     ];
 
@@ -48,8 +49,8 @@ public static class L2Rules
         return false;
     }
 
-    /// <summary>접두어 키 자체에 값을 쓰는 것을 허용하는 접두어. HttpAcceptLanguageOptOut(F-10)이 User Profile 키 바로 아래에 있다.</summary>
-    private static bool IsExactKeyAllowed(string[] prefix) => prefix[^1] == "User Profile";
+    /// <summary>접두어 키 자체에 값을 쓰는 것을 허용하는 접두어. HttpAcceptLanguageOptOut(F-10)이 User Profile 키, AutoGameModeEnabled(F-26)가 GameBar 키 바로 아래에 있다.</summary>
+    private static bool IsExactKeyAllowed(string[] prefix) => prefix[^1] is "User Profile" or "GameBar";
 
     public static bool IsPersonalDataRoot(AllowedRootId root) => root is AllowedRootId.LocalAppData or AllowedRootId.RoamingAppData;
 }

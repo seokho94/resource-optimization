@@ -44,6 +44,7 @@ public static class ModuleHostContexts
             RecoveryFlags = artifacts,
             Artifacts = artifacts,
             ToolRunner = new Nimbus.Platform.Windows.Info.WindowsExternalToolRunner(),
+            SystemParameters = new Nimbus.Platform.Windows.Info.WindowsSystemParameters(),
         };
     }
 

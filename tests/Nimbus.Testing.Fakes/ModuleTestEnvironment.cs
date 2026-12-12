@@ -13,6 +13,7 @@ public sealed class ModuleTestEnvironment
     public StubServices Services { get; } = new();
     public StubTasks Tasks { get; } = new();
     public FakeToolRunner Tools { get; } = new();
+    public FakeSystemParameters SystemParameters { get; } = new();
 
     /// <summary>서비스·도구·파일 삭제 호출을 한 줄로 모은 순서 기록.</summary>
     public List<string> Events { get; } = [];
@@ -37,10 +38,10 @@ public sealed class ModuleTestEnvironment
 
     /// <summary>파일·레지스트리 전체 상태. 두 시점의 값이 같으면 원상태다.</summary>
     public IReadOnlyList<string> Snapshot() =>
-        [.. Files.Snapshot().Select(s => "fs|" + s), .. Registry.Snapshot().Select(s => "reg|" + s)];
+        [.. Files.Snapshot().Select(s => "fs|" + s), .. Registry.Snapshot().Select(s => "reg|" + s), .. SystemParameters.Snapshot().Select(s => "spi|" + s)];
 
     /// <summary>파일·레지스트리에 성공한 쓰기 호출 수.</summary>
-    public int WriteCount => Files.WriteLog.Count + Registry.WriteLog.Count;
+    public int WriteCount => Files.WriteLog.Count + Registry.WriteLog.Count + SystemParameters.WriteLog.Count;
 
     public ScanContext CreateScanContext() => new()
     {
@@ -57,6 +58,7 @@ public sealed class ModuleTestEnvironment
         Clock = Clock,
         Progress = new SyncProgress<ScanProgress>(Progress.Add),
         Log = Log,
+        SystemParameters = SystemParameters,
     };
 
     public MutationContext CreateMutationContext() => new()
@@ -74,6 +76,7 @@ public sealed class ModuleTestEnvironment
         Clock = Clock,
         Progress = new SyncProgress<ScanProgress>(Progress.Add),
         Log = Log,
+        SystemParameters = SystemParameters,
         SessionId = SessionId,
         Scope = Scope,
         FileWriter = Files,
