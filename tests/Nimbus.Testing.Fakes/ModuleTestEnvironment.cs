@@ -15,6 +15,8 @@ public sealed class ModuleTestEnvironment
     public FakeToolRunner Tools { get; } = new();
     public FakeSystemParameters SystemParameters { get; } = new();
     public FakePowerSettings Power { get; } = new();
+    public FakeLargeFileSystem LargeFiles { get; } = new();
+    public FakeRecycleBin RecycleBin { get; }
 
     /// <summary>서비스·도구·파일 삭제 호출을 한 줄로 모은 순서 기록.</summary>
     public List<string> Events { get; } = [];
@@ -35,6 +37,7 @@ public sealed class ModuleTestEnvironment
         Services.EventSink = Events;
         Tools.EventSink = Events;
         Files.EventSink = Events;
+        RecycleBin = new FakeRecycleBin(LargeFiles);
     }
 
     /// <summary>파일·레지스트리 전체 상태. 두 시점의 값이 같으면 원상태다.</summary>
@@ -61,6 +64,7 @@ public sealed class ModuleTestEnvironment
         Log = Log,
         SystemParameters = SystemParameters,
         Power = Power,
+        LargeFiles = LargeFiles,
     };
 
     public MutationContext CreateMutationContext() => new()
@@ -89,6 +93,8 @@ public sealed class ModuleTestEnvironment
         RecoveryFlags = RecoveryFlags,
         Artifacts = Artifacts,
         ToolRunner = Tools,
+        LargeFiles = LargeFiles,
+        RecycleBin = RecycleBin,
     };
 
     public PreviewContext CreatePreviewContext() => new()

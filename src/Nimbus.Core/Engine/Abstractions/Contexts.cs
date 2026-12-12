@@ -24,6 +24,9 @@ public class ScanContext
 
     /// <summary>전원 구성표·오버레이(F-24). 연결하지 않으면 호출 때 예외를 던진다.</summary>
     public Nimbus.Core.Platform.IPowerSettings Power { get; init; } = Nimbus.Core.Platform.UnsupportedPowerSettings.Instance;
+
+    /// <summary>대용량 파일 탐색(F-14). 연결하지 않으면 호출 때 예외를 던진다.</summary>
+    public Nimbus.Core.Platform.ILargeFileSystem LargeFiles { get; init; } = Nimbus.Core.Platform.UnsupportedLargeFileSystem.Instance;
 }
 
 /// <summary>Capture·Apply·Verify·Rollback 단계. 읽기 객체에 쓰기 객체가 더해진다.</summary>
@@ -42,6 +45,9 @@ public sealed class MutationContext : ScanContext
 
     /// <summary>고정 외부 명령 실행기(DISM 등). 연결하지 않으면 호출 때 예외를 던진다.</summary>
     public IExternalToolRunner ToolRunner { get; init; } = UnsupportedToolRunner.Instance;
+
+    /// <summary>휴지통 이동(F-14). 영구 삭제 경로는 없다. 연결하지 않으면 호출 때 예외를 던진다.</summary>
+    public Nimbus.Core.Platform.IRecycleBin RecycleBin { get; init; } = Nimbus.Core.Platform.UnsupportedRecycleBin.Instance;
 }
 
 /// <summary>Plan(Preview) 단계. OS 접근 객체가 없다.</summary>

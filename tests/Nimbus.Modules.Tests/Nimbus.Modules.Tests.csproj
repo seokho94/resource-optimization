@@ -16,6 +16,7 @@
     <ProjectReference Include="..\..\src\Modules\Nimbus.Modules.Cleanup\Nimbus.Modules.Cleanup.csproj" />
     <ProjectReference Include="..\..\src\Modules\Nimbus.Modules.Privacy\Nimbus.Modules.Privacy.csproj" />
     <ProjectReference Include="..\..\src\Modules\Nimbus.Modules.Health\Nimbus.Modules.Health.csproj" />
+    <ProjectReference Include="..\..\src\Modules\Nimbus.Modules.LargeFiles\Nimbus.Modules.LargeFiles.csproj" />
     <ProjectReference Include="..\..\src\Modules\Nimbus.Modules.Performance\Nimbus.Modules.Performance.csproj" />
     <ProjectReference Include="..\..\src\Modules\Nimbus.Modules.AppUpdate\Nimbus.Modules.AppUpdate.csproj" />
     <ProjectReference Include="..\..\src\Nimbus.Definitions\Nimbus.Definitions.csproj" />

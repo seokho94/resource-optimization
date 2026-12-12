@@ -5,6 +5,7 @@
     <Project Path="src/Modules/Nimbus.Modules.Privacy/Nimbus.Modules.Privacy.csproj" />
     <Project Path="src/Modules/Nimbus.Modules.Health/Nimbus.Modules.Health.csproj" />
     <Project Path="src/Modules/Nimbus.Modules.Cleanup/Nimbus.Modules.Cleanup.csproj" />
+    <Project Path="src/Modules/Nimbus.Modules.LargeFiles/Nimbus.Modules.LargeFiles.csproj" />
     <Project Path="src/Modules/Nimbus.Modules.Performance/Nimbus.Modules.Performance.csproj" />
     <Project Path="src/Nimbus.Core/Nimbus.Core.csproj" />
     <Project Path="src/Nimbus.Definitions/Nimbus.Definitions.csproj" />

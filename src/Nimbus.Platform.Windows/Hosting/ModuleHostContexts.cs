@@ -46,6 +46,8 @@ public static class ModuleHostContexts
             ToolRunner = new Nimbus.Platform.Windows.Info.WindowsExternalToolRunner(),
             SystemParameters = new Nimbus.Platform.Windows.Info.WindowsSystemParameters(),
             Power = new Nimbus.Platform.Windows.Info.WindowsPowerSettings(),
+            LargeFiles = new Nimbus.Platform.Windows.Files.WindowsLargeFileSystem(),
+            RecycleBin = new Nimbus.Platform.Windows.Files.WindowsRecycleBin(),
         };
     }
 
