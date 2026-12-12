@@ -18,6 +18,9 @@ public class ScanContext
     public required IClock Clock { get; init; }
     public required IProgress<ScanProgress> Progress { get; init; }
     public required IModuleLog Log { get; init; }
+
+    /// <summary>시각 효과 시스템 매개변수(F-25). 연결하지 않으면 호출 때 예외를 던진다.</summary>
+    public Nimbus.Core.Platform.ISystemParameters SystemParameters { get; init; } = Nimbus.Core.Platform.UnsupportedSystemParameters.Instance;
 }
 
 /// <summary>Capture·Apply·Verify·Rollback 단계. 읽기 객체에 쓰기 객체가 더해진다.</summary>

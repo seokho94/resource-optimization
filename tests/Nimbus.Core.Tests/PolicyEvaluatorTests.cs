@@ -187,6 +187,7 @@ public class PolicyEvaluatorTests
     [InlineData(@"HKCU\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager")]
     [InlineData(@"hkcu\software\microsoft\windows\currentversion\explorer\advanced")]
     [InlineData(@"HKCU\Control Panel\International\User Profile\ko-KR")]
+    [InlineData(@"HKCU\Software\Microsoft\GameBar")]
     [InlineData(@"HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run")]
     public void RegistryKeyUnderL2Prefix_IsAllowed(string key) =>
         Assert.False(new PolicyEvaluator(AllowedRootSet.Empty).EvaluateRegistryKey(key).IsDenied);
@@ -194,6 +195,7 @@ public class PolicyEvaluatorTests
     [Theory]
     [InlineData(@"HKCU\Software\Microsoft\Windows\CurrentVersion")]                 // 접두어 키 자체
     [InlineData(@"HKCU\Software\Vendor\App")]
+    [InlineData(@"HKCU\Software\Microsoft\GameBarOther")]
     [InlineData(@"HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Run")]
     [InlineData(@"HKCU\Software\Microsoft\Windows\CurrentVersion\..\..\..\Policies")]
     [InlineData(@"HKCR\.txt")]

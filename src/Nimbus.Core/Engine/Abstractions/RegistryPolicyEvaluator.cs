@@ -26,6 +26,9 @@ public sealed class RegistryPolicyEvaluator : IPolicyEvaluator
                 && AllowedRootCatalog.IsMachineScope(root) == (scope == ChangeScope.Machine) => Nimbus.Core.Policy.PolicyDecision.Allowed,
             TargetType.SystemParameter when scope == ChangeScope.Machine && target.Key is "DeliveryOptimization" or "ComponentStore" =>
                 Nimbus.Core.Policy.PolicyDecision.Allowed,
+            // F-25 시각 효과(사용자 범위 SPI 값). 글꼴 다듬기는 모듈이 만들지 않는다.
+            TargetType.SystemParameter when scope == ChangeScope.User && target.Key == "VisualEffects" =>
+                Nimbus.Core.Policy.PolicyDecision.Allowed,
             _ => Nimbus.Core.Policy.PolicyDecision.Deny("Policy.UnsupportedTarget"),
         };
 
