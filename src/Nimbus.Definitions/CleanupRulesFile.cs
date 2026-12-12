@@ -58,5 +58,7 @@ public sealed record RuleLocalizedText(string Name, string Description, string? 
 [JsonSerializable(typeof(CleanupRulesFile))]
 [JsonSerializable(typeof(RegistryMapFile))]
 [JsonSerializable(typeof(DescriptionsFile))]
+[JsonSerializable(typeof(CpuSupportFile))]
+[JsonSerializable(typeof(HealthThresholdsFile))]
 [JsonSerializable(typeof(Dictionary<string, string>))]
 internal sealed partial class DefinitionsJsonContext : JsonSerializerContext;

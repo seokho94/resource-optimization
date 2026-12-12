@@ -24,6 +24,12 @@ public class ScanContext
 
     /// <summary>전원 구성표·오버레이(F-24). 연결하지 않으면 호출 때 예외를 던진다.</summary>
     public Nimbus.Core.Platform.IPowerSettings Power { get; init; } = Nimbus.Core.Platform.UnsupportedPowerSettings.Instance;
+
+    /// <summary>Windows 11 요건·백신 조회(F-17). 연결하지 않으면 호출 때 예외를 던진다.</summary>
+    public Nimbus.Core.Platform.ISystemReadinessProbe Readiness { get; init; } = Nimbus.Core.Platform.UnsupportedReadinessProbe.Instance;
+
+    /// <summary>관리되는 PC 판정(F-22). 스캔 단계에서 C8 항목을 만들지 않을 때 쓴다. 호스트가 연결하지 않으면 비관리로 본다.</summary>
+    public ManagedPcState ManagedPc { get; init; } = new(false);
 }
 
 /// <summary>Capture·Apply·Verify·Rollback 단계. 읽기 객체에 쓰기 객체가 더해진다.</summary>

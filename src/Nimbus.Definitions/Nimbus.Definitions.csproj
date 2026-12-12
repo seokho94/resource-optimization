@@ -12,5 +12,9 @@
     <EmbeddedResource Include="..\..\data\definitions\registry-map.json" LogicalName="registry-map.json" />
     <EmbeddedResource Include="..\..\data\schemas\descriptions.schema.json" LogicalName="descriptions.schema.json" />
     <EmbeddedResource Include="..\..\data\definitions\descriptions.json" LogicalName="descriptions.json" />
+    <EmbeddedResource Include="..\..\data\schemas\cpu-support.schema.json" LogicalName="cpu-support.schema.json" />
+    <EmbeddedResource Include="..\..\data\definitions\cpu-support.json" LogicalName="cpu-support.json" />
+    <EmbeddedResource Include="..\..\data\schemas\health-thresholds.schema.json" LogicalName="health-thresholds.schema.json" />
+    <EmbeddedResource Include="..\..\data\definitions\health-thresholds.json" LogicalName="health-thresholds.json" />
   </ItemGroup>
 </Project>

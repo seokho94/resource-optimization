@@ -30,16 +30,21 @@ public sealed class FaultInjector
     /// <summary>true이면 이후 모든 쓰기를 실패시킨다.</summary>
     public bool FailAllWrites { get; set; }
 
+    /// <summary>true이면 이후 모든 쓰기가 접근 거부(UnauthorizedAccessException)로 실패한다(Tamper Protection 등).</summary>
+    public bool DenyAccess { get; set; }
+
     public void Reset()
     {
         _writes = 0;
         _failOn.Clear();
         FailAllWrites = false;
+        DenyAccess = false;
     }
 
     internal void BeforeWrite()
     {
         var n = ++_writes;
+        if (DenyAccess) throw new UnauthorizedAccessException("주입된 접근 거부");
         if (FailAllWrites || _failOn.Contains(n)) throw new InjectedFaultException(n);
     }
 }
