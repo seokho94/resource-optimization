@@ -175,3 +175,40 @@ public sealed class MemoryArtifactStore : IArtifactStore
         return new BackupArtifact(path, kind, Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(content)).ToLowerInvariant());
     }
 }
+
+/// <summary>볼륨 조회 페이크(F-23). 등록한 볼륨을 그대로 돌려준다.</summary>
+public sealed class FakeVolumes : IVolumeInspector
+{
+    private readonly List<VolumeInfo> _volumes = [];
+
+    public FakeVolumes Add(string volume, string fileSystem, VolumeMediaKind media, bool? trim = true)
+    {
+        _volumes.Add(new VolumeInfo(volume, fileSystem, media, trim));
+        return this;
+    }
+
+    public IReadOnlyList<VolumeInfo> Enumerate() => [.. _volumes];
+}
+
+public sealed class FakePower : IPowerStatus
+{
+    public bool? OnBattery { get; set; }
+
+    public bool? IsOnBattery() => OnBattery;
+}
+
+/// <summary>defrag 실행기 페이크. 실제로 만들어진 명령줄 인수를 기록한다.</summary>
+public sealed class FakeDefragRunner : IDefragRunner
+{
+    public List<string[]> Runs { get; } = [];
+    public int ExitCode { get; set; }
+    public bool TimedOut { get; set; }
+    public List<string>? EventSink { get; set; }
+
+    public Task<ToolRunResult> RunAsync(DefragCommand command, TimeSpan timeout, CancellationToken ct)
+    {
+        Runs.Add([.. command.Arguments]);
+        EventSink?.Add("defrag:" + string.Join(' ', command.Arguments));
+        return Task.FromResult(new ToolRunResult(TimedOut ? null : ExitCode, TimedOut, ""));
+    }
+}

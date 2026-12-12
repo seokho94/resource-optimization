@@ -172,6 +172,23 @@ public static class L1Rules
             || string.Equals(parts[0], NimbusNames.ScheduledTaskFolder.TrimStart('\\'), StringComparison.OrdinalIgnoreCase);
     }
 
+    /// <summary>F-23이 켜기만 허용하는 예약 조각 모음 작업(modules.md 3.8절). \Microsoft\ 아래에서 유일한 예외다.</summary>
+    public const string ScheduledDefragTaskPath = @"\Microsoft\Windows\Defrag\ScheduledDefrag";
+
+    public static bool IsScheduledDefragTask(string taskPath) =>
+        string.Equals(taskPath?.Trim(), ScheduledDefragTaskPath, StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// 예약 작업 사용 상태 변경이 L1에서 거부되는지. 거부 대상 작업은 항상 거부하되, <c>ScheduledDefrag</c>를 켜는 요청만 예외로 허용한다.
+    /// 끄기 요청은 거부한다.
+    /// </summary>
+    public static bool IsDeniedTaskStateChange(string taskPath, bool enable) =>
+        IsScheduledDefragTask(taskPath) ? !enable : IsDeniedScheduledTask(taskPath);
+
+    /// <summary>defrag.exe 인수 하나가 금지된 전통 조각 모음 옵션(<c>/D</c>)이면 참.</summary>
+    public static bool IsDeniedDefragArgument(string argument) =>
+        string.Equals(argument?.Trim(), "/D", StringComparison.OrdinalIgnoreCase);
+
     /// <summary>명령줄에 금지 조각(<c>/ResetBase</c> 등)이 있으면 참.</summary>
     public static bool IsDeniedCommandLine(string commandLine)
     {

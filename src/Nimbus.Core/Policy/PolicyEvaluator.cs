@@ -97,6 +97,10 @@ public sealed class PolicyEvaluator
     public static PolicyDecision EvaluateScheduledTask(string taskPath) =>
         L1Rules.IsDeniedScheduledTask(taskPath) ? PolicyDecision.Deny(PolicyReasonCodes.L1MicrosoftTask) : PolicyDecision.Allowed;
 
+    /// <summary>예약 작업 사용 상태 변경 평가. <c>ScheduledDefrag</c>는 켜기만 허용하고 끄기는 거부한다(F-23).</summary>
+    public static PolicyDecision EvaluateScheduledTaskChange(string taskPath, bool enable) =>
+        L1Rules.IsDeniedTaskStateChange(taskPath, enable) ? PolicyDecision.Deny(PolicyReasonCodes.L1MicrosoftTask) : PolicyDecision.Allowed;
+
     /// <summary>외부 명령줄 평가. <c>/ResetBase</c> 등이 있으면 거부한다.</summary>
     public static PolicyDecision EvaluateCommandLine(string commandLine) =>
         L1Rules.IsDeniedCommandLine(commandLine) ? PolicyDecision.Deny(PolicyReasonCodes.L1Command) : PolicyDecision.Allowed;

@@ -45,6 +45,9 @@ public static class ModuleHostContexts
             Artifacts = artifacts,
             ToolRunner = new Nimbus.Platform.Windows.Info.WindowsExternalToolRunner(),
             SystemParameters = new Nimbus.Platform.Windows.Info.WindowsSystemParameters(),
+            Volumes = new Nimbus.Platform.Windows.Info.WindowsVolumeInspector(),
+            Power = new Nimbus.Platform.Windows.Info.WindowsPowerStatus(),
+            DefragRunner = new Nimbus.Platform.Windows.Info.WindowsDefragRunner(),
         };
     }
 

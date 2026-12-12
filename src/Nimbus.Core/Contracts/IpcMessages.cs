@@ -73,6 +73,20 @@ public sealed record ApplyBatchPayload
     public required IReadOnlyList<BatchItem> Items { get; init; }
 }
 
+/// <summary>RunDefragOptimize 요청(F-23). 볼륨 문자("C:")만 받으며 명령줄 옵션은 작업자가 <c>/O /U</c>로 고정한다.</summary>
+public sealed record RunDefragOptimizePayload
+{
+    public required string SessionId { get; init; }
+    public required string Volume { get; init; }
+}
+
+/// <summary>SetScheduledDefragEnabled 요청(F-23). 켜기(true)만 허용하며 끄기(false)는 L1에서 거부된다.</summary>
+public sealed record SetScheduledDefragPayload
+{
+    public required string SessionId { get; init; }
+    public required bool Enabled { get; init; }
+}
+
 public sealed record RollbackItemsPayload
 {
     public required string SessionId { get; init; }

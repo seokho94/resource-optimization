@@ -14,6 +14,9 @@ public sealed class ModuleTestEnvironment
     public StubTasks Tasks { get; } = new();
     public FakeToolRunner Tools { get; } = new();
     public FakeSystemParameters SystemParameters { get; } = new();
+    public FakeVolumes Volumes { get; } = new();
+    public FakePower Power { get; } = new();
+    public FakeDefragRunner Defrag { get; } = new();
 
     /// <summary>서비스·도구·파일 삭제 호출을 한 줄로 모은 순서 기록.</summary>
     public List<string> Events { get; } = [];
@@ -33,6 +36,7 @@ public sealed class ModuleTestEnvironment
         Registry = new MemoryRegistry(Faults);
         Services.EventSink = Events;
         Tools.EventSink = Events;
+        Defrag.EventSink = Events;
         Files.EventSink = Events;
     }
 
@@ -59,6 +63,8 @@ public sealed class ModuleTestEnvironment
         Progress = new SyncProgress<ScanProgress>(Progress.Add),
         Log = Log,
         SystemParameters = SystemParameters,
+        Volumes = Volumes,
+        Power = Power,
     };
 
     public MutationContext CreateMutationContext() => new()
@@ -77,6 +83,8 @@ public sealed class ModuleTestEnvironment
         Progress = new SyncProgress<ScanProgress>(Progress.Add),
         Log = Log,
         SystemParameters = SystemParameters,
+        Volumes = Volumes,
+        Power = Power,
         SessionId = SessionId,
         Scope = Scope,
         FileWriter = Files,
@@ -86,6 +94,7 @@ public sealed class ModuleTestEnvironment
         RecoveryFlags = RecoveryFlags,
         Artifacts = Artifacts,
         ToolRunner = Tools,
+        DefragRunner = Defrag,
     };
 
     public PreviewContext CreatePreviewContext() => new()

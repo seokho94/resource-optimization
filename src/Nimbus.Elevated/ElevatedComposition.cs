@@ -15,7 +15,8 @@ public static class ElevatedComposition
     public static ModuleRegistry CreateModuleRegistry() =>
         ModuleRegistry.Create(HostKind.Elevated,
             Nimbus.Engine.Generated.Nimbus_Modules_StartupModuleCatalog.Registrations,
-            Nimbus.Engine.Generated.Nimbus_Modules_CleanupModuleCatalog.Registrations);
+            Nimbus.Engine.Generated.Nimbus_Modules_CleanupModuleCatalog.Registrations,
+            Nimbus.Engine.Generated.Nimbus_Modules_PerformanceModuleCatalog.Registrations);
 
     /// <summary>시스템 범위(Machine) 변경·롤백 실행기. 실제 레지스트리를 쓴다.</summary>
     public static SessionRunnerBatchExecutor CreateExecutor(IRegistry registry, HistoryStore machineStore, string appVersion = "0.0.0") =>
