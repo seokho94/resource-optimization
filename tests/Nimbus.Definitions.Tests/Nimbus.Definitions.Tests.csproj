@@ -10,6 +10,8 @@
   <ItemGroup>
     <Content Include="..\..\data\definitions\cleanup-rules.json" Link="data\cleanup-rules.json" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="..\..\data\definitions\descriptions.json" Link="data\descriptions.json" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\data\definitions\cpu-support.json" Link="data\cpu-support.json" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\data\definitions\health-thresholds.json" Link="data\health-thresholds.json" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="..\..\build\new-definition-key.ps1" Link="build\new-definition-key.ps1" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="..\..\build\sign-definitions.ps1" Link="build\sign-definitions.ps1" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>

@@ -12,11 +12,11 @@ namespace Nimbus.Platform.Windows.Hosting;
 public static class ModuleHostContexts
 {
     public static MutationContext CreateMutation(HostKind host, ChangeScope scope, string sessionId, IRegistry registry,
-        IClock? clock = null, IModuleLog? log = null)
+        IClock? clock = null, IModuleLog? log = null, ManagedPcState? managedPc = null)
     {
         var reg = new EngineRegistryAdapter(registry);
         var fs = new UnsupportedFileSystem();
-        var services = new UnsupportedServices();
+        var services = new Nimbus.Platform.Windows.Services.WindowsServiceManager();
         var tasks = new Nimbus.Platform.Windows.Tasks.WindowsTaskScheduler();
         var inspectors = new UnsupportedInspectors();
         var artifacts = new UnsupportedRecoveryAndArtifacts();
@@ -46,6 +46,8 @@ public static class ModuleHostContexts
             ToolRunner = new Nimbus.Platform.Windows.Info.WindowsExternalToolRunner(),
             SystemParameters = new Nimbus.Platform.Windows.Info.WindowsSystemParameters(),
             Power = new Nimbus.Platform.Windows.Info.WindowsPowerSettings(),
+            Readiness = new Nimbus.Platform.Windows.Info.WindowsReadinessProbe(),
+            ManagedPc = managedPc ?? new ManagedPcState(false),
         };
     }
 

@@ -35,6 +35,8 @@ public sealed class CommandDispatcher(
                 return QueryInfo(request);
             case IpcCommand.ApplyBatch:
                 return await ApplyBatchAsync(request, reportProgress, ct).ConfigureAwait(false);
+            case IpcCommand.RestoreRiskySetting:
+                return await RestoreRiskySettingAsync(request, reportProgress, ct).ConfigureAwait(false);
             case IpcCommand.RollbackItems:
                 return await RollbackItemsAsync(request, ct).ConfigureAwait(false);
             case IpcCommand.CreateRestorePoint:
@@ -86,6 +88,68 @@ public sealed class CommandDispatcher(
         }
 
         return await batchExecutor.ApplyAsync(payload, registry, reportProgress, ct).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// F-17 위험 설정 원상 복구(modules.md 3.7.4·3.7.6절). 항목은 F-17 모듈의 RestoreRiskySetting 작업과 알려진 대상 ID만 허용하고,
+    /// 바꿀 값(<c>desired</c> 인수)이 있으면 켜는 방향(서비스 "Manual", 정책 값 "Deleted")이 아닌 요청을 L1에서 거부한다.
+    /// 복원 지점을 시도한 뒤(만들 수 없으면 사용자가 <c>restorePoint=skip</c>을 고른 경우만 계속) 모듈 배치 경로로 실행한다.
+    /// </summary>
+    private async Task<IpcResponse> RestoreRiskySettingAsync(IpcRequest request, Func<IpcProgress, Task> reportProgress, CancellationToken ct)
+    {
+        ApplyBatchPayload? payload;
+        try
+        {
+            payload = request.Payload?.Deserialize(NimbusJsonContext.Default.ApplyBatchPayload);
+        }
+        catch (JsonException)
+        {
+            payload = null;
+        }
+
+        if (payload is null || payload.Items.Count == 0 || string.IsNullOrWhiteSpace(payload.SessionId))
+            return Fail(request, IpcErrorCode.InvalidRequest, "RestoreRiskySetting 페이로드가 올바르지 않습니다.");
+
+        foreach (BatchItem item in payload.Items)
+        {
+            if (item.ModuleId != "F-17" || item.Operation != Nimbus.Modules.Health.Win10ReadinessModule.RestoreOperation
+                || !Nimbus.Modules.Health.Win10ReadinessModule.TryGetRestoreTarget(item.TargetId, out var target))
+                return Fail(request, IpcErrorCode.PolicyViolation, "F-17 위험 설정 복구 대상이 아닙니다.");
+
+            string? desired = null;
+            item.Params?.TryGetValue("desired", out desired);
+            if (Nimbus.Core.Policy.RiskyRestoreRules.EvaluateRequested(target, desired).IsDenied)
+                return Fail(request, IpcErrorCode.PolicyViolation, "켜는 방향의 복구만 허용됩니다(L1).");
+        }
+
+        if (registry.Find("F-17") is null)
+            return Fail(request, IpcErrorCode.PolicyViolation, "이 호스트에서 허용되지 않은 모듈: F-17");
+
+        // A-6.1: 시스템 범위 설정 변경이므로 복원 지점을 시도한다.
+        long openSequence = 0;
+        if (restorePoints is not null)
+        {
+            RestorePointOutcome outcome = restorePoints.Attempt(RestorePointRequirement.Attempt, "Nimbus 변경 전");
+            if (outcome.Kind == RestorePointOutcomeKind.Created)
+            {
+                openSequence = outcome.SequenceNumber;
+            }
+            else if (!outcome.CanProceedWithoutPrompt
+                && !payload.Items.All(i => i.Params is not null && i.Params.TryGetValue("restorePoint", out string? v) && v == "skip"))
+            {
+                return Fail(request, IpcErrorCode.OperationFailed, "복원 지점을 만들지 못했습니다. 계속할지 선택해야 합니다.");
+            }
+        }
+
+        try
+        {
+            return Stamp(await batchExecutor.ApplyAsync(payload, registry, reportProgress, ct).ConfigureAwait(false), request);
+        }
+        finally
+        {
+            if (openSequence > 0)
+                restorePoints!.End(new RestorePointOutcome(RestorePointOutcomeKind.Created, RestorePointSkipReason.None, [], openSequence));
+        }
     }
 
     private async Task<IpcResponse> RollbackItemsAsync(IpcRequest request, CancellationToken ct)
