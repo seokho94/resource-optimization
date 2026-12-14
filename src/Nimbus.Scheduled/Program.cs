@@ -66,7 +66,8 @@ try
         new RegistryRebootPendingProbe(),
         () => collector.Collect(),
         VerifyOwnBinary,
-        clock);
+        clock,
+        toast: new Nimbus.Platform.Windows.Notifications.WindowsToastNotifier());
 
     var result = await cleaner.RunAsync(settings);
     Console.Out.WriteLine($"outcome={result.Outcome} skip={result.SkipReason} sessions={result.SessionIds.Count} freed={result.FreedBytes}");

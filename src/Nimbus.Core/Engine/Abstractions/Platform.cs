@@ -101,6 +101,19 @@ public interface ITaskSchedulerWriter
     void SetEnabled(string taskPath, bool enabled);
 }
 
+/// <summary>예약 작업 등록·삭제(F-19). 정의는 XML 한 덩어리로 넘기며, 호출자가 경로·실행 파일을 고정해 만든다.</summary>
+public interface ITaskRegistrar
+{
+    void Register(string taskPath, string xml);
+    void Delete(string taskPath);
+}
+
+/// <summary>알림 센터 토스트 1건을 보낸다(F-19 정리 완료). 실패해도 예외를 밖으로 내지 않는다.</summary>
+public interface IToastNotifier
+{
+    void Show(string title, string message);
+}
+
 // --- 조회 전용 ---
 public sealed record SignerInfo(string? Subject, string? Thumbprint, bool IsMicrosoft, bool IsCatalogSigned);
 

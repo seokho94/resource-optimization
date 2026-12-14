@@ -43,7 +43,8 @@ public sealed class ScheduledCleaner(
     Func<HealthSnapshot?> health,
     Func<bool> integrityCheck,
     IClock clock,
-    ScheduledRunOptions? options = null)
+    ScheduledRunOptions? options = null,
+    IToastNotifier? toast = null)
 {
     private readonly ScheduledRunOptions _options = options ?? new ScheduledRunOptions();
 
@@ -120,8 +121,33 @@ public sealed class ScheduledCleaner(
             LastSkipReason = SkipReason.None,
             LastSessionId = saved.Count > 0 ? saved[^1].SessionId : state.LastSessionId,
         });
+        // 정리를 마친 실행마다 알림 센터 토스트 1건. 건너뜀·무결성 실패·시간 초과·실패에는 보내지 않는다.
+        if (outcome == ScheduledOutcome.Completed)
+            Notify(freed);
         return new ScheduledRunResult(outcome, SkipReason.None, [.. saved.Select(s => s.SessionId)], freed, moduleCount);
     }
+
+    private void Notify(long freedBytes)
+    {
+        if (toast is null)
+            return;
+        try
+        {
+            toast.Show("Nimbus", $"예약 정리를 마쳤습니다. 확보한 공간: {FormatBytes(freedBytes)}");
+        }
+        catch (Exception e) when (e is not OperationCanceledException)
+        {
+            // 알림 실패가 정리 결과를 바꾸지 않는다.
+        }
+    }
+
+    private static string FormatBytes(long bytes) => bytes switch
+    {
+        >= 1L << 30 => $"{bytes / (double)(1L << 30):0.#} GB",
+        >= 1L << 20 => $"{bytes / (double)(1L << 20):0.#} MB",
+        >= 1L << 10 => $"{bytes / (double)(1L << 10):0.#} KB",
+        _ => $"{bytes} B",
+    };
 
     private async Task<int> RunModulesAsync(SchedulerSettings settings, List<SessionRecord> sessions, CancellationToken ct)
     {

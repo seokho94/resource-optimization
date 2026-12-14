@@ -103,7 +103,7 @@ public sealed class ScheduledCleanerTests : IDisposable
     }
 
     private Rig Build(IEnumerable<IOptimizationModule> modules, SkipReason reason = SkipReason.None, bool rebootPending = false,
-        ScheduledRunOptions? options = null, ModuleTestEnvironment? env = null, Func<HealthSnapshot?>? health = null, bool integrityOk = true)
+        ScheduledRunOptions? options = null, ModuleTestEnvironment? env = null, Func<HealthSnapshot?>? health = null, bool integrityOk = true, IToastNotifier? toast = null)
     {
         env ??= new ModuleTestEnvironment();
         env.Host = HostKind.Scheduled;
@@ -113,7 +113,7 @@ public sealed class ScheduledCleanerTests : IDisposable
         var conditions = new Conditions(reason);
         var sessions = new ModuleSessionService(store, SessionScope.User, _ => env.CreateMutationContext());
         var cleaner = new ScheduledCleaner(registry, env.CreateScanContext, env.CreatePreviewContext(), sessions, null, store, state, conditions,
-            new Reboot(rebootPending), health ?? (() => null), () => integrityOk, env.Clock, options);
+            new Reboot(rebootPending), health ?? (() => null), () => integrityOk, env.Clock, options, toast);
         return new Rig { Cleaner = cleaner, Store = store, State = state, Conditions = conditions, Env = env };
     }
 
@@ -131,6 +131,53 @@ public sealed class ScheduledCleanerTests : IDisposable
     };
 
     private static SchedulerSettings Settings(params string[] items) => new() { Items = items };
+
+    private sealed class CountingToast : IToastNotifier
+    {
+        public List<(string Title, string Message)> Shown { get; } = [];
+        public void Show(string title, string message) => Shown.Add((title, message));
+    }
+
+    // ---- 토스트 ----
+
+    [Fact]
+    public async Task A_completed_run_sends_exactly_one_toast_even_with_several_modules()
+    {
+        var toast = new CountingToast();
+        var rig = Build([new FakeModule("F-02", [Item("a")]), new FakeModule("F-04", [Item("b")])], toast: toast);
+
+        var result = await rig.Cleaner.RunAsync(new SchedulerSettings(), TestContext.Current.CancellationToken);
+
+        Assert.Equal(ScheduledOutcome.Completed, result.Outcome);
+        Assert.Single(toast.Shown);
+    }
+
+    [Fact]
+    public async Task Skipped_and_integrity_failed_runs_send_no_toast()
+    {
+        var toast = new CountingToast();
+        var skipped = Build([new FakeModule("F-02", [Item("a")])], SkipReason.OnBattery, toast: toast);
+        await skipped.Cleaner.RunAsync(new SchedulerSettings(), TestContext.Current.CancellationToken);
+        var failed = Build([new FakeModule("F-02", [Item("a")])], integrityOk: false, toast: toast);
+        await failed.Cleaner.RunAsync(new SchedulerSettings(), TestContext.Current.CancellationToken);
+
+        Assert.Empty(toast.Shown);
+    }
+
+    [Fact]
+    public async Task A_throwing_toast_does_not_change_the_run_outcome()
+    {
+        var rig = Build([new FakeModule("F-02", [Item("a")])], toast: new ThrowingToast());
+
+        var result = await rig.Cleaner.RunAsync(new SchedulerSettings(), TestContext.Current.CancellationToken);
+
+        Assert.Equal(ScheduledOutcome.Completed, result.Outcome);
+    }
+
+    private sealed class ThrowingToast : IToastNotifier
+    {
+        public void Show(string title, string message) => throw new InvalidOperationException("toast");
+    }
 
     // ---- 대상 선별 ----
 

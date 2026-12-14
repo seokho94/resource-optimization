@@ -112,6 +112,15 @@ WSC_SECURITY_PRODUCT_STATE
 GetFirmwareType
 FIRMWARE_TYPE
 GetPhysicallyInstalledSystemMemory
+TASK_CREATION
+TASK_LOGON_TYPE
+Shell_NotifyIcon
+NOTIFYICONDATAW
+CreateWindowEx
+DestroyWindow
+LoadIcon
+IDI_APPLICATION
+HWND_MESSAGE
 
 IFileOperationProgressSink
 SIGDN
