@@ -294,7 +294,9 @@ public sealed class ScanFlowViewModel : ObservableObject
         Stage = ScanFlowStage.Scanning;
         try
         {
-            _scans = await _orchestrator.ScanAsync(new Progress<OrchestrationProgress>(OnProgress), ct);
+            // 성능 설정(S-14)은 사용자가 직접 고르는 화면이라 원클릭 스캔·정리 흐름에는 넣지 않는다.
+            _scans = [.. (await _orchestrator.ScanAsync(new Progress<OrchestrationProgress>(OnProgress), ct))
+                .Where(o => o.Descriptor.Category != ModuleCategory.Performance)];
             _scanCancelled = ct.IsCancellationRequested;
             Modules = [.. _scans.Select(BuildRow)];
             foreach (ScanItemViewModel item in AllItems)

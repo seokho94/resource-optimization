@@ -107,6 +107,12 @@ public class UiStaticCheckTests
     [InlineData("Your PC is at risk! Act now")]
     [InlineData("Clean junk files")]
     [InlineData("Boost speed 300% faster")]
+    [InlineData("FPS 20% 향상")]
+    [InlineData("게임 FPS가 최대 30% 올라갑니다")]
+    [InlineData("프레임 25% 증가")]
+    [InlineData("Get 20% more FPS")]
+    [InlineData("FPS up by 20%")]
+    [InlineData("Boost FPS 15%")]
     public void Sample_forbidden_phrases_are_flagged(string text) =>
         Assert.NotEmpty(UiStaticChecks.FindForbiddenPhrases([("sample", text)]));
 
@@ -114,6 +120,9 @@ public class UiStaticCheckTests
     [InlineData("정리할 수 있는 공간 3.2GB")]
     [InlineData("작업 중 문제가 생겨 중단했습니다.")]
     [InlineData("Worth checking: 2 items")]
+    [InlineData("지금 최적화")]
+    [InlineData("Optimize now")]
+    [InlineData("대부분 PC에서 기본으로 켜져 있습니다.")]
     public void Sample_calm_phrases_pass(string text) =>
         Assert.Empty(UiStaticChecks.FindForbiddenPhrases([("sample", text)]));
 }
