@@ -22,6 +22,25 @@
 
 trx별 통과 수: 214 · 32 · 20 · 73 · 124 · 38 · 43 · 69 · 48 · 15 · 59 · 27 · 207 (합계 969).
 
+## 재실행: agile/integration 합친 뒤
+
+통합 브랜치(F-23 디스크 최적화 포함)를 합친 결과에서 같은 명령을 다시 실행했다.
+
+- 날짜: 2026-12-14, 같은 개발 PC
+- 대상 커밋: `4f782b2` (Merge agile/integration into agile/RO-91-f-19)
+- 명령: `powershell -NoProfile -File build/build.ps1 -Clean`
+- 종료 코드: 0
+
+| 단계 | 결과 |
+|---|---|
+| restore | 성공 |
+| build | 성공, **경고 0개 · 오류 0개** (로그에서 `: warning `·`: error ` 0건) |
+| test | 성공, trx 13개, **1008개 중 1008개 통과**(실패 0) |
+| publish | 성공 (Nimbus.Ui · Nimbus.Elevated · Nimbus.Scheduled) |
+| pe-flags | 성공 (Elevated·Scheduled `DependentLoadFlags=0x800`) |
+| manifest | 성공 (trust-manifest.json 3개) |
+| smoke | 성공 (Nimbus.Ui.exe 창 확인) |
+
 ## 인수 조건별 테스트 (모두 통과)
 
 | 인수 조건 | 테스트 |
