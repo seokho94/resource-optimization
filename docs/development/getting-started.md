@@ -42,11 +42,16 @@ dotnet test Nimbus.slnx               # xUnit v3 + Microsoft.Testing.Platform
 ```powershell
 pwsh build/build.ps1                 # x64 전체 파이프라인. 한 단계라도 실패하면 0이 아닌 종료 코드
 pwsh build/build.ps1 -SkipTests      # 테스트 생략
+pwsh build/build.ps1 -Smoke:$false # 앱 시작 연기 검사(smoke) 끄기
 pwsh build/build.ps1 -Arm64          # win-arm64 교차 publish(테스트는 건너뜀)
 pwsh build/build.ps1 -Sbom           # CycloneDX SBOM 추가
 pwsh build/build.ps1 -Installer      # Inno Setup 설치 파일(ISCC 필요)
 pwsh build/verify-release-no-dev-mode.ps1   # Release 산출물에 개발 모드 코드가 없는지 검사
 ```
+
+**smoke 단계(앱 시작 연기 검사)**: publish·manifest 다음에 `Nimbus.Ui.exe`를 실제로 실행해 주 창 핸들이 10초 안에 생기는지 확인하고 종료한다(`build/smoke-app.ps1`, 창 감지는 `scripts/measure-m1.ps1`과 같은 방식). 단위 테스트가 통과해도 XAML 바인딩 오류로 시작하자마자 죽는 경우(m1-report 위험 3)를 잡는다. 창이 뜨지 않거나 앱이 먼저 끝나면 단계가 실패해 `build.ps1`이 0이 아닌 종료 코드를 반환한다. 기본으로 켜져 있고, 화면이 없는 환경 등에서는 `-Smoke:$false`로 끈다. ARM64 교차 빌드는 실행할 수 없어 자동으로 건너뛴다. 스크립트만 따로 돌릴 수도 있다: `pwsh build/smoke-app.ps1 [-AppPath <exe>] [-TimeoutSeconds 10]`.
+
+테스트 쪽에서는 `tests/Nimbus.Ui.Tests/MainWindowSmokeTests.cs`가 STA 스레드에서 실제 구성(`AppComposition`·`ShellComposition`)의 `ShellViewModel`로 `MainWindow`를 만들고 `PageId` 전체를 순회하며 창 표시 없이 Measure/Arrange를 돈다. 바인딩 오류는 `PresentationTraceSources` 수신기로 모아 실패로 처리하므로, M2에서 `PageId`가 늘어나면 새 페이지도 자동으로 검사된다. 위반 샘플 테스트(`Run.Text` TwoWay 바인딩)로 이 검사가 실제로 실패를 잡는지 확인한다.
 
 - 산출물 위치: `artifacts/test-results/*.trx`, `artifacts/publish/<프로젝트>/release_<rid>/`, `artifacts/installer/`. 매개변수 표는 저장소 [README.md](../../README.md)에 있다.
 - 서명 단계는 없다(개인용, [ADR-001](../design/decisions/adr-001-unsigned-trust-model.md)). 대신 publish 직후 SHA-256 허용 목록(`trust-manifest.json`)을 만든다. 나중에 서명을 넣는다면 그 목록을 만들기 **전**이다(서명하면 해시가 바뀐다).
