@@ -15,6 +15,8 @@ public abstract class FileCleanupModuleBase : IOptimizationModule
     public const string AppRunningBadge = "AppRunning";
     public const string IrreversibleBadge = "Irreversible";
     public const string SkippedAppRunning = "Skipped.AppRunning";
+    /// <summary><see cref="ScanItem.Details"/> 키. 값이 "true"인 항목만 예약 정리기가 실행한다(F-19).</summary>
+    public const string SchedulableDetail = "schedulable";
     public const string MinAgeParameter = RecycleBinTargets.MinAgeParameter;
 
     public abstract ModuleDescriptor Descriptor { get; }
@@ -70,9 +72,13 @@ public abstract class FileCleanupModuleBase : IOptimizationModule
             new ScanCoverage(skippedPaths, ctx.Host == HostKind.Elevated, null), issues);
     }
 
-    /// <summary>S-07 경로 미리보기용. 허용 루트 이름만 담고 실제 경로·파일 목록은 담지 않는다.</summary>
+    /// <summary>S-07 경로 미리보기용. 허용 루트 이름만 담고 실제 경로·파일 목록은 담지 않는다. 예약 실행 가능 여부도 함께 싣는다.</summary>
     private static IReadOnlyDictionary<string, string> RootDetails(CleanupTarget target) =>
-        new Dictionary<string, string> { ["root"] = target.Root.ToString() };
+        new Dictionary<string, string>
+        {
+            ["root"] = target.Root.ToString(),
+            [SchedulableDetail] = target.Schedulable ? "true" : "false",
+        };
 
     // ---- Plan ----
 

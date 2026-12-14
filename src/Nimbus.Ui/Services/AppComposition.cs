@@ -64,7 +64,8 @@ public static class AppComposition
         ModuleRegistry.Create(HostKind.Ui,
             Nimbus.Engine.Generated.Nimbus_Modules_StartupModuleCatalog.Registrations,
             Nimbus.Engine.Generated.Nimbus_Modules_CleanupModuleCatalog.Registrations,
-            Nimbus.Engine.Generated.Nimbus_Modules_PrivacyModuleCatalog.Registrations);
+            Nimbus.Engine.Generated.Nimbus_Modules_PrivacyModuleCatalog.Registrations,
+            Nimbus.Engine.Generated.Nimbus_Modules_PerformanceModuleCatalog.Registrations);
 
     /// <summary>실제 플랫폼 객체로 구성한다. 관리되는 PC 판정(P-6)을 미리보기 컨텍스트에 넣고 정의 파일을 검증해 적용한다.</summary>
     public static AppServices CreateDefault(IpcElevatedBatchChannel channel, Version appVersion)

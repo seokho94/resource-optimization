@@ -11,6 +11,7 @@ public enum PageId
     Privacy,
     Updates,
     LargeFiles,
+    Performance,
     History,
     Settings,
 

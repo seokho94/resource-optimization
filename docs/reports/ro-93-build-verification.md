@@ -28,7 +28,7 @@
 |---|---|
 | 트리맵 배치 (`tests/Nimbus.Ui.Tests/TreemapLayoutTests.cs`) | `Tile_areas_sum_to_the_whole_area`, `Each_tile_area_is_proportional_to_its_value`, `Small_items_are_grouped_into_one_other_tile_with_a_count`, `Tile_count_is_capped_and_the_rest_goes_to_other`, `A_single_small_item_is_not_grouped`, `Largest_tile_comes_first_and_other_is_last`, `Tiles_do_not_overlap`, `A_single_item_fills_the_whole_area`, `Empty_zero_and_degenerate_input_yield_no_tiles`, `Layout_is_deterministic_and_aspect_ratios_stay_reasonable` (10/10) |
 | STA 페이지 순회 (`tests/Nimbus.Ui.Tests/MainWindowSmokeTests.cs`) | `Every_PageId_lays_out_without_binding_errors` — `Enum.GetValues<PageId>()`로 순회하므로 `PageId.LargeFiles` 포함 |
-| 탐색 메뉴 (`ShellOnboardingTests.cs`) | `Navigation_has_seven_pages_and_footer_settings` (LargeFiles 항목 포함) |
+| 탐색 메뉴 (`ShellOnboardingTests.cs`) | `Navigation_has_eight_pages_and_footer_settings` (LargeFiles 항목 포함, 병합 후 이름 변경) |
 | ViewModel (`LargeFilesViewModelTests.cs`) | 22개 모두 통과 (합계, 보호 경로, 온라인 전용, 휴지통 꺼진 볼륨, 실행 후 행 제거, 트리맵 숨김 시 표만으로 동작, 영구 삭제 명령 없음 등) |
 | 정적 검사 (`Nimbus.Architecture.Tests`) | `LargeFilesScreenTests` 5개, `UiStaticCheckTests.Interactive_elements_have_automation_names` 등 UiStaticCheckTests 전부 |
 

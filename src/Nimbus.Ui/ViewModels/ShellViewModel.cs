@@ -50,7 +50,8 @@ public sealed class ShellViewModel : ObservableObject
         ILicenseProvider? licenseProvider = null,
         Func<ShellViewModel, PrivacyViewModel>? privacyFactory = null,
         Func<ShellViewModel, UpdatesViewModel>? updatesFactory = null,
-        Func<ShellViewModel, LargeFilesViewModel>? largeFilesFactory = null)
+        Func<ShellViewModel, LargeFilesViewModel>? largeFilesFactory = null,
+        Func<ShellViewModel, PerformanceViewModel>? performanceFactory = null)
     {
         _localization = localization;
         _themeApplier = themeApplier;
@@ -67,6 +68,7 @@ public sealed class ShellViewModel : ObservableObject
             new(localization, PageId.Startup, "Nav_Startup", ""),
             new(localization, PageId.Privacy, "Nav_Privacy", ""),
             new(localization, PageId.Updates, "Nav_Updates", ""),
+            new(localization, PageId.Performance, "Nav_Performance", ""),
             new(localization, PageId.History, "Nav_History", ""),
         ];
         FooterNavigation = [new(localization, PageId.Settings, "Nav_Settings", "")];
@@ -113,6 +115,7 @@ public sealed class ShellViewModel : ObservableObject
         Updates = updatesFactory?.Invoke(this)
             ?? new UpdatesViewModel(localization, new AppUpdateGuide(WinGetCatalogFactory.Create(ComWinGetCatalog.TryCreate, WinGetCatalogFactory.DefaultCachePath())), new WpfClipboardService(), new ShellLinkLauncher());
         LargeFiles = largeFilesFactory?.Invoke(this) ?? new LargeFilesViewModel(localization, new EmptyLargeFilesService());
+        Performance = performanceFactory?.Invoke(this) ?? new PerformanceViewModel(localization, new EmptyModuleOrchestrator(), new NoRollbackService());
         Home = homeFactory?.Invoke(this) ?? new HomeViewModel(localization, new EmptyHomeStatusSource(), StartScanFlow);
         _navigation.Navigate(PageId.Home);
     }
@@ -122,6 +125,9 @@ public sealed class ShellViewModel : ObservableObject
 
     /// <summary>S-09 프라이버시.</summary>
     public PrivacyViewModel Privacy { get; }
+
+    /// <summary>S-14 성능 설정.</summary>
+    public PerformanceViewModel Performance { get; }
 
     /// <summary>S-10 앱 업데이트 안내.</summary>
     public UpdatesViewModel Updates { get; }
@@ -199,7 +205,7 @@ public sealed class ShellViewModel : ObservableObject
 
     /// <summary>아직 구현되지 않은 페이지의 공통 자리 표시. 현재 모든 메뉴 페이지가 구현되어 있다.</summary>
     public bool IsPlaceholderPage => CurrentPage is not (PageId.Home or PageId.Settings or PageId.Scan or PageId.Cleanup
-        or PageId.Startup or PageId.History or PageId.Privacy or PageId.Updates or PageId.LargeFiles);
+        or PageId.Startup or PageId.History or PageId.Privacy or PageId.Updates or PageId.LargeFiles or PageId.Performance);
 
     public bool IsStartupPage => CurrentPage == PageId.Startup;
 
@@ -212,6 +218,8 @@ public sealed class ShellViewModel : ObservableObject
     public bool IsPrivacyPage => CurrentPage == PageId.Privacy;
 
     public bool IsUpdatesPage => CurrentPage == PageId.Updates;
+
+    public bool IsPerformancePage => CurrentPage == PageId.Performance;
 
     public bool IsScanPage => CurrentPage == PageId.Scan;
 
@@ -459,6 +467,10 @@ public sealed class ShellViewModel : ObservableObject
         {
             _ = Updates.LoadAsync();
         }
+        else if (page == PageId.Performance)
+        {
+            _ = Performance.LoadAsync();
+        }
     }
 
     private void RaiseNavigationChanged()
@@ -476,6 +488,7 @@ public sealed class ShellViewModel : ObservableObject
         OnPropertyChanged(nameof(IsHistoryPage));
         OnPropertyChanged(nameof(IsPrivacyPage));
         OnPropertyChanged(nameof(IsUpdatesPage));
+        OnPropertyChanged(nameof(IsPerformancePage));
         OnPropertyChanged(nameof(CurrentTitle));
     }
 

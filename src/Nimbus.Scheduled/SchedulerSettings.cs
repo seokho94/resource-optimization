@@ -1,6 +1,7 @@
-// 설계 근거: architecture.md 5.1절(%ProgramData%\Nimbus\scheduler.json). M0에서는 읽기만 하며 쓰기는 M1(RegisterScheduledCleanup)이다.
+// 설계 근거: architecture.md 5.1절(%ProgramData%\Nimbus\scheduler.json). 읽기만 하며 쓰기는 UI(S11)의 설정 저장 몫이다.
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using Nimbus.Core.Scheduling;
 
 namespace Nimbus.Scheduled;
 
@@ -16,6 +17,12 @@ public sealed record SchedulerSettings
 
     /// <summary>실행할 모듈의 기능 ID 목록. 비어 있으면 레지스트리가 허용한 모든 모듈.</summary>
     public IReadOnlyList<string> Modules { get; init; } = [];
+
+    /// <summary>실행할 정리 항목의 대상 ID(ScanItem.TargetId). 비어 있으면 스캔이 기본 선택한 항목. 어느 쪽이든 위험도 하·schedulable 규칙만 실제 대상이 된다.</summary>
+    public IReadOnlyList<string> Items { get; init; } = [];
+
+    /// <summary>예약 일정. 작업 스케줄러 등록(<see cref="ScheduledCleanupService"/>)이 쓰고, 실행기는 읽지 않는다.</summary>
+    public ScheduleSpec Schedule { get; init; } = new();
 
     public static string DefaultPath() =>
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "Nimbus", "scheduler.json");
@@ -41,4 +48,5 @@ public sealed record SchedulerSettings
 
 [JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, ReadCommentHandling = JsonCommentHandling.Skip)]
 [JsonSerializable(typeof(SchedulerSettings))]
+[JsonSerializable(typeof(SchedulerState))]
 internal sealed partial class SchedulerJsonContext : JsonSerializerContext;

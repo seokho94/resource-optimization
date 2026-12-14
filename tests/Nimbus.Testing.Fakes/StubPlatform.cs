@@ -188,6 +188,45 @@ public sealed class MemoryArtifactStore : IArtifactStore
     }
 }
 
+/// <summary>작업 스케줄러 전체 페이크(조회·사용 여부·등록·삭제). 등록한 XML을 그대로 돌려준다.</summary>
+public sealed class FakeTaskScheduler : ITaskSchedulerReader, ITaskSchedulerWriter, ITaskRegistrar
+{
+    private readonly Dictionary<string, (string Xml, bool Enabled)> _tasks = new(StringComparer.OrdinalIgnoreCase);
+
+    public List<string> Registered { get; } = [];
+    public List<string> Deleted { get; } = [];
+    public List<string> EnabledWrites { get; } = [];
+
+    public IReadOnlyCollection<string> Paths => _tasks.Keys;
+
+    public IReadOnlyList<TaskInfo> Enumerate(bool includeHidden) => [.. _tasks.Select(t => new TaskInfo(t.Key, t.Value.Enabled, false))];
+
+    public string? GetXml(string taskPath) => _tasks.TryGetValue(taskPath, out var t) ? t.Xml : null;
+
+    public bool IsEnabled(string taskPath) => _tasks[taskPath].Enabled;
+
+    public void Register(string taskPath, string xml)
+    {
+        Registered.Add(taskPath);
+        _tasks[taskPath] = (xml, !xml.Contains("<Enabled>false</Enabled>", StringComparison.Ordinal));
+    }
+
+    public void Delete(string taskPath)
+    {
+        Deleted.Add(taskPath);
+        _tasks.Remove(taskPath);
+    }
+
+    public void SetEnabled(string taskPath, bool enabled)
+    {
+        EnabledWrites.Add($"{taskPath}|{enabled}");
+        _tasks[taskPath] = (_tasks[taskPath].Xml, enabled);
+    }
+
+    /// <summary>외부 도구가 XML을 바꾼 상황.</summary>
+    public void Tamper(string taskPath, Func<string, string> edit) => _tasks[taskPath] = (edit(_tasks[taskPath].Xml), _tasks[taskPath].Enabled);
+}
+
 /// <summary>볼륨 조회 페이크(F-23). 등록한 볼륨을 그대로 돌려준다.</summary>
 public sealed class FakeVolumes : IVolumeInspector
 {

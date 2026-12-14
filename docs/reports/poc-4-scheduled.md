@@ -62,3 +62,24 @@
 - ARM64: `dotnet publish -r win-arm64` 교차 빌드 여부와 실기 측정은 장비가 있을 때 채운다. (미측정)
 - Win10 22H2·Win11 25H2 VM 측정: 사람이 같은 스크립트로 실행해 위 표 형식으로 추가한다. (미측정)
 - CPU 우선순위(Below Normal)는 호스트가 설정한다. I/O 우선순위 Low는 M1에서 추가한다.
+
+## 추가 측정: F-19 실제 정리 실행 (RO-90, 2026-12-14)
+
+빈 실행(위 표)과 달리 정리 모듈(F-02)·HealthSnapshot 수집·세션 저장까지 실제로 돌린 상태의 최대 작업 집합이다.
+
+- 측정 명령: `build\measure-scheduled.ps1 -Publish -Configuration Debug` (기본 5회, 회차마다 샌드박스 TEMP에 16KB짜리 오래된 파일 3000개를 새로 채움)
+- 샌드박스: TEMP·TMP·LOCALAPPDATA·APPDATA 환경 변수를 임시 폴더로 돌려 실제 사용자 폴더는 건드리지 않는다(`UserAllowedRoots`가 환경 변수를 우선한다).
+- 확인: 같은 조건으로 200개 파일을 수동 실행하면 `outcome=Completed freed=204800`으로 전부 삭제되고 `scheduler-state.json`이 남았다.
+- Debug 빌드를 쓰는 이유: Release 빌드는 설치 경로(Program Files) 밖에서 무결성 검사(ADR-001, TrustPurpose.ScheduledCleaner)에 걸려 아무것도 지우지 않고 `IntegrityFailed`로 끝난다. Debug만 빌드 출력 폴더를 허용하고 `--ignore-conditions`로 전원·유휴 검사를 건너뛴다. Debug도 Native AOT 게시본이라 메모리 특성은 같지만 최적화 수준은 다르다.
+
+| 항목 | 값 |
+|---|---|
+| 실행 파일 | 20.34 MB (Debug AOT) |
+| 최대 작업 집합 (5회) | 최소 32.0 / 중앙값 **32.0** / 최대 32.0 MB |
+| 환경 | Windows 11 Pro 10.0.26300, i5-1135G7, RAM 31.7GB |
+
+판정: 목표 50MB 이하 → **통과** (목표의 약 64%, 여유 약 18MB). 빈 실행(11.97MB)보다 약 20MB 늘었다. 늘어난 부분은 정리 모듈·정의 로더·HealthSnapshot(이벤트 로그 조회)·세션 JSON 직렬화와 3000개 파일 열거 결과다.
+
+주의:
+- 파일이 훨씬 많은 실제 TEMP(수만 개)는 열거 결과를 메모리에 모으므로 더 클 수 있다. 50MB에 가까워지면 위 '실패 시 대안' 1번(스트리밍 열거)을 적용한다.
+- Release 빌드 + 설치 경로 실기 측정, Win10 22H2 VM, ARM64는 여전히 미측정이다.

@@ -279,4 +279,63 @@
   <data name="LF_Tile" xml:space="preserve"><value>트리맵 폴더</value></data>
   <data name="LF_TileSelect" xml:space="preserve"><value>선택</value></data>
   <data name="LF_TileOpen" xml:space="preserve"><value>들어가기</value></data>
+  <data name="Nav_Performance" xml:space="preserve"><value>성능 설정</value></data>
+  <data name="Perf_DiskHeading" xml:space="preserve"><value>디스크 최적화</value></data>
+  <data name="Perf_DiskNote" xml:space="preserve"><value>Windows 내장 최적화만 사용합니다. SSD는 TRIM, HDD는 Windows 기본 방식으로 정리하며 자체 조각 모음은 하지 않습니다.</value></data>
+  <data name="Perf_BatteryWarning" xml:space="preserve"><value>배터리로 작동 중입니다. 최적화는 시간이 걸리고 전력을 쓰므로 전원을 연결한 뒤 실행하는 것이 좋습니다.</value></data>
+  <data name="Perf_ColDrive" xml:space="preserve"><value>드라이브</value></data>
+  <data name="Perf_ColMedia" xml:space="preserve"><value>매체</value></data>
+  <data name="Perf_ColLast" xml:space="preserve"><value>마지막 최적화</value></data>
+  <data name="Perf_ColSchedule" xml:space="preserve"><value>예약</value></data>
+  <data name="Perf_ColStatus" xml:space="preserve"><value>상태</value></data>
+  <data name="Perf_MediaSsd" xml:space="preserve"><value>SSD · 최적화(TRIM)</value></data>
+  <data name="Perf_MediaHdd" xml:space="preserve"><value>HDD</value></data>
+  <data name="Perf_Unknown" xml:space="preserve"><value>알 수 없음</value></data>
+  <data name="Perf_Today" xml:space="preserve"><value>오늘</value></data>
+  <data name="Perf_DaysAgo" xml:space="preserve"><value>{0}일 전</value></data>
+  <data name="Perf_ScheduleOn" xml:space="preserve"><value>켜짐</value></data>
+  <data name="Perf_ScheduleOff" xml:space="preserve"><value>꺼짐</value></data>
+  <data name="Perf_ScheduleNone" xml:space="preserve"><value>없음</value></data>
+  <data name="Perf_ScheduleOffReason" xml:space="preserve"><value>예약 꺼짐</value></data>
+  <data name="Perf_NotApplicable" xml:space="preserve"><value>대상 아님</value></data>
+  <data name="Perf_CheckRecommended" xml:space="preserve"><value>확인 권장</value></data>
+  <data name="Perf_ScheduleOffNote" xml:space="preserve"><value>{0} 예약 최적화가 꺼져 있습니다.</value></data>
+  <data name="Perf_EnableSchedule" xml:space="preserve"><value>예약 최적화 켜기</value></data>
+  <data name="Perf_OptimizeNow" xml:space="preserve"><value>지금 최적화</value></data>
+  <data name="Perf_OtherHeading" xml:space="preserve"><value>전원·시각 효과·게임</value></data>
+  <data name="Perf_PowerTitle" xml:space="preserve"><value>전원 모드</value></data>
+  <data name="Perf_PowerNote" xml:space="preserve"><value>전원 계획을 Windows 기본 3단계 중에서 고릅니다. 바꾸면 변경 기록에 남고 되돌릴 수 있습니다.</value></data>
+  <data name="Perf_PowerSaver" xml:space="preserve"><value>최고 전력 효율</value></data>
+  <data name="Perf_PowerBalanced" xml:space="preserve"><value>균형</value></data>
+  <data name="Perf_PowerHigh" xml:space="preserve"><value>최고 성능</value></data>
+  <data name="Perf_PowerModernNote" xml:space="preserve"><value>이 PC는 Modern Standby를 쓰므로 Windows의 전원 모드 3단계만 바꿉니다.</value></data>
+  <data name="Perf_PowerFallback" xml:space="preserve"><value>이 PC에서는 앱이 전원 모드를 바꾸지 못했습니다. Windows 설정 &gt; 시스템 &gt; 전원(ms-settings:powersleep)에서 바꿔 주세요.</value></data>
+  <data name="Perf_VendorInfo" xml:space="preserve"><value>제조사 전원 앱이 설정을 다시 바꿀 수 있습니다.</value></data>
+  <data name="Perf_VisualTitle" xml:space="preserve"><value>시각 효과</value></data>
+  <data name="Perf_PresetDefault" xml:space="preserve"><value>기본</value></data>
+  <data name="Perf_PresetBalanced" xml:space="preserve"><value>균형</value></data>
+  <data name="Perf_PresetPerformance" xml:space="preserve"><value>성능 우선</value></data>
+  <data name="Perf_PresetDefaultNote" xml:space="preserve"><value>Windows 기본값입니다. 모든 효과를 켭니다.</value></data>
+  <data name="Perf_PresetBalancedNote" xml:space="preserve"><value>애니메이션과 투명 효과를 끕니다.</value></data>
+  <data name="Perf_PresetPerformanceNote" xml:space="preserve"><value>애니메이션·투명 효과·그림자·창 끌기 미리보기를 끕니다.</value></data>
+  <data name="Perf_PresetCustomNote" xml:space="preserve"><value>프리셋과 다르게 직접 바꾼 상태입니다.</value></data>
+  <data name="Perf_Revert" xml:space="preserve"><value>원래대로</value></data>
+  <data name="Perf_ShowDisabled" xml:space="preserve"><value>끄는 항목 보기</value></data>
+  <data name="Perf_RemoteNote" xml:space="preserve"><value>원격 데스크톱 세션에서는 일부 효과가 이미 꺼져 있어 값이 다르게 보일 수 있습니다.</value></data>
+  <data name="Perf_Effect_clientAreaAnimation" xml:space="preserve"><value>창 내부 애니메이션</value></data>
+  <data name="Perf_Effect_animation" xml:space="preserve"><value>창 최소화·최대화 애니메이션</value></data>
+  <data name="Perf_Effect_dropShadow" xml:space="preserve"><value>창 그림자</value></data>
+  <data name="Perf_Effect_dragFullWindows" xml:space="preserve"><value>끌 때 창 내용 표시</value></data>
+  <data name="Perf_Effect_uiEffects" xml:space="preserve"><value>메뉴·도구 설명 효과</value></data>
+  <data name="Perf_Effect_transparency" xml:space="preserve"><value>투명 효과</value></data>
+  <data name="Perf_GameTitle" xml:space="preserve"><value>게임 모드</value></data>
+  <data name="Perf_GameToggle" xml:space="preserve"><value>게임 모드 사용</value></data>
+  <data name="Perf_GameNote" xml:space="preserve"><value>대부분 PC에서 기본으로 켜져 있습니다.</value></data>
+  <data name="Perf_Applied" xml:space="preserve"><value>변경했습니다. 변경 기록에서 되돌릴 수 있습니다.</value></data>
+  <data name="Perf_NothingToChange" xml:space="preserve"><value>바꿀 내용이 없습니다.</value></data>
+  <data name="Perf_Failed" xml:space="preserve"><value>변경하지 못했습니다. 다시 시도해 주세요.</value></data>
+  <data name="Perf_LoadFailed" xml:space="preserve"><value>성능 설정을 읽지 못했습니다.</value></data>
+  <data name="Perf_ElevationDeclined" xml:space="preserve"><value>관리자 권한 요청이 취소되어 변경하지 않았습니다.</value></data>
+  <data name="Perf_Reverted" xml:space="preserve"><value>시각 효과를 원래대로 되돌렸습니다.</value></data>
+  <data name="Perf_RevertFailed" xml:space="preserve"><value>일부 시각 효과를 되돌리지 못했습니다.</value></data>
 </root>

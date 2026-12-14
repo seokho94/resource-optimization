@@ -1,7 +1,9 @@
 using System.Text.Json;
 using Nimbus.Core.Contracts;
 using Nimbus.Core.Platform;
+using Nimbus.Core.Scheduling;
 using Nimbus.Core.Serialization;
+using ITaskRegistrar = Nimbus.Engine.Abstractions.ITaskRegistrar;
 using Nimbus.Engine.Model;
 using Nimbus.Engine.Registry;
 using Nimbus.Engine.Safety;
@@ -21,7 +23,7 @@ public interface IBatchExecutor
 /// </summary>
 public sealed class CommandDispatcher(
     ModuleRegistry registry, IBatchExecutor batchExecutor, IProcessInspector inspector, IRollbackExecutor? rollbackExecutor = null,
-    RestorePointPolicy? restorePoints = null, IRecoveryService? recovery = null)
+    RestorePointPolicy? restorePoints = null, IRecoveryService? recovery = null, ITaskRegistrar? taskRegistrar = null)
 {
     // 이 작업자가 만들어 아직 End하지 않은 복원 지점 순번. 클라이언트가 임의 순번으로 End를 부르지 못하게 한다.
     private readonly HashSet<long> _openRestorePoints = [];
@@ -47,6 +49,8 @@ public sealed class CommandDispatcher(
                 return CreateRestorePoint(request);
             case IpcCommand.EndRestorePoint:
                 return EndRestorePoint(request);
+            case IpcCommand.RegisterScheduledCleanup:
+                return RegisterScheduledCleanup(request);
             case IpcCommand.ProcessRecoveryFlags:
                 return recovery is null
                     ? Fail(request, IpcErrorCode.OperationFailed, "ProcessRecoveryFlags는 이 작업자에서 지원하지 않습니다.")
@@ -210,6 +214,45 @@ public sealed class CommandDispatcher(
             if (openSequence > 0)
                 restorePoints!.End(new RestorePointOutcome(RestorePointOutcomeKind.Created, RestorePointSkipReason.None, [], openSequence));
         }
+    }
+
+    /// <summary>
+    /// F-19 '가장 높은 권한' 예약 정리 작업 등록. 작업 경로와 실행 파일은 작업자가 고정 값(ScheduledCleanupTask)으로 정하며
+    /// 페이로드에는 일정·사용 여부만 있다(알 수 없는 필드는 역직렬화에서 거부).
+    /// </summary>
+    private IpcResponse RegisterScheduledCleanup(IpcRequest request)
+    {
+        if (taskRegistrar is null)
+            return Fail(request, IpcErrorCode.OperationFailed, "RegisterScheduledCleanup는 이 작업자에서 지원하지 않습니다.");
+
+        RegisterScheduledCleanupPayload? payload;
+        try
+        {
+            payload = request.Payload?.Deserialize(NimbusJsonContext.Default.RegisterScheduledCleanupPayload);
+        }
+        catch (JsonException)
+        {
+            payload = null;
+        }
+
+        if (payload is null || !payload.Schedule.IsValid())
+            return Fail(request, IpcErrorCode.InvalidRequest, "RegisterScheduledCleanup 페이로드가 올바르지 않습니다.");
+
+        string xml = ScheduledTaskSnapshot.BuildXml(payload.Schedule, ScheduledCleanupTask.ExecutablePath(), payload.Enabled, highest: true);
+        try
+        {
+            taskRegistrar.Register(ScheduledCleanupTask.TaskPath, xml);
+        }
+        catch (UnauthorizedAccessException)
+        {
+            return Fail(request, IpcErrorCode.PermissionDenied, "예약 작업을 등록할 권한이 없습니다.");
+        }
+        catch (Exception e) when (e is System.Runtime.InteropServices.COMException or IOException or InvalidOperationException)
+        {
+            return Fail(request, IpcErrorCode.OperationFailed, "예약 작업을 등록하지 못했습니다.");
+        }
+
+        return new IpcResponse { Seq = request.Seq, Ok = true };
     }
 
     private async Task<IpcResponse> RollbackItemsAsync(IpcRequest request, CancellationToken ct)

@@ -554,6 +554,24 @@ feature-spec 2.2절 예외 표를 그대로 따르며, 구현 매핑은 다음�
 - `Nimbus.Scheduled`는 `scheduler.json`(시스템 범위는 `%ProgramData%`)의 선택 항목 중 `ScanItem.Risk == Low` && 규칙 `schedulable == true`인 것만 Preview에 넣는다. 구성 요소 정리·휴지통 전체·쿠키는 데이터 구조상 선택할 수 없다.
 - 예약 실행은 `Selection.Source = Scheduled`, 프로세스 우선순위 `BELOW_NORMAL_PRIORITY_CLASS` + I/O 우선순위 Very Low(`PROCESS_MODE_BACKGROUND_BEGIN`)로 실행, 30분 제한.
 
+##### 3.1.8.1 구현 메모(작업 스케줄러 등록·점검·토스트, RO-91)
+
+- **등록**: `ScheduledCleanupService`(`src/Nimbus.Scheduled`)가 `scheduler.json`의 일정(`ScheduleSpec`: 매일/매주+요일/매월+일자, 시각)을 작업 XML(`ScheduledTaskSnapshot.BuildXml`)로 만들어 `\Nimbus\ScheduledCleanup` 하나에 등록한다. 조건은 전원 연결 시에만(`DisallowStartIfOnBatteries`), 유휴(`RunOnlyIfIdle`), 놓친 시간 후 가능한 빨리(`StartWhenAvailable`), 실행 제한 `PT30M`. 실행 파일은 `%ProgramFiles%\Nimbus\Nimbus.Scheduled.exe`(`ScheduledCleanupTask.ExecutablePath()`)이고 인수는 없다.
+- **권한 분기**: 사용자 범위 항목만이면 UI가 `WindowsTaskScheduler.Register`(ITaskService COM, 현재 사용자 대화형 토큰, 일반 권한)로 등록한다. 시스템 범위 항목이 있으면 `IElevatedScheduleRegistrar`(UI의 IPC 클라이언트, S11에서 연결)가 `RegisterScheduledCleanup`을 보내고, 작업자(`CommandDispatcher`)가 `HighestAvailable` 작업으로 등록한다. 페이로드(`RegisterScheduledCleanupPayload`)는 일정·사용 여부만 있고, 작업 경로·실행 파일 경로는 작업자의 고정 값이다. 알 수 없는 필드(`path` 등)는 역직렬화에서 거부된다.
+- **앱 실행 시 점검**(`CheckAsync`): 등록된 작업 XML을 의미 필드(실행 파일·조건·트리거·권한)로 요약해 저장된 설정에서 만든 기대값과 비교한다. 작업 스케줄러가 돌려주는 XML은 서식이 달라 문자열 비교를 쓰지 않는다. 다르거나 알아볼 수 없거나 작업이 없으면 `ExternalChange`. `scheduler-state.json`의 연속 건너뜀이 3 이상이면 `RepeatedSkipNotice`.
+- **라이선스**: `ILicenseProvider` 상태가 Pro가 아니면 작업을 지우지 않고 `SetEnabled(false)`로 끄고, `LicenseNoticeRaised` 플래그(scheduler-state.json)를 세워 안내를 1회만 낸다. Pro로 돌아오면 플래그를 지운다. 지금은 `LocalLicenseProvider`가 항상 Pro라 분기는 페이크 테스트로만 확인한다.
+- **무결성 실패**: 실행 전 `IBinaryTrustVerifier`(`TrustPurpose.ScheduledCleaner`) 검증에 실패하면 정리하지 않고 `IntegrityFailures`를 올려 기록한다(RO-90).
+- **토스트 방식 선택(AOT)**: 정리 완료(`Outcome=Completed`) 1회당 알림 1건(`IToastNotifier`). 건너뜀·무결성 실패·시간 초과·실패에는 보내지 않는다.
+
+  | 방식 | 판단 |
+  |---|---|
+  | WinRT `ToastNotificationManager`(CsWinRT 프로젝션) | Native AOT 지원이 제한적이고 패키지가 추가되며, 비패키지 앱은 AUMID·시작 메뉴 바로 가기 등록이 필요해 설치 구성이 늘어난다. 채택 안 함 |
+  | PowerShell·외부 프로세스 호출 | 무인 실행기가 셸을 띄우는 것은 공격 표면이라 금지(ADR-001의 고정 경로·무인수 원칙) |
+  | `Shell_NotifyIcon` 풍선 알림(`NIF_INFO`) | **채택.** CsWin32 P/Invoke뿐이라 AOT 호환, 추가 패키지·등록 없음. Windows 10·11이 토스트로 표시하고 알림 센터에 남긴다. 메시지 전용 창 1개와 임시 트레이 아이콘을 만들어 약 4초 뒤 지운다 |
+
+  구현은 `WindowsToastNotifier`(Platform.Windows). 알림 실패는 삼켜 정리 결과에 영향이 없다. **미확인**: 실제 토스트 표시·알림 센터 보관은 자동 테스트로 확인하지 못했다(사람 확인 항목: Debug 빌드로 `Nimbus.Scheduled.exe --ignore-conditions` 실행). Platform.Windows는 `Shell_NotifyIcon`의 구조체 때문에 `CsWin32PlatformTarget=x64`를 쓴다.
+- **테스트**: `tests/Nimbus.Scheduled.Tests/ScheduledCleanupServiceTests.cs`(등록·외부 변경·라이선스, `FakeTaskScheduler`), `ScheduledCleanerTests.cs`(토스트 1건), `tests/Nimbus.Elevated.Tests/RegisterScheduledCleanupTests.cs`(고정 경로).
+
 #### 3.1.9 테스트 방법
 
 | 종류 | 내용 |

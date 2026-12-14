@@ -29,6 +29,9 @@ internal sealed record CleanupTarget(
 {
     /// <summary>시스템 범위 대상은 상승 작업자에서만 지운다(UI 프로세스는 크기 추정까지만).</summary>
     public ChangeScope Scope { get; init; } = ChangeScope.User;
+
+    /// <summary>규칙의 schedulable 값. false이거나 규칙이 아닌 대상(휴지통 등)이면 예약 정리기가 실행하지 않는다.</summary>
+    public bool Schedulable { get; init; }
 }
 
 /// <summary>스캔·적용 한 번 동안 허용 루트별 열거 결과를 한 번만 읽도록 보관한다.</summary>

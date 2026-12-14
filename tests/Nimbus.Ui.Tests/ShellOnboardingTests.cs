@@ -124,11 +124,11 @@ public sealed class ShellOnboardingTests : IDisposable
     }
 
     [Fact]
-    public void Navigation_has_seven_pages_and_footer_settings()
+    public void Navigation_has_eight_pages_and_footer_settings()
     {
         var shell = CreateShell(Completed());
         Assert.Equal(
-            new[] { PageId.Home, PageId.Cleanup, PageId.LargeFiles, PageId.Startup, PageId.Privacy, PageId.Updates, PageId.History },
+            new[] { PageId.Home, PageId.Cleanup, PageId.LargeFiles, PageId.Startup, PageId.Privacy, PageId.Updates, PageId.Performance, PageId.History },
             shell.Navigation.Select(n => n.Page));
         Assert.Equal(PageId.Settings, Assert.Single(shell.FooterNavigation).Page);
 

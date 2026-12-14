@@ -24,6 +24,7 @@
     <ProjectReference Include="..\Modules\Nimbus.Modules.Health\Nimbus.Modules.Health.csproj" />
     <ProjectReference Include="..\Modules\Nimbus.Modules.LargeFiles\Nimbus.Modules.LargeFiles.csproj" />
     <ProjectReference Include="..\Modules\Nimbus.Modules.Privacy\Nimbus.Modules.Privacy.csproj" />
+    <ProjectReference Include="..\Modules\Nimbus.Modules.Performance\Nimbus.Modules.Performance.csproj" />
     <ProjectReference Include="..\Modules\Nimbus.Modules.AppUpdate\Nimbus.Modules.AppUpdate.csproj" />
   </ItemGroup>
 </Project>

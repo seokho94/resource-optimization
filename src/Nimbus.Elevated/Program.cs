@@ -32,7 +32,8 @@ var host = new ElevatedHost(
     executor,
     executor,
     new RestorePointPolicy(new WindowsRestorePointApi()),
-    ElevatedComposition.CreateRecoveryService(winRegistry, machineStore))
+    ElevatedComposition.CreateRecoveryService(winRegistry, machineStore),
+    new Nimbus.Platform.Windows.Tasks.WindowsTaskScheduler())
 {
     Log = ElevatedLog.Write,
 };

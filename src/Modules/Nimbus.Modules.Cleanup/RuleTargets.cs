@@ -86,6 +86,7 @@ internal static class RuleTargets
             (all, now, _) => Collect(rule.Filters, prefixes, all, now, root is AllowedRootId.UserTemp or AllowedRootId.WindowsTemp))
         {
             Scope = scope,
+            Schedulable = rule.Schedulable,
         };
     }
 
