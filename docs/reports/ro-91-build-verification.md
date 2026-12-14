@@ -57,3 +57,20 @@ trx별 통과 수: 214 · 32 · 20 · 73 · 124 · 38 · 43 · 69 · 48 · 15 ·
 
 1. **실제 작업 스케줄러 등록**: COM 등록·삭제와, 작업 스케줄러가 돌려주는 XML이 `ScheduledTaskSnapshot.TryParse` 비교와 맞는지(맞지 않으면 '외부 변경' 오탐). 자동 테스트는 페이크 스케줄러로만 확인했다.
 2. **토스트 표시**: `Shell_NotifyIcon` 풍선 알림이 Win10·Win11 알림 센터에 토스트로 표시·보관되는지. Debug 빌드로 `Nimbus.Scheduled.exe --ignore-conditions`를 실행해 확인한다.
+
+## 재실행: agile/integration 2차 합친 뒤 (RO-88·RO-92 포함)
+
+- 날짜: 2026-12-14, 같은 개발 PC
+- 대상 커밋: `198f125` (Merge branch 'agile/integration' into agile/RO-91-f-19). 충돌은 `NativeMethods.txt` 한 곳이며 양쪽 항목(F-19 스케줄러·알림 API, F-14 `IFileOperationProgressSink`·`SIGDN`)을 모두 남겼다.
+- 명령: `powershell -NoProfile -File build/build.ps1 -Clean`
+- 종료 코드: 0
+
+| 단계 | 결과 |
+|---|---|
+| restore | 성공 |
+| build | 성공, **경고 0개 · 오류 0개** (로그에서 `: warning `·`: error ` 0건) |
+| test | 성공, trx 13개, **1047개 중 1047개 통과**(실패 0) |
+| publish | 성공 (Nimbus.Ui · Nimbus.Elevated · Nimbus.Scheduled) |
+| pe-flags | 성공 (Elevated·Scheduled `DependentLoadFlags=0x800`) |
+| manifest | 성공 (trust-manifest.json 3개) |
+| smoke | 성공 (Nimbus.Ui.exe 창 확인) |
