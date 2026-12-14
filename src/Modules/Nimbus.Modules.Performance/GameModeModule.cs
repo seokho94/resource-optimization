@@ -182,7 +182,7 @@ public sealed class GameModeModule : IOptimizationModule
         new() { Exists = true, Kind = RegDword, Data = Convert.ToBase64String(BitConverter.GetBytes(on ? 1u : 0u)) };
 
     /// <summary>값이 없으면 켜짐. 값이 있으면 0일 때만 꺼짐.</summary>
-    private static bool IsEnabled(TargetState state) =>
+    public static bool IsEnabled(TargetState state) =>
         state.Exists != true || state.Data != Convert.ToBase64String(BitConverter.GetBytes(0u));
 
     private static ApplyOutcome Failed(string code) => new(false, null, null, 0, 0, 0, false, new ErrorInfo(code));

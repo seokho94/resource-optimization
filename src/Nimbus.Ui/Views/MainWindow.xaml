@@ -464,6 +464,109 @@
             </StackPanel>
           </ScrollViewer>
 
+          <!-- S-14 성능 설정(효과 수치를 약속하지 않고 무엇이 바뀌는지만 설명한다) -->
+          <ScrollViewer VerticalScrollBarVisibility="Auto"
+                        Visibility="{Binding IsPerformancePage, Converter={StaticResource BoolToVisibility}}">
+            <StackPanel DataContext="{Binding Performance}" MaxWidth="1040" HorizontalAlignment="Left">
+              <TextBlock FontSize="18" FontWeight="SemiBold"
+                         Text="{Binding [Perf_DiskHeading], Source={x:Static loc:LocalizationService.Instance}}" />
+              <TextBlock FontSize="14" TextWrapping="Wrap"
+                         Text="{Binding [Perf_DiskNote], Source={x:Static loc:LocalizationService.Instance}}" />
+              <TextBlock Margin="0,8,0,0" FontSize="14" TextWrapping="Wrap"
+                         Text="{Binding [Perf_BatteryWarning], Source={x:Static loc:LocalizationService.Instance}}"
+                         Visibility="{Binding ShowBatteryWarning, Converter={StaticResource BoolToVisibility}}" />
+              <DataGrid Margin="0,8,0,0" ItemsSource="{Binding Volumes}" AutoGenerateColumns="False"
+                        IsReadOnly="True" HeadersVisibility="Column" CanUserAddRows="False" SelectionMode="Single"
+                        SelectedItem="{Binding SelectedVolume, Mode=TwoWay}"
+                        AutomationProperties.Name="{Binding [Perf_DiskHeading], Source={x:Static loc:LocalizationService.Instance}}">
+                <DataGrid.Columns>
+                  <DataGridTextColumn Binding="{Binding Drive, Mode=OneWay}"
+                                      Header="{Binding [Perf_ColDrive], Source={x:Static loc:LocalizationService.Instance}}" />
+                  <DataGridTextColumn Binding="{Binding MediaText, Mode=OneWay}"
+                                      Header="{Binding [Perf_ColMedia], Source={x:Static loc:LocalizationService.Instance}}" />
+                  <DataGridTextColumn Binding="{Binding LastOptimizedText, Mode=OneWay}"
+                                      Header="{Binding [Perf_ColLast], Source={x:Static loc:LocalizationService.Instance}}" />
+                  <DataGridTextColumn Binding="{Binding ScheduleText, Mode=OneWay}"
+                                      Header="{Binding [Perf_ColSchedule], Source={x:Static loc:LocalizationService.Instance}}" />
+                  <DataGridTextColumn Width="*" Binding="{Binding StatusText, Mode=OneWay}"
+                                      Header="{Binding [Perf_ColStatus], Source={x:Static loc:LocalizationService.Instance}}" />
+                </DataGrid.Columns>
+              </DataGrid>
+              <StackPanel Margin="0,8,0,0" Visibility="{Binding ShowVolumeActions, Converter={StaticResource BoolToVisibility}}">
+                <TextBlock FontSize="14" TextWrapping="Wrap" Text="{Binding SelectedVolumeText}" />
+                <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                  <Button MinWidth="96" Command="{Binding EnableScheduleCommand}"
+                          Content="{Binding [Perf_EnableSchedule], Source={x:Static loc:LocalizationService.Instance}}" />
+                  <Button Margin="8,0,0,0" MinWidth="96" Command="{Binding OptimizeNowCommand}"
+                          AutomationProperties.Name="{Binding [Perf_OptimizeNow], Source={x:Static loc:LocalizationService.Instance}}">
+                    <StackPanel Orientation="Horizontal">
+                      <TextBlock Margin="0,0,6,0" Text="&#x1F6E1;" />
+                      <TextBlock Text="{Binding [Perf_OptimizeNow], Source={x:Static loc:LocalizationService.Instance}}" />
+                    </StackPanel>
+                  </Button>
+                </StackPanel>
+              </StackPanel>
+
+              <TextBlock Margin="0,24,0,0" FontSize="18" FontWeight="SemiBold"
+                         Text="{Binding [Perf_OtherHeading], Source={x:Static loc:LocalizationService.Instance}}" />
+              <TextBlock Margin="0,8,0,0" FontSize="14" TextWrapping="Wrap" Text="{Binding ResultText}"
+                         Visibility="{Binding HasResult, Converter={StaticResource BoolToVisibility}}" />
+
+              <!-- 전원 모드(F-24) -->
+              <StackPanel Margin="0,12,0,0">
+                <TextBlock FontSize="16" FontWeight="SemiBold"
+                           Text="{Binding [Perf_PowerTitle], Source={x:Static loc:LocalizationService.Instance}}" />
+                <TextBlock FontSize="14" TextWrapping="Wrap"
+                           Text="{Binding [Perf_PowerNote], Source={x:Static loc:LocalizationService.Instance}}" />
+                <ComboBox Margin="0,4,0,0" MinWidth="240" HorizontalAlignment="Left" ItemsSource="{Binding PowerModes}"
+                          DisplayMemberPath="DisplayName" SelectedItem="{Binding SelectedPowerMode, Mode=TwoWay}"
+                          AutomationProperties.Name="{Binding [Perf_PowerTitle], Source={x:Static loc:LocalizationService.Instance}}" />
+                <TextBlock FontSize="13" TextWrapping="Wrap"
+                           Text="{Binding [Perf_PowerModernNote], Source={x:Static loc:LocalizationService.Instance}}"
+                           Visibility="{Binding IsModernStandby, Converter={StaticResource BoolToVisibility}}" />
+                <TextBlock FontSize="13" TextWrapping="Wrap"
+                           Text="{Binding [Perf_PowerFallback], Source={x:Static loc:LocalizationService.Instance}}"
+                           Visibility="{Binding ShowPowerFallback, Converter={StaticResource BoolToVisibility}}" />
+                <TextBlock FontSize="13" TextWrapping="Wrap"
+                           Text="{Binding [Perf_VendorInfo], Source={x:Static loc:LocalizationService.Instance}}"
+                           Visibility="{Binding ShowVendorInfoBar, Converter={StaticResource BoolToVisibility}}" />
+              </StackPanel>
+
+              <!-- 시각 효과(F-25) -->
+              <StackPanel Margin="0,16,0,0">
+                <TextBlock FontSize="16" FontWeight="SemiBold"
+                           Text="{Binding [Perf_VisualTitle], Source={x:Static loc:LocalizationService.Instance}}" />
+                <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                  <RadioButton GroupName="VisualPreset" Margin="0,0,16,0" IsChecked="{Binding IsDefaultPreset}"
+                               Content="{Binding [Perf_PresetDefault], Source={x:Static loc:LocalizationService.Instance}}" />
+                  <RadioButton GroupName="VisualPreset" Margin="0,0,16,0" IsChecked="{Binding IsBalancedPreset}"
+                               Content="{Binding [Perf_PresetBalanced], Source={x:Static loc:LocalizationService.Instance}}" />
+                  <RadioButton GroupName="VisualPreset" Margin="0,0,16,0" IsChecked="{Binding IsPerformancePreset}"
+                               Content="{Binding [Perf_PresetPerformance], Source={x:Static loc:LocalizationService.Instance}}" />
+                  <Button MinWidth="96" Command="{Binding RevertVisualEffectsCommand}"
+                          Content="{Binding [Perf_Revert], Source={x:Static loc:LocalizationService.Instance}}" />
+                </StackPanel>
+                <TextBlock FontSize="14" TextWrapping="Wrap" Text="{Binding PresetDescription}" />
+                <TextBlock FontSize="13" TextWrapping="Wrap"
+                           Text="{Binding [Perf_RemoteNote], Source={x:Static loc:LocalizationService.Instance}}"
+                           Visibility="{Binding ShowRemoteSessionNote, Converter={StaticResource BoolToVisibility}}" />
+                <Expander Header="{Binding [Perf_ShowDisabled], Source={x:Static loc:LocalizationService.Instance}}">
+                  <TextBlock FontSize="14" TextWrapping="Wrap" Text="{Binding DisabledEffectsText}" />
+                </Expander>
+              </StackPanel>
+
+              <!-- 게임 모드(F-26) -->
+              <StackPanel Margin="0,16,0,0">
+                <TextBlock FontSize="16" FontWeight="SemiBold"
+                           Text="{Binding [Perf_GameTitle], Source={x:Static loc:LocalizationService.Instance}}" />
+                <CheckBox Margin="0,4,0,0" IsChecked="{Binding IsGameModeEnabled}"
+                          Content="{Binding [Perf_GameToggle], Source={x:Static loc:LocalizationService.Instance}}" />
+                <TextBlock FontSize="14" TextWrapping="Wrap"
+                           Text="{Binding [Perf_GameNote], Source={x:Static loc:LocalizationService.Instance}}" />
+              </StackPanel>
+            </StackPanel>
+          </ScrollViewer>
+
           <!-- 아직 구현되지 않은 페이지 -->
           <TextBlock FontSize="16" TextWrapping="Wrap"
                      Visibility="{Binding IsPlaceholderPage, Converter={StaticResource BoolToVisibility}}"

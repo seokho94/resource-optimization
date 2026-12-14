@@ -217,4 +217,63 @@
   <data name="History_State_RolledBack" xml:space="preserve"><value>Rolled back</value></data>
   <data name="History_State_NeedsAttention" xml:space="preserve"><value>Needs attention</value></data>
   <data name="History_State_Failed" xml:space="preserve"><value>Failed</value></data>
+  <data name="Nav_Performance" xml:space="preserve"><value>Performance settings</value></data>
+  <data name="Perf_DiskHeading" xml:space="preserve"><value>Disk optimization</value></data>
+  <data name="Perf_DiskNote" xml:space="preserve"><value>Only the built-in Windows optimization is used. SSDs get TRIM and HDDs use the standard Windows method; this app has no defragmenter of its own.</value></data>
+  <data name="Perf_BatteryWarning" xml:space="preserve"><value>Running on battery. Optimization takes time and power, so plugging in first is recommended.</value></data>
+  <data name="Perf_ColDrive" xml:space="preserve"><value>Drive</value></data>
+  <data name="Perf_ColMedia" xml:space="preserve"><value>Media</value></data>
+  <data name="Perf_ColLast" xml:space="preserve"><value>Last optimized</value></data>
+  <data name="Perf_ColSchedule" xml:space="preserve"><value>Schedule</value></data>
+  <data name="Perf_ColStatus" xml:space="preserve"><value>Status</value></data>
+  <data name="Perf_MediaSsd" xml:space="preserve"><value>SSD · Optimize (TRIM)</value></data>
+  <data name="Perf_MediaHdd" xml:space="preserve"><value>HDD</value></data>
+  <data name="Perf_Unknown" xml:space="preserve"><value>Unknown</value></data>
+  <data name="Perf_Today" xml:space="preserve"><value>Today</value></data>
+  <data name="Perf_DaysAgo" xml:space="preserve"><value>{0} days ago</value></data>
+  <data name="Perf_ScheduleOn" xml:space="preserve"><value>On</value></data>
+  <data name="Perf_ScheduleOff" xml:space="preserve"><value>Off</value></data>
+  <data name="Perf_ScheduleNone" xml:space="preserve"><value>Not found</value></data>
+  <data name="Perf_ScheduleOffReason" xml:space="preserve"><value>schedule off</value></data>
+  <data name="Perf_NotApplicable" xml:space="preserve"><value>Not applicable</value></data>
+  <data name="Perf_CheckRecommended" xml:space="preserve"><value>Worth checking</value></data>
+  <data name="Perf_ScheduleOffNote" xml:space="preserve"><value>Scheduled optimization is off for {0}</value></data>
+  <data name="Perf_EnableSchedule" xml:space="preserve"><value>Turn on scheduled optimization</value></data>
+  <data name="Perf_OptimizeNow" xml:space="preserve"><value>Optimize now</value></data>
+  <data name="Perf_OtherHeading" xml:space="preserve"><value>Power, visual effects and games</value></data>
+  <data name="Perf_PowerTitle" xml:space="preserve"><value>Power mode</value></data>
+  <data name="Perf_PowerNote" xml:space="preserve"><value>Choose one of the three built-in Windows levels. The change is recorded in History and can be undone.</value></data>
+  <data name="Perf_PowerSaver" xml:space="preserve"><value>Best power efficiency</value></data>
+  <data name="Perf_PowerBalanced" xml:space="preserve"><value>Balanced</value></data>
+  <data name="Perf_PowerHigh" xml:space="preserve"><value>Best performance</value></data>
+  <data name="Perf_PowerModernNote" xml:space="preserve"><value>This PC uses Modern Standby, so only the three Windows power modes are changed.</value></data>
+  <data name="Perf_PowerFallback" xml:space="preserve"><value>The app could not change the power mode on this PC. Please use Windows Settings &gt; System &gt; Power (ms-settings:powersleep).</value></data>
+  <data name="Perf_VendorInfo" xml:space="preserve"><value>A manufacturer power app may change this setting again.</value></data>
+  <data name="Perf_VisualTitle" xml:space="preserve"><value>Visual effects</value></data>
+  <data name="Perf_PresetDefault" xml:space="preserve"><value>Default</value></data>
+  <data name="Perf_PresetBalanced" xml:space="preserve"><value>Balanced</value></data>
+  <data name="Perf_PresetPerformance" xml:space="preserve"><value>Performance first</value></data>
+  <data name="Perf_PresetDefaultNote" xml:space="preserve"><value>The Windows default. All effects are on.</value></data>
+  <data name="Perf_PresetBalancedNote" xml:space="preserve"><value>Turns off animations and transparency.</value></data>
+  <data name="Perf_PresetPerformanceNote" xml:space="preserve"><value>Turns off animations, transparency, shadows and full-window dragging.</value></data>
+  <data name="Perf_PresetCustomNote" xml:space="preserve"><value>Differs from every preset; changed by hand.</value></data>
+  <data name="Perf_Revert" xml:space="preserve"><value>Revert</value></data>
+  <data name="Perf_ShowDisabled" xml:space="preserve"><value>Show what is turned off</value></data>
+  <data name="Perf_RemoteNote" xml:space="preserve"><value>In a remote desktop session some effects are already off, so values may look different.</value></data>
+  <data name="Perf_Effect_clientAreaAnimation" xml:space="preserve"><value>In-window animations</value></data>
+  <data name="Perf_Effect_animation" xml:space="preserve"><value>Minimize/maximize animations</value></data>
+  <data name="Perf_Effect_dropShadow" xml:space="preserve"><value>Window shadows</value></data>
+  <data name="Perf_Effect_dragFullWindows" xml:space="preserve"><value>Show window contents while dragging</value></data>
+  <data name="Perf_Effect_uiEffects" xml:space="preserve"><value>Menu and tooltip effects</value></data>
+  <data name="Perf_Effect_transparency" xml:space="preserve"><value>Transparency effects</value></data>
+  <data name="Perf_GameTitle" xml:space="preserve"><value>Game Mode</value></data>
+  <data name="Perf_GameToggle" xml:space="preserve"><value>Use Game Mode</value></data>
+  <data name="Perf_GameNote" xml:space="preserve"><value>It is on by default on most PCs.</value></data>
+  <data name="Perf_Applied" xml:space="preserve"><value>Changed. You can undo it from History.</value></data>
+  <data name="Perf_NothingToChange" xml:space="preserve"><value>Nothing to change.</value></data>
+  <data name="Perf_Failed" xml:space="preserve"><value>Could not make the change. Please try again.</value></data>
+  <data name="Perf_LoadFailed" xml:space="preserve"><value>Could not read the performance settings.</value></data>
+  <data name="Perf_ElevationDeclined" xml:space="preserve"><value>The administrator request was cancelled, so nothing was changed.</value></data>
+  <data name="Perf_Reverted" xml:space="preserve"><value>Visual effects were reverted.</value></data>
+  <data name="Perf_RevertFailed" xml:space="preserve"><value>Some visual effects could not be reverted.</value></data>
 </root>

@@ -28,7 +28,11 @@ internal static class UiStaticChecks
     [
         new(@"문제\s*[\d,]+\s*건", RegexOptions.Compiled),
         new(@"위험합니다|위험\s*!|위협합니다|위협\s*!", RegexOptions.Compiled),
-        new(@"지금\s*바로\s*(해결|최적화)|지금\s*최적화", RegexOptions.Compiled),
+        // '지금 최적화'는 S-14의 [지금 최적화] 버튼 문구라 허용하고, 재촉하는 문장('지금 최적화하세요')만 막는다.
+        new(@"지금\s*바로\s*(해결|최적화)|지금\s*최적화\s*(하세요|하십시오|하지)", RegexOptions.Compiled),
+        // N14: 게임 성능 수치 약속('FPS 20% 향상', '프레임 30% 증가')
+        new(@"(fps|프레임)\s*(이|가|을|를)?[^\d.!?]{0,8}\+?\d+(\.\d+)?\s*%|\d+(\.\d+)?\s*%\s*(의\s*)?(fps|프레임)|(fps|프레임)[^.!?]{0,12}\d+\s*(배|x)\s*(향상|빨라|증가)", RegexOptions.Compiled | RegexOptions.IgnoreCase),
+        new(@"(fps|frame\s*rates?)\s*(up\s*)?(by\s*|\+|boost(ed)?\s*(by\s*)?)\d+(\.\d+)?\s*%|\d+(\.\d+)?\s*%\s*(more|higher|better|faster)?\s*(fps|frame\s*rates?)", RegexOptions.Compiled | RegexOptions.IgnoreCase),
         new(@"느려(집니다|지고 있습니다)", RegexOptions.Compiled),
         new(@"\d+\s*%\s*(향상|빨라|개선)", RegexOptions.Compiled),
         new(@"레지스트리\s*오류|정크", RegexOptions.Compiled),
