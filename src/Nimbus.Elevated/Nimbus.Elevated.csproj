@@ -24,5 +24,6 @@
     <ProjectReference Include="..\Modules\Nimbus.Modules.Startup\Nimbus.Modules.Startup.csproj" />
     <ProjectReference Include="..\Modules\Nimbus.Modules.Cleanup\Nimbus.Modules.Cleanup.csproj" />
     <ProjectReference Include="..\Modules\Nimbus.Modules.Performance\Nimbus.Modules.Performance.csproj" />
+    <ProjectReference Include="..\Modules\Nimbus.Modules.Health\Nimbus.Modules.Health.csproj" />
   </ItemGroup>
 </Project>

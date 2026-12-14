@@ -227,6 +227,48 @@
 
 ---
 
+## 2-1. M2에서 새로 생긴 항목 (C-1~)
+
+M2 작업이 끝날 때마다 여기에 항목을 더한다. 0장 준비물과 5장 '실패했을 때'를 그대로 따른다.
+
+### C-1 Windows 10 점검: TPM·보안 부팅·WSC 판정 (F-17, RO-89)
+
+- **배경**: F-17(`Win10ReadinessModule`)은 빌드 22000 미만에서만 켜진다. 개발 PC가 Windows 11이라 자동 테스트는 페이크(`FakeReadinessProbe`)로만 했다. 실제 `Tbsi_GetDeviceInfo`·`UEFISecureBootEnabled`·`GetFirmwareType`·WSC(`root\SecurityCenter2`) 결과가 판정과 맞는지는 사람이 VM에서 본다.
+- **전제**: 앱 화면에 F-17 모듈이 연결돼 있어야 한다. RO-89 시점(2026-12-13)에는 모듈·Elevated 명령만 있고 화면 연결이 없다(`src/Nimbus.Ui`에 `Win10ReadinessModule` 참조 없음). **연결 전이면 앱 판정 칸은 '해당 없음(미연결)'로 적고 비교 기준 값만 기록해 둔다.** 아래의 버튼·안내 문구는 modules.md 3.7절과 모듈 동작을 기준으로 적었다.
+- **환경**: Win10 22H2 VM(Hyper-V **2세대**, [vm-setup.md](./vm-setup.md) 2장). TPM·보안 부팅은 VM을 끈 상태에서 Hyper-V 관리자 > 설정 > 보안에서 바꾼다. 경우마다 깨끗한 체크포인트로 되돌린 뒤 한다.
+- **비교 기준**: 각 경우마다 관리자 PowerShell에서 아래를 실행해 실제 값을 적어 두고, 앱 판정과 비교한다.
+  - TPM: `Get-Tpm`(TpmPresent·TpmReady), `(Get-CimInstance -Namespace root\cimv2\Security\MicrosoftTpm -ClassName Win32_Tpm).SpecVersion`
+  - 보안 부팅·펌웨어: `Confirm-SecureBootUEFI`, `reg query HKLM\SYSTEM\CurrentControlSet\Control\SecureBoot\State /v UEFISecureBootEnabled`, `msinfo32`의 'BIOS 모드'
+  - WSC: `Get-CimInstance -Namespace root\SecurityCenter2 -ClassName AntivirusProduct | Select displayName, productState`
+- **절차**
+  1. **TPM 켬 + 보안 부팅 켬**(2세대 기본): 앱에서 Windows 10 점검을 실행한다. TPM 2.0·보안 부팅·UEFI가 '충족'인지 본다.
+  2. **TPM 끔**(보안 > '신뢰할 수 있는 플랫폼 모듈 사용' 해제): TPM이 '미충족'(없음)으로 나오는지 본다. 일반 권한에서 TPM 조회가 실패하면 '확인 불가'와 [관리자 권한으로 확인]이 보여야 하고, 누르기 전에는 UAC가 뜨지 않아야 한다. 누르면 UAC 1회 뒤 결과가 '충족/미충족'으로 바뀌는지 본다.
+  3. **보안 부팅 끔**(보안 > '보안 부팅 사용' 해제): 보안 부팅만 '미충족'이 되고 UEFI는 '충족'으로 남는지 본다.
+  4. (선택) **1세대 VM**(레거시 BIOS)이 있으면 UEFI·보안 부팅이 모두 '미충족'(레거시 BIOS)인지 본다. 없으면 `해당 없음`.
+  5. **WSC — Defender만 있음**: 관리자 PowerShell에서 Tamper Protection을 끈 뒤 `HKLM\SOFTWARE\Policies\Microsoft\Windows Defender\Real-Time Protection`에 `DisableRealtimeMonitoring=1`(DWORD)을 만들고 다시 점검한다. 위험 설정 항목이 생기되 **기본 선택이 꺼져 있는지** 본다. 항목을 선택해 적용하면 UAC 1회 → 복원 지점 시도 → 정책 값이 삭제되는지, 변경 이력에서 되돌리면 값이 1로 돌아오는지 본다.
+  6. **WSC — 다른 백신 있음**: 무료 백신(예: 체험판) 하나를 설치해 `AntivirusProduct`에 Defender 외 제품이 보이게 한 뒤 5번의 정책 값을 둔 채 다시 점검한다. Defender 위험 설정 항목이 **만들어지지 않는지** 본다.
+  7. **Tamper Protection 켬**: 5번 상태에서 Tamper Protection을 다시 켜고 적용한다. '보호됨으로 막힘'(E_PROTECTED) 안내가 나오고 다른 항목 적용은 계속되는지 본다.
+  8. (선택) `sc config wuauserv start= disabled` 후 점검해 Windows Update 항목이 생기고, 적용하면 시작 유형이 '수동'이 되며 되돌리면 '사용 안 함'으로 돌아오는지 본다.
+- **기대 결과**: 앱 판정(충족/미충족/확인 불가)이 비교 기준 명령의 결과와 모든 경우에 일치한다. TPM 조회 실패 시 사용자가 누르기 전에는 관리자 권한을 요청하지 않는다. WSC에 다른 백신이 있으면 Defender 항목이 없고, WSC를 읽을 수 없으면 항목 없이 '일부만 확인'으로 표시된다. 위험 설정 항목은 기본 선택되지 않으며 되돌리기 후 값이 변경 전과 같다.
+- **참고**: health-thresholds의 `consumerEsuEnd`가 `2026-10-13`이라 2026-12-13 이후에는 지원 상태가 '종료'로 나온다. 값은 사람이 확정한다([ro-89-build-verification.md](../reports/ro-89-build-verification.md) '남은 확인'). 이 항목에서는 판정 문구만 기록한다.
+
+| 기록 | |
+|---|---|
+| 확인 일자·확인자 / OS 빌드(22H2 19045.x) / VM 세대 | |
+| 1. TPM·보안 부팅 켬: 앱 판정 vs `Get-Tpm`·`Confirm-SecureBootUEFI` | |
+| 2. TPM 끔: 판정 / [관리자 권한으로 확인] 동작 / 누르기 전 UAC 없음 | |
+| 3. 보안 부팅 끔: 보안 부팅·UEFI 판정 | |
+| 4. 1세대 VM(선택): UEFI·보안 부팅 판정 | |
+| 5. Defender만: 항목 생성·기본 선택 꺼짐·적용·되돌리기 값 | |
+| 6. 다른 백신 있음: Defender 항목 없음 / `AntivirusProduct` 출력 | |
+| 7. Tamper Protection 켬: E_PROTECTED 안내 | |
+| 8. wuauserv(선택): 적용 후 '수동', 되돌리기 후 '사용 안 함' | |
+| 지원 상태 표시 문구(참고) | |
+| 결과 | `통과` / `실패` / `해당 없음` |
+| 메모·발견된 문제 | |
+
+---
+
 ## 3. 자동 검사로 대체되지 않는 이유 (참고)
 
 | 항목 | 자동 테스트가 이미 보는 것 | 사람이 봐야 하는 것 |
@@ -240,6 +282,7 @@
 | B-2 | 복원 지점 정책 분기(가짜 API) | 실제 SrClient와 시스템 복원 |
 | B-3 | `--revert-all` 실행기·종료 코드 | Inno Setup 제거 단계 연결 |
 | B-4 | 목록·명령 생성·읽기 전용 정적 검사(가짜 카탈로그) | 실제 WinGet COM·명령 동작 |
+| C-1 | 페이크 프로브로 6개 요건 판정·관리되는 PC·WSC 실패·켜는 방향만 허용·왕복 | 실제 TPM·보안 부팅·WSC API 결과와 Tamper Protection |
 
 ## 4. 전체 기록 요약
 
@@ -254,6 +297,7 @@
 | B-2 복원 지점 생성 | | | | |
 | B-3 제거 시 되돌리기 | | | | |
 | B-4 업데이트 안내 명령 | | | | |
+| C-1 Windows 10 점검(TPM·보안 부팅·WSC) | | | | |
 
 모두 채워지면 [m1-report.md](../reports/m1-report.md) 6장 '남은 위험'과 [roadmap.md](../planning/roadmap.md) M1 상태를 갱신한다.
 

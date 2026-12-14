@@ -32,7 +32,19 @@ public sealed class StubServices : IServiceReader, IServiceController
     public string? StartTypeOf(string name) => _services.TryGetValue(name, out var c) ? c.StartType : null;
 
     public ServiceConfig? QueryConfig(string serviceName) => _services.GetValueOrDefault(serviceName);
-    public void ChangeStartType(string serviceName, string startType) => Record("changeStartType", serviceName);
+    /// <summary>ChangeStartType을 호출하면 던질 서비스 이름(접근 거부 시험).</summary>
+    public List<string> StartTypeWrites { get; } = [];
+    public HashSet<string> ThrowOnChangeStartType { get; } = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>서비스 이름과 시작 유형을 한 줄씩 낸 상태(왕복 비교용).</summary>
+    public IEnumerable<string> Snapshot() => _services.OrderBy(p => p.Key, StringComparer.Ordinal).Select(p => $"{p.Key}={p.Value.StartType}");
+
+    public void ChangeStartType(string serviceName, string startType)
+    {
+        Record("changeStartType", serviceName);
+        if (ThrowOnChangeStartType.Contains(serviceName)) throw new UnauthorizedAccessException("injected changeStartType failure");
+        if (_services.TryGetValue(serviceName, out var c)) { _services[serviceName] = c with { StartType = startType }; StartTypeWrites.Add($"{serviceName}={startType}"); }
+    }
 
     public void Start(string serviceName)
     {
@@ -131,9 +143,9 @@ public sealed class StubInspectors : ISignatureInspector, IProcessInspector, IEv
         Events.TryGetValue(channel, out var list) ? [.. list.Take(max)] : [];
 }
 
-public sealed class StubEnvironment : IEnvironmentInfo
+public sealed class StubEnvironment(string osBuild = "26200.0") : IEnvironmentInfo
 {
-    public string OsBuild => "26200.0";
+    public string OsBuild => osBuild;
     public EditionInfo Edition => new("Pro", false, false);
     public string Architecture => "x64";
     public string UserSid => "S-1-5-21-test";

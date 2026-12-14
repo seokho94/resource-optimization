@@ -3,8 +3,13 @@
     <OutputType>Exe</OutputType>
     <IsPackable>false</IsPackable>
     <IsTestProject>true</IsTestProject>
+    <!-- STA에서 실제 MainWindow를 만드는 테스트(MainWindowSmokeTests)용 -->
+    <UseWPF>true</UseWPF>
+    <NoWarn>$(NoWarn);WPF0001</NoWarn>
   </PropertyGroup>
   <ItemGroup>
+    <!-- UseWPF는 System.IO 암시적 using을 뺀다 -->
+    <Using Include="System.IO" />
     <PackageReference Include="xunit.v3" />
   </ItemGroup>
   <ItemGroup>
