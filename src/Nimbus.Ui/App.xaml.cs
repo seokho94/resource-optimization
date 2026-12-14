@@ -38,7 +38,7 @@ public partial class App : Application
         var homeSource = new HomeStatusSource(collector, HistoryStore.CreateUserScope());
         var navigation = new NavigationService();
         var channel = new IpcElevatedBatchChannel(ElevationLauncherFactory.CreateDefault());
-        var app = AppComposition.CreateDefault(channel, typeof(App).Assembly.GetName().Version ?? new Version(1, 0));
+        var app = AppComposition.CreateDefault(channel, typeof(App).Assembly.GetName().Version ?? new Version(1, 0), LicenseProvider);
         var shell = ShellComposition.Create(app, homeSource, navigation,
             new JsonUserSettingsStore(JsonUserSettingsStore.DefaultPath()), new WpfThemeApplier(), LicenseProvider);
         new MainWindow { DataContext = shell }.Show();

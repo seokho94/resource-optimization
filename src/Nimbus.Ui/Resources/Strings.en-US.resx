@@ -217,4 +217,66 @@
   <data name="History_State_RolledBack" xml:space="preserve"><value>Rolled back</value></data>
   <data name="History_State_NeedsAttention" xml:space="preserve"><value>Needs attention</value></data>
   <data name="History_State_Failed" xml:space="preserve"><value>Failed</value></data>
+  <data name="Nav_Schedule" xml:space="preserve"><value>Scheduled cleanup</value></data>
+  <data name="Schedule_Title" xml:space="preserve"><value>Scheduled cleanup</value></data>
+  <data name="Schedule_Pro" xml:space="preserve"><value>Pro</value></data>
+  <data name="Schedule_Master" xml:space="preserve"><value>Turn on scheduled cleanup</value></data>
+  <data name="Schedule_NextRun" xml:space="preserve"><value>Next run {0}</value></data>
+  <data name="Schedule_NextRunOff" xml:space="preserve"><value>Scheduled cleanup is off.</value></data>
+  <data name="Schedule_NextRunNone" xml:space="preserve"><value>No run is scheduled.</value></data>
+  <data name="Schedule_LastRun" xml:space="preserve"><value>Last run {0} · {1}</value></data>
+  <data name="Schedule_NeverRun" xml:space="preserve"><value>It has not run yet.</value></data>
+  <data name="Schedule_Freed" xml:space="preserve"><value>{0} freed</value></data>
+  <data name="Schedule_Result" xml:space="preserve"><value>Result</value></data>
+  <data name="Schedule_Outcome_Skipped" xml:space="preserve"><value>Skipped because conditions were not met</value></data>
+  <data name="Schedule_Outcome_TimedOut" xml:space="preserve"><value>Stopped at the 30-minute limit</value></data>
+  <data name="Schedule_Outcome_Integrity" xml:space="preserve"><value>File integrity check failed</value></data>
+  <data name="Schedule_Outcome_Failed" xml:space="preserve"><value>Could not run</value></data>
+  <data name="Schedule_Explain" xml:space="preserve"><value>The app does not keep running. Windows Task Scheduler runs the cleanup and exits. Startup apps, privacy and app updates are never changed on a schedule.</value></data>
+  <data name="Schedule_Freq_Daily" xml:space="preserve"><value>Daily</value></data>
+  <data name="Schedule_Freq_Weekly" xml:space="preserve"><value>Weekly</value></data>
+  <data name="Schedule_Freq_Monthly" xml:space="preserve"><value>Monthly</value></data>
+  <data name="Schedule_Rule_Daily" xml:space="preserve"><value>Every day</value></data>
+  <data name="Schedule_Rule_Weekly" xml:space="preserve"><value>Every week on</value></data>
+  <data name="Schedule_Rule_Monthly" xml:space="preserve"><value>Every month on day</value></data>
+  <data name="Schedule_RuleSuffix" xml:space="preserve"><value>when the PC is plugged in and has been idle for 10 minutes.</value></data>
+  <data name="Schedule_Frequency" xml:space="preserve"><value>Frequency</value></data>
+  <data name="Schedule_DayOfWeek" xml:space="preserve"><value>Day of the week</value></data>
+  <data name="Schedule_DayOfMonth" xml:space="preserve"><value>Day of the month</value></data>
+  <data name="Schedule_Time" xml:space="preserve"><value>Time</value></data>
+  <data name="Schedule_Day_0" xml:space="preserve"><value>Sunday</value></data>
+  <data name="Schedule_Day_1" xml:space="preserve"><value>Monday</value></data>
+  <data name="Schedule_Day_2" xml:space="preserve"><value>Tuesday</value></data>
+  <data name="Schedule_Day_3" xml:space="preserve"><value>Wednesday</value></data>
+  <data name="Schedule_Day_4" xml:space="preserve"><value>Thursday</value></data>
+  <data name="Schedule_Day_5" xml:space="preserve"><value>Friday</value></data>
+  <data name="Schedule_Day_6" xml:space="preserve"><value>Saturday</value></data>
+  <data name="Schedule_Conditions" xml:space="preserve"><value>Run conditions</value></data>
+  <data name="Schedule_Cond_Power" xml:space="preserve"><value>Only when plugged in</value></data>
+  <data name="Schedule_Cond_Idle" xml:space="preserve"><value>Only after 10 minutes without use</value></data>
+  <data name="Schedule_Cond_FullScreen" xml:space="preserve"><value>Skip while a full-screen app is running</value></data>
+  <data name="Schedule_Cond_Note" xml:space="preserve"><value>These three conditions always apply and cannot be changed.</value></data>
+  <data name="Schedule_Targets" xml:space="preserve"><value>Items to clean</value></data>
+  <data name="Schedule_TargetsHint" xml:space="preserve"><value>Only items with 'Low' risk can be selected.</value></data>
+  <data name="Schedule_TargetsEmpty" xml:space="preserve"><value>No cleanup items were found.</value></data>
+  <data name="Schedule_NotTarget" xml:space="preserve"><value>Not available for scheduling</value></data>
+  <data name="Schedule_Admin" xml:space="preserve"><value>Requires administrator permission</value></data>
+  <data name="Schedule_Notify" xml:space="preserve"><value>Show one notification when cleanup finishes</value></data>
+  <data name="Schedule_UacNote" xml:space="preserve"><value>System-wide items are selected, so saving asks for administrator approval (UAC) once.</value></data>
+  <data name="Schedule_Save" xml:space="preserve"><value>Save</value></data>
+  <data name="Schedule_Saved" xml:space="preserve"><value>Saved.</value></data>
+  <data name="Schedule_SaveFailed" xml:space="preserve"><value>Could not save. Check Windows Task Scheduler.</value></data>
+  <data name="Schedule_SaveElevation" xml:space="preserve"><value>Administrator approval was not completed, so nothing was saved.</value></data>
+  <data name="Schedule_SaveInvalid" xml:space="preserve"><value>The schedule is not valid.</value></data>
+  <data name="Schedule_SaveLicense" xml:space="preserve"><value>This is a Pro feature, so nothing was saved.</value></data>
+  <data name="Schedule_Notice_License" xml:space="preserve"><value>Scheduled cleanup is paused. Your settings are kept.</value></data>
+  <data name="Schedule_Notice_External" xml:space="preserve"><value>The scheduled cleanup settings were changed.</value></data>
+  <data name="Schedule_Notice_Skips" xml:space="preserve"><value>The last {0} runs were skipped because conditions were not met ({1}).</value></data>
+  <data name="Schedule_Notice_Integrity" xml:space="preserve"><value>Scheduled cleanup could not run (file integrity).</value></data>
+  <data name="Schedule_ReRegister" xml:space="preserve"><value>Register again</value></data>
+  <data name="Schedule_ShowConditions" xml:space="preserve"><value>View conditions</value></data>
+  <data name="Schedule_Skip_OnBattery" xml:space="preserve"><value>on battery</value></data>
+  <data name="Schedule_Skip_NotIdle" xml:space="preserve"><value>PC in use</value></data>
+  <data name="Schedule_Skip_FullScreen" xml:space="preserve"><value>full-screen app running</value></data>
+  <data name="Schedule_Skip_Other" xml:space="preserve"><value>conditions not met</value></data>
 </root>

@@ -10,6 +10,7 @@ public enum PageId
     Startup,
     Privacy,
     Updates,
+    Schedule,
     History,
     Settings,
 

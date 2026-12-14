@@ -21,5 +21,7 @@ public static class ShellComposition
             privacyFactory: _ => new PrivacyViewModel(LocalizationService.Instance, app.Orchestrator, app.Rollback),
             startupFactory: _ => app.CreateStartupAppsViewModel(LocalizationService.Instance),
             historyFactory: _ => new HistoryViewModel(LocalizationService.Instance, app.History),
-            licenseProvider: licenseProvider);
+            licenseProvider: licenseProvider,
+            scheduleFactory: s => new ScheduleViewModel(LocalizationService.Instance, app.Schedule,
+                () => s.Navigate(PageId.History), () => s.Navigate(PageId.Schedule)));
 }

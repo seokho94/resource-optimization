@@ -128,7 +128,7 @@ public sealed class ShellOnboardingTests : IDisposable
     {
         var shell = CreateShell(Completed());
         Assert.Equal(
-            new[] { PageId.Home, PageId.Cleanup, PageId.Startup, PageId.Privacy, PageId.Updates, PageId.History },
+            new[] { PageId.Home, PageId.Cleanup, PageId.Startup, PageId.Privacy, PageId.Updates, PageId.Schedule, PageId.History },
             shell.Navigation.Select(n => n.Page));
         Assert.Equal(PageId.Settings, Assert.Single(shell.FooterNavigation).Page);
 
