@@ -338,4 +338,42 @@
   <data name="Perf_ElevationDeclined" xml:space="preserve"><value>The administrator request was cancelled, so nothing was changed.</value></data>
   <data name="Perf_Reverted" xml:space="preserve"><value>Visual effects were reverted.</value></data>
   <data name="Perf_RevertFailed" xml:space="preserve"><value>Some visual effects could not be reverted.</value></data>
+  <data name="Home_FetchFailed" xml:space="preserve"><value>Could not get this information</value></data>
+  <data name="Home_Win10Title" xml:space="preserve"><value>Windows 10 check</value></data>
+  <data name="Home_Win10SupportSupported" xml:space="preserve"><value>Windows 10 support ends on {0}. It helps to check ahead whether this PC can move to Windows 11.</value></data>
+  <data name="Home_Win10SupportEsu" xml:space="preserve"><value>Standard Windows 10 support ended on {0}. Consumer Extended Security Updates (ESU) are available until {1}. Check whether this PC can move to Windows 11.</value></data>
+  <data name="Home_Win10SupportEnded" xml:space="preserve"><value>Standard Windows 10 support ended on {0}, and Consumer Extended Security Updates (ESU) ended on {1}. To keep receiving security updates, moving to Windows 11 is recommended.</value></data>
+  <data name="Home_Req_tpm" xml:space="preserve"><value>TPM 2.0</value></data>
+  <data name="Home_Req_secureBoot" xml:space="preserve"><value>Secure Boot</value></data>
+  <data name="Home_Req_uefi" xml:space="preserve"><value>UEFI firmware</value></data>
+  <data name="Home_Req_cpu" xml:space="preserve"><value>Supported CPU</value></data>
+  <data name="Home_Req_ram" xml:space="preserve"><value>Memory</value></data>
+  <data name="Home_Req_storage" xml:space="preserve"><value>Storage</value></data>
+  <data name="Home_VerdictMet" xml:space="preserve"><value>Met</value></data>
+  <data name="Home_VerdictNotMet" xml:space="preserve"><value>Not met</value></data>
+  <data name="Home_VerdictUnknown" xml:space="preserve"><value>Unknown</value></data>
+  <data name="Home_BiosGuide" xml:space="preserve"><value>View BIOS setup guide</value></data>
+  <data name="Home_CheckTpmElevated" xml:space="preserve"><value>Check as administrator</value></data>
+  <data name="Home_Win10Managed" xml:space="preserve"><value>Your organization manages updates</value></data>
+  <data name="Home_RiskyTitle" xml:space="preserve"><value>Settings that can be turned back on</value></data>
+  <data name="Home_Risky_wuauserv" xml:space="preserve"><value>Windows Update service is turned off</value></data>
+  <data name="Home_Risky_antiSpyware" xml:space="preserve"><value>Microsoft Defender is turned off by policy</value></data>
+  <data name="Home_Risky_realtime" xml:space="preserve"><value>Microsoft Defender real-time protection is turned off by policy</value></data>
+  <data name="Home_RiskyRestore" xml:space="preserve"><value>Restore</value></data>
+  <data name="Home_RiskyConfirm" xml:space="preserve"><value>This turns the following setting back on: {0}. Continue?</value></data>
+  <data name="Home_RiskyRollbackWarning" xml:space="preserve"><value>If you undo this later, it returns the security setting to the turned-off state.</value></data>
+  <data name="Home_RiskyConfirmYes" xml:space="preserve"><value>Confirm</value></data>
+  <data name="Home_RiskyCancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Home_RiskyDone" xml:space="preserve"><value>Turned back on.</value></data>
+  <data name="Home_RiskyFailed" xml:space="preserve"><value>Could not restore the setting.</value></data>
+  <data name="Home_DiskTileTitle" xml:space="preserve"><value>Disk health</value></data>
+  <data name="Home_DiskMediaLabel" xml:space="preserve"><value>Type</value></data>
+  <data name="Home_DiskLastOptLabel" xml:space="preserve"><value>Last optimized</value></data>
+  <data name="Home_DiskTrimLabel" xml:space="preserve"><value>TRIM</value></data>
+  <data name="Home_DiskTrimOn" xml:space="preserve"><value>On</value></data>
+  <data name="Home_DiskTrimOff" xml:space="preserve"><value>Off</value></data>
+  <data name="Home_DiskToday" xml:space="preserve"><value>Today</value></data>
+  <data name="Home_DiskDaysAgo" xml:space="preserve"><value>{0} days ago</value></data>
+  <data name="Home_DiskOk" xml:space="preserve"><value>OK</value></data>
+  <data name="Home_DiskActionNeeded" xml:space="preserve"><value>Action needed</value></data>
 </root>

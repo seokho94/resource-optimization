@@ -15,7 +15,8 @@ public static class ShellComposition
         IThemeApplier themeApplier,
         ILicenseProvider licenseProvider) =>
         new(LocalizationService.Instance, themeApplier, settingsStore, navigation,
-            s => new HomeViewModel(LocalizationService.Instance, homeSource, s.StartScanFlow),
+            s => new HomeViewModel(LocalizationService.Instance, homeSource, s.StartScanFlow, app.HomeInsights, app.RiskyRestorer,
+                () => navigation.Navigate(PageId.Performance), HomeViewModel.OpenInBrowser),
             _ => new ScanFlowViewModel(LocalizationService.Instance, app.Orchestrator, homeSource),
             cleanupFactory: _ => new CleanupViewModel(LocalizationService.Instance, app.Orchestrator),
             privacyFactory: _ => new PrivacyViewModel(LocalizationService.Instance, app.Orchestrator, app.Rollback),

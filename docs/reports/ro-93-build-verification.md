@@ -26,7 +26,9 @@
 
 - 날짜: 2026-12-14, 같은 PC. `agile/integration`(`66945cd`, S-14 성능 설정·F-19 등 포함)을 병합하고 충돌을 해결한 뒤(`5dc9693`) `build/build.ps1 -Clean`을 다시 실행했다.
 - 충돌 해결: `PageId`·탐색 메뉴·`ShellViewModel` 생성자·`IsPlaceholderPage`·`MainWindow.xaml`·리소스(ko/en/neutral)에서 LargeFiles와 Performance를 둘 다 남겼다. 탐색 메뉴가 8개가 되어 테스트 이름을 `Navigation_has_eight_pages_and_footer_settings`로 바꿨다.
-- 결과: 종료 코드 0, 모든 단계 성공, **경고 0개 · 오류 0개**, trx 13개에서 테스트 1084개 중 1084개 통과(실패 0), smoke 성공(주 창 확인 2965 ms). 아래 S-15 테스트도 모두 다시 통과했다.
+- 결과: 종료 코드 0, 모든 단계 성공, **경고 0개 · 오류 0개**, trx 13개에서 테스트 1084개 중 1084개 통과(실패 0), smoke 성공(주 창 확인 2965 ms).
+- 그사이 `agile/integration`이 `57de2a3`(RO-95 홈 확장: F-17 카드·디스크 상태 타일)으로 앞서 나가 한 번 더 병합했다. 충돌은 `AppComposition.cs` 한 곳으로, `AppServices` 생성 시 `inputs.LargeFiles` 인자와 RO-95의 `HomeInsights`·`RiskyRestorer` 초기화를 둘 다 남겼다.
+- 2차 병합 후 결과: 종료 코드 0, 모든 단계 성공, **경고 0개 · 오류 0개**, trx 13개에서 테스트 1094개 중 1094개 통과(실패 0), smoke 성공(주 창 확인 3025 ms). 아래 S-15 테스트도 모두 다시 통과했다.
 
 ## S-15 테스트 (모두 통과)
 

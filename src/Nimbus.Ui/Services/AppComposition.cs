@@ -32,6 +32,11 @@ public sealed record AppServices(
     DescriptionMatcher Descriptions,
     ILargeFilesService? LargeFiles = null)
 {
+    /// <summary>홈 F-17 카드·디스크 타일 원본과 위험 설정 복구 실행기. 구성하지 않으면 빈 구현이다.</summary>
+    public IHomeInsightSource HomeInsights { get; init; } = new EmptyHomeInsightSource();
+
+    public IRiskySettingRestorer RiskyRestorer { get; init; } = new NoRiskySettingRestorer();
+
     /// <summary>S-08 화면 모델. 시작 프로그램·예약 작업 서비스와 설명 DB를 구성에서 가져온다.</summary>
     public StartupAppsViewModel CreateStartupAppsViewModel(LocalizationService localization) =>
         new(localization, StartupApps, ScheduledTasks, Descriptions);
@@ -65,7 +70,8 @@ public static class AppComposition
             Nimbus.Engine.Generated.Nimbus_Modules_StartupModuleCatalog.Registrations,
             Nimbus.Engine.Generated.Nimbus_Modules_CleanupModuleCatalog.Registrations,
             Nimbus.Engine.Generated.Nimbus_Modules_PrivacyModuleCatalog.Registrations,
-            Nimbus.Engine.Generated.Nimbus_Modules_PerformanceModuleCatalog.Registrations);
+            Nimbus.Engine.Generated.Nimbus_Modules_PerformanceModuleCatalog.Registrations,
+            Nimbus.Engine.Generated.Nimbus_Modules_HealthModuleCatalog.Registrations);
 
     /// <summary>실제 플랫폼 객체로 구성한다. 관리되는 PC 판정(P-6)을 미리보기 컨텍스트에 넣고 정의 파일을 검증해 적용한다.</summary>
     public static AppServices CreateDefault(IpcElevatedBatchChannel channel, Version appVersion)
@@ -100,7 +106,11 @@ public static class AppComposition
             new OrchestratorStartupAppsService(orchestrator, Undo),
             new OrchestratorScheduledTasksService(orchestrator, Undo),
             new DescriptionMatcher(inputs.Definitions.Descriptions ?? DescriptionsLoader.BuiltinFile),
-            inputs.LargeFiles);
+            inputs.LargeFiles)
+        {
+            HomeInsights = new HomeInsightSource(inputs.ScanContext),
+            RiskyRestorer = new OrchestratorRiskySettingRestorer(orchestrator),
+        };
     }
 
     /// <summary>끈 항목의 세션을 이력에서 찾아 되돌린다. 사용자·시스템 범위 모두 이력 서비스가 처리한다(시스템은 상승 작업자 경유).</summary>

@@ -152,6 +152,102 @@
                 </StackPanel>
               </Border>
 
+              <!-- 디스크 상태 타일: 수집이 실패하면 이 타일만 '정보를 가져오지 못함' -->
+              <Border Padding="16" Margin="0,0,0,12" BorderThickness="1"
+                      BorderBrush="{DynamicResource {x:Static SystemColors.ControlDarkBrushKey}}"
+                      AutomationProperties.Name="{Binding [Home_DiskTileTitle], Source={x:Static loc:LocalizationService.Instance}}">
+                <StackPanel>
+                  <TextBlock FontSize="18" FontWeight="SemiBold"
+                             Text="{Binding [Home_DiskTileTitle], Source={x:Static loc:LocalizationService.Instance}}" />
+                  <TextBlock Margin="0,8,0,0" FontSize="16" Text="{Binding FetchFailedText}"
+                             Visibility="{Binding IsDiskFailed, Converter={StaticResource BoolToVisibility}}" />
+                  <StackPanel Visibility="{Binding HasDiskTile, Converter={StaticResource BoolToVisibility}}">
+                    <TextBlock Margin="0,8,0,0" FontSize="14"
+                               Text="{Binding [Home_DiskMediaLabel], Source={x:Static loc:LocalizationService.Instance}}" />
+                    <TextBlock FontSize="16" Text="{Binding DiskMediaText}" />
+                    <TextBlock Margin="0,8,0,0" FontSize="14"
+                               Text="{Binding [Home_DiskLastOptLabel], Source={x:Static loc:LocalizationService.Instance}}" />
+                    <TextBlock FontSize="16" Text="{Binding DiskLastOptimizedText}" />
+                    <TextBlock Margin="0,8,0,0" FontSize="14"
+                               Text="{Binding [Home_DiskTrimLabel], Source={x:Static loc:LocalizationService.Instance}}" />
+                    <TextBlock FontSize="16" Text="{Binding DiskTrimText}" />
+                    <TextBlock Margin="0,8,0,0" FontSize="16" Text="{Binding DiskStatusText}" />
+                    <Button Margin="0,8,0,0" HorizontalAlignment="Left" MinWidth="96" Command="{Binding OpenPerformanceCommand}"
+                            Visibility="{Binding DiskNeedsAction, Converter={StaticResource BoolToVisibility}}"
+                            Content="{Binding [Home_DiskActionNeeded], Source={x:Static loc:LocalizationService.Instance}}" />
+                  </StackPanel>
+                </StackPanel>
+              </Border>
+
+              <!-- F-17 Windows 10 점검 카드: Windows 10에서만 보인다 -->
+              <Border Padding="16" Margin="0,0,0,12" BorderThickness="1"
+                      BorderBrush="{DynamicResource {x:Static SystemColors.ControlDarkBrushKey}}"
+                      Visibility="{Binding IsWin10CardVisible, Converter={StaticResource BoolToVisibility}}"
+                      AutomationProperties.Name="{Binding [Home_Win10Title], Source={x:Static loc:LocalizationService.Instance}}">
+                <StackPanel>
+                  <TextBlock FontSize="18" FontWeight="SemiBold"
+                             Text="{Binding [Home_Win10Title], Source={x:Static loc:LocalizationService.Instance}}" />
+                  <TextBlock Margin="0,8,0,0" FontSize="16" Text="{Binding FetchFailedText}"
+                             Visibility="{Binding IsWin10Failed, Converter={StaticResource BoolToVisibility}}" />
+                  <StackPanel Visibility="{Binding IsWin10Ready, Converter={StaticResource BoolToVisibility}}">
+                    <TextBlock Margin="0,8,0,0" FontSize="16" TextWrapping="Wrap" Text="{Binding SupportText}" />
+                    <TextBlock Margin="0,8,0,0" FontSize="16" TextWrapping="Wrap" Text="{Binding ManagedText}"
+                               Visibility="{Binding IsManaged, Converter={StaticResource BoolToVisibility}}" />
+                    <ItemsControl Margin="0,8,0,0" ItemsSource="{Binding Requirements}">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                          <StackPanel Margin="0,0,0,6">
+                            <StackPanel Orientation="Horizontal">
+                              <TextBlock FontSize="16" Text="{Binding Name}" />
+                              <TextBlock Margin="12,0,0,0" FontSize="16" FontWeight="SemiBold" Text="{Binding VerdictText}" />
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal"
+                                        Visibility="{Binding ShowBiosGuide, Converter={StaticResource BoolToVisibility}}">
+                              <Button Margin="0,2,8,0" Padding="8,2"
+                                      Command="{Binding DataContext.OpenGuideCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                      Content="{Binding [Home_BiosGuide], Source={x:Static loc:LocalizationService.Instance}}" />
+                              <Button Margin="0,2,0,0" Padding="8,2"
+                                      Command="{Binding DataContext.CheckTpmElevatedCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                      Visibility="{Binding ShowElevatedCheck, Converter={StaticResource BoolToVisibility}}"
+                                      Content="{Binding [Home_CheckTpmElevated], Source={x:Static loc:LocalizationService.Instance}}" />
+                            </StackPanel>
+                          </StackPanel>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <StackPanel Margin="0,8,0,0" Visibility="{Binding HasRiskySettings, Converter={StaticResource BoolToVisibility}}">
+                      <TextBlock FontSize="16" FontWeight="SemiBold"
+                                 Text="{Binding [Home_RiskyTitle], Source={x:Static loc:LocalizationService.Instance}}" />
+                      <ItemsControl ItemsSource="{Binding RiskySettings}">
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate>
+                            <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                              <TextBlock VerticalAlignment="Center" FontSize="16" Text="{Binding Name}" />
+                              <Button Margin="12,0,0,0" Padding="8,2"
+                                      Command="{Binding DataContext.RequestRestoreCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                      CommandParameter="{Binding}"
+                                      Content="{Binding [Home_RiskyRestore], Source={x:Static loc:LocalizationService.Instance}}" />
+                            </StackPanel>
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                    </StackPanel>
+                    <StackPanel Margin="0,8,0,0" Visibility="{Binding HasPendingRestore, Converter={StaticResource BoolToVisibility}}">
+                      <TextBlock FontSize="16" TextWrapping="Wrap" Text="{Binding RestoreConfirmText}" />
+                      <TextBlock FontSize="14" TextWrapping="Wrap" Text="{Binding RollbackWarningText}" />
+                      <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                        <Button MinWidth="96" Margin="0,0,8,0" Command="{Binding ConfirmRestoreCommand}"
+                                Content="{Binding [Home_RiskyConfirmYes], Source={x:Static loc:LocalizationService.Instance}}" />
+                        <Button MinWidth="96" Command="{Binding CancelRestoreCommand}"
+                                Content="{Binding [Home_RiskyCancel], Source={x:Static loc:LocalizationService.Instance}}" />
+                      </StackPanel>
+                    </StackPanel>
+                    <TextBlock Margin="0,8,0,0" FontSize="16" Text="{Binding RestoreResultText}"
+                               Visibility="{Binding HasRestoreResult, Converter={StaticResource BoolToVisibility}}" />
+                  </StackPanel>
+                </StackPanel>
+              </Border>
+
               <Border Padding="16" Margin="0,0,0,12" BorderThickness="1"
                       BorderBrush="{DynamicResource {x:Static SystemColors.ControlDarkBrushKey}}"
                       AutomationProperties.Name="{Binding StabilityTitle}">
