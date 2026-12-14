@@ -52,6 +52,9 @@ public static class ModuleHostContexts
             PowerStatus = new Nimbus.Platform.Windows.Info.WindowsPowerStatus(),
             DefragRunner = new Nimbus.Platform.Windows.Info.WindowsDefragRunner(),
             Power = new Nimbus.Platform.Windows.Info.WindowsPowerSettings(),
+            LargeFiles = new Nimbus.Platform.Windows.Files.WindowsLargeFileSystem(),
+            RecycleBin = new Nimbus.Platform.Windows.Files.WindowsRecycleBin(),
+
             Readiness = new Nimbus.Platform.Windows.Info.WindowsReadinessProbe(),
             ManagedPc = managedPc ?? new ManagedPcState(false),
         };

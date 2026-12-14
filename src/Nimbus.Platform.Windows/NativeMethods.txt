@@ -121,3 +121,6 @@ DestroyWindow
 LoadIcon
 IDI_APPLICATION
 HWND_MESSAGE
+
+IFileOperationProgressSink
+SIGDN

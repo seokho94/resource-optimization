@@ -19,7 +19,7 @@ public sealed class VisualEffectsModule : IOptimizationModule
     public const string PresetOption = VisualEffectsPresets.PresetOption;
     public const string PolicyKey = "VisualEffects";
 
-    internal const string SpiKind = "spi";
+    public const string SpiKind = "spi";
     private const string View = "64";
     private const string PersonalizeKey = @"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize";
     private const string TransparencyValue = "EnableTransparency";
@@ -238,7 +238,7 @@ public sealed class VisualEffectsModule : IOptimizationModule
         : new TargetState { Exists = true, Kind = RegDword, Data = Convert.ToBase64String(BitConverter.GetBytes(on ? 1u : 0u)) };
 
     /// <summary>켬 여부. 값이 없으면(투명 효과) 기본값인 켬으로 본다.</summary>
-    private static bool IsOn(TargetState state) =>
+    public static bool IsOn(TargetState state) =>
         state.Exists != true || (state.Kind == SpiKind ? state.Data == "1" : state.Data != Convert.ToBase64String(BitConverter.GetBytes(0u)));
 
     private static ApplyOutcome Failed(string code) => new(false, null, null, 0, 0, 0, false, new ErrorInfo(code));

@@ -20,6 +20,7 @@ public static class ShellComposition
             cleanupFactory: _ => new CleanupViewModel(LocalizationService.Instance, app.Orchestrator),
             privacyFactory: _ => new PrivacyViewModel(LocalizationService.Instance, app.Orchestrator, app.Rollback),
             startupFactory: _ => app.CreateStartupAppsViewModel(LocalizationService.Instance),
+            performanceFactory: _ => new PerformanceViewModel(LocalizationService.Instance, app.Orchestrator, app.Rollback),
             historyFactory: _ => new HistoryViewModel(LocalizationService.Instance, app.History),
             licenseProvider: licenseProvider);
 }

@@ -18,6 +18,8 @@ public sealed class ModuleTestEnvironment
     public FakePower PowerStatus { get; } = new();
     public FakeDefragRunner Defrag { get; } = new();
     public FakePowerSettings Power { get; } = new();
+    public FakeLargeFileSystem LargeFiles { get; } = new();
+    public FakeRecycleBin RecycleBin { get; }
     public FakeReadinessProbe Readiness { get; } = new();
 
     /// <summary>스캔 컨텍스트의 OsBuild 값(예: "19045.0" Windows 10, "26200.0" Windows 11).</summary>
@@ -45,6 +47,7 @@ public sealed class ModuleTestEnvironment
         Tools.EventSink = Events;
         Defrag.EventSink = Events;
         Files.EventSink = Events;
+        RecycleBin = new FakeRecycleBin(LargeFiles);
     }
 
     /// <summary>파일·레지스트리 전체 상태. 두 시점의 값이 같으면 원상태다.</summary>
@@ -73,6 +76,7 @@ public sealed class ModuleTestEnvironment
         Volumes = Volumes,
         PowerStatus = PowerStatus,
         Power = Power,
+        LargeFiles = LargeFiles,
         Readiness = Readiness,
         ManagedPc = ManagedPc,
     };
@@ -107,6 +111,8 @@ public sealed class ModuleTestEnvironment
         RecoveryFlags = RecoveryFlags,
         Artifacts = Artifacts,
         ToolRunner = Tools,
+        LargeFiles = LargeFiles,
+        RecycleBin = RecycleBin,
         DefragRunner = Defrag,
     };
 
