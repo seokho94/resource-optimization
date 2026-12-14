@@ -210,3 +210,68 @@ public enum ManagedReason
 public sealed record ManagedPcState(bool IsManaged, ManagedReason Reason = ManagedReason.None);
 
 public sealed record UserSettings(IReadOnlyList<string> UserExclusions, int RecycleBinMinAgeDays);
+
+// --- 디스크 최적화(F-23) ---
+
+public enum VolumeMediaKind { Unknown, Ssd, Hdd }
+
+/// <summary>고정 볼륨 하나의 정보. <paramref name="Volume"/>은 "C:" 형식, 매체·TRIM은 알 수 없으면 Unknown·null.</summary>
+public sealed record VolumeInfo(string Volume, string FileSystem, VolumeMediaKind Media, bool? TrimSupported);
+
+/// <summary>볼륨 조회(접근 권한 0 핸들 + IOCTL_STORAGE_QUERY_PROPERTY). 일반 권한으로 읽는다.</summary>
+public interface IVolumeInspector
+{
+    IReadOnlyList<VolumeInfo> Enumerate();
+}
+
+/// <summary>전원 상태. 배터리 전원일 때만 true, 알 수 없으면 null.</summary>
+public interface IPowerStatus
+{
+    bool? IsOnBattery();
+}
+
+public sealed class UnsupportedVolumeInspector : IVolumeInspector
+{
+    public static readonly UnsupportedVolumeInspector Instance = new();
+
+    public IReadOnlyList<VolumeInfo> Enumerate() => throw new NotSupportedException("볼륨 조회기가 연결되지 않았습니다.");
+}
+
+public sealed class UnknownPowerStatus : IPowerStatus
+{
+    public static readonly UnknownPowerStatus Instance = new();
+
+    public bool? IsOnBattery() => null;
+}
+
+/// <summary>
+/// defrag.exe 명령줄. 인수는 <c>&lt;볼륨&gt; /O /U</c> 하나뿐이며 호출자가 옵션을 더할 수 없다(전통 조각 모음 금지, modules.md 3.8절).
+/// 볼륨은 "C:" 형식 한 글자 드라이브만 받는다.
+/// </summary>
+public sealed class DefragCommand
+{
+    private DefragCommand(string volume) => Volume = volume;
+
+    public string Volume { get; }
+
+    public IReadOnlyList<string> Arguments => [Volume, "/O", "/U"];
+
+    public static bool IsValidVolume(string? volume) =>
+        volume is { Length: 2 } && volume[1] == ':' && char.IsAsciiLetterUpper(volume[0]);
+
+    public static DefragCommand? Create(string? volume) => IsValidVolume(volume) ? new DefragCommand(volume!) : null;
+}
+
+/// <summary>defrag.exe 실행기. 명령줄은 <see cref="DefragCommand"/>로만 만든다.</summary>
+public interface IDefragRunner
+{
+    Task<ToolRunResult> RunAsync(DefragCommand command, TimeSpan timeout, CancellationToken ct);
+}
+
+public sealed class UnsupportedDefragRunner : IDefragRunner
+{
+    public static readonly UnsupportedDefragRunner Instance = new();
+
+    public Task<ToolRunResult> RunAsync(DefragCommand command, TimeSpan timeout, CancellationToken ct) =>
+        throw new NotSupportedException("defrag 실행기가 연결되지 않았습니다.");
+}

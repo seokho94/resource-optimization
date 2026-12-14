@@ -18,6 +18,7 @@ public static class ElevatedComposition
         ModuleRegistry.Create(HostKind.Elevated,
             Nimbus.Engine.Generated.Nimbus_Modules_StartupModuleCatalog.Registrations,
             Nimbus.Engine.Generated.Nimbus_Modules_CleanupModuleCatalog.Registrations,
+            Nimbus.Engine.Generated.Nimbus_Modules_PerformanceModuleCatalog.Registrations,
             Nimbus.Engine.Generated.Nimbus_Modules_HealthModuleCatalog.Registrations);
 
     /// <summary>시스템 범위(Machine) 변경·롤백 실행기. 실제 레지스트리를 쓴다. 관리되는 PC 판정은 작업자 시작 후 처음 필요할 때 한 번 계산해 캐시한다(P-6).</summary>

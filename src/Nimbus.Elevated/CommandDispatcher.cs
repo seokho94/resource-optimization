@@ -39,6 +39,10 @@ public sealed class CommandDispatcher(
                 return await RestoreRiskySettingAsync(request, reportProgress, ct).ConfigureAwait(false);
             case IpcCommand.RollbackItems:
                 return await RollbackItemsAsync(request, ct).ConfigureAwait(false);
+            case IpcCommand.RunDefragOptimize:
+                return await RunDefragOptimizeAsync(request, reportProgress, ct).ConfigureAwait(false);
+            case IpcCommand.SetScheduledDefragEnabled:
+                return await SetScheduledDefragEnabledAsync(request, reportProgress, ct).ConfigureAwait(false);
             case IpcCommand.CreateRestorePoint:
                 return CreateRestorePoint(request);
             case IpcCommand.EndRestorePoint:
@@ -88,6 +92,62 @@ public sealed class CommandDispatcher(
         }
 
         return await batchExecutor.ApplyAsync(payload, registry, reportProgress, ct).ConfigureAwait(false);
+    }
+
+    // F-23. 두 명령 모두 모듈 F-23의 고정 작업으로 바꿔 ApplyBatch와 같은 경로(재스캔 → 정책 → SessionRunner)로 실행한다.
+    private async Task<IpcResponse> RunDefragOptimizeAsync(IpcRequest request, Func<IpcProgress, Task> reportProgress, CancellationToken ct)
+    {
+        RunDefragOptimizePayload? payload;
+        try
+        {
+            payload = request.Payload?.Deserialize(NimbusJsonContext.Default.RunDefragOptimizePayload);
+        }
+        catch (JsonException)
+        {
+            payload = null;
+        }
+
+        if (payload is null || string.IsNullOrWhiteSpace(payload.SessionId) || !Nimbus.Engine.Abstractions.DefragCommand.IsValidVolume(payload.Volume))
+            return Fail(request, IpcErrorCode.InvalidRequest, "RunDefragOptimize 페이로드가 올바르지 않습니다.");
+
+        return await ApplyDiskBatchAsync(request, payload.SessionId, "RunDefragOptimize", "volume:" + payload.Volume, reportProgress, ct).ConfigureAwait(false);
+    }
+
+    private async Task<IpcResponse> SetScheduledDefragEnabledAsync(IpcRequest request, Func<IpcProgress, Task> reportProgress, CancellationToken ct)
+    {
+        SetScheduledDefragPayload? payload;
+        try
+        {
+            payload = request.Payload?.Deserialize(NimbusJsonContext.Default.SetScheduledDefragPayload);
+        }
+        catch (JsonException)
+        {
+            payload = null;
+        }
+
+        if (payload is null || string.IsNullOrWhiteSpace(payload.SessionId))
+            return Fail(request, IpcErrorCode.InvalidRequest, "SetScheduledDefragEnabled 페이로드가 올바르지 않습니다.");
+
+        // L1: 켜기만 예외 허용. 끄기 요청은 어떤 것도 실행하지 않고 거부한다.
+        if (Nimbus.Core.Policy.PolicyEvaluator.EvaluateScheduledTaskChange(Nimbus.Core.Policy.L1Rules.ScheduledDefragTaskPath, payload.Enabled).IsDenied)
+            return Fail(request, IpcErrorCode.PolicyViolation, "예약 조각 모음 작업은 켜기만 허용됩니다.");
+
+        return await ApplyDiskBatchAsync(request, payload.SessionId, "SetScheduledDefragEnabled", "defrag.schedule", reportProgress, ct).ConfigureAwait(false);
+    }
+
+    private async Task<IpcResponse> ApplyDiskBatchAsync(
+        IpcRequest request, string sessionId, string operation, string targetId, Func<IpcProgress, Task> reportProgress, CancellationToken ct)
+    {
+        const string DiskModuleId = "F-23";
+        if (registry.Find(DiskModuleId) is null)
+            return Fail(request, IpcErrorCode.PolicyViolation, $"이 호스트에서 허용되지 않은 모듈: {DiskModuleId}");
+
+        var batch = new ApplyBatchPayload
+        {
+            SessionId = sessionId,
+            Items = [new BatchItem { ModuleId = DiskModuleId, Operation = operation, TargetId = targetId }],
+        };
+        return Stamp(await batchExecutor.ApplyAsync(batch, registry, reportProgress, ct).ConfigureAwait(false), request);
     }
 
     /// <summary>
