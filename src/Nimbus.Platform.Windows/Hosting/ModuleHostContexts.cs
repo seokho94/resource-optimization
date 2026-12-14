@@ -51,14 +51,40 @@ public static class ModuleHostContexts
         };
     }
 
-    /// <summary>Plan 단계용. 관리되는 PC 판정은 M1에서 구현하며 지금은 항상 비관리로 둔다.</summary>
-    public static PreviewContext CreatePreview(IClock? clock = null) => new()
+    /// <summary>Scan·ReadState 단계용(읽기 객체만). 객체 구성은 <see cref="CreateMutation"/>과 같다.</summary>
+    public static ScanContext CreateScan(HostKind host, IRegistry registry, IClock? clock = null, IModuleLog? log = null)
+    {
+        var inspectors = new UnsupportedInspectors();
+        return new ScanContext
+        {
+            Host = host,
+            Files = new UnsupportedFileSystem(),
+            Registry = new EngineRegistryAdapter(registry),
+            Services = new UnsupportedServices(),
+            Tasks = new Nimbus.Platform.Windows.Tasks.WindowsTaskScheduler(),
+            Signatures = inspectors,
+            Processes = inspectors,
+            EventLog = inspectors,
+            Environment = new EngineEnvironment(),
+            Definitions = new EmptyDefinitions(),
+            Clock = clock ?? SystemClock.Instance,
+            Progress = new Progress<ScanProgress>(),
+            Log = log ?? new NullModuleLog(),
+        };
+    }
+
+    /// <summary>Plan 단계용. 관리되는 PC 판정이 없으면 비관리로 둔다(호출하는 호스트가 <see cref="ManagedPcState"/>를 넘기는 것이 원칙).</summary>
+    public static PreviewContext CreatePreview(IClock? clock = null) =>
+        CreatePreview(new ManagedPcState(false), new EditionInfo("Unknown", false, false), clock);
+
+    /// <summary>Plan 단계용. 환경 감지(EnvironmentDetector) 결과를 정책 컨텍스트에 넣는다.</summary>
+    public static PreviewContext CreatePreview(ManagedPcState managedPc, EditionInfo edition, IClock? clock = null) => new()
     {
         Policy = new PolicyContext
         {
             Evaluator = new RegistryPolicyEvaluator(),
-            ManagedPc = new ManagedPcState(false),
-            Edition = new EditionInfo("Unknown", false, false),
+            ManagedPc = managedPc,
+            Edition = edition,
         },
         Settings = new UserSettings([], 7),
         Clock = clock ?? SystemClock.Instance,
