@@ -10,6 +10,7 @@ public enum PageId
     Startup,
     Privacy,
     Updates,
+    LargeFiles,
     Performance,
     History,
     Settings,

@@ -23,5 +23,6 @@ public static class ShellComposition
             startupFactory: _ => app.CreateStartupAppsViewModel(LocalizationService.Instance),
             performanceFactory: _ => new PerformanceViewModel(LocalizationService.Instance, app.Orchestrator, app.Rollback),
             historyFactory: _ => new HistoryViewModel(LocalizationService.Instance, app.History),
-            licenseProvider: licenseProvider);
+            licenseProvider: licenseProvider,
+            largeFilesFactory: _ => new LargeFilesViewModel(LocalizationService.Instance, app.LargeFiles ?? new EmptyLargeFilesService()));
 }

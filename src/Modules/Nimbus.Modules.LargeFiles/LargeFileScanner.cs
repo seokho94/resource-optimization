@@ -36,6 +36,7 @@ public sealed class LargeFileScanner(ILargeFileSystem fs, IClock clock)
 
             var (node, path, inSystem) = stack.Pop();
             var listing = fs.ListDirectory(path);
+            state.Folders++;
             if (listing.AccessDenied)
             {
                 state.Denied++;
@@ -109,7 +110,7 @@ public sealed class LargeFileScanner(ILargeFileSystem fs, IClock clock)
         var files = top.UnorderedItems.Select(i => i.Element)
             .OrderByDescending(f => f.Size).ThenBy(f => f.FullPath, StringComparer.OrdinalIgnoreCase).ToArray();
         return new LargeFileSnapshot(root, rootNode.ToRecord(depth), files, new SystemFolderGroup(s.SystemBytes, s.SystemFiles),
-            s.TotalBytes, s.TotalFiles, s.CloudFiles, s.CloudBytes, s.Denied, s.Reparse, isFinal, s.Cancelled);
+            s.TotalBytes, s.TotalFiles, s.CloudFiles, s.CloudBytes, s.Denied, s.Reparse, isFinal, s.Cancelled, s.Folders);
     }
 
     private static string Normalize(string path) => path.Length > 3 ? path.TrimEnd('\\', '/') : path;
@@ -121,7 +122,7 @@ public sealed class LargeFileScanner(ILargeFileSystem fs, IClock clock)
     private sealed class State
     {
         public long TotalBytes, TotalFiles, CloudFiles, CloudBytes, SystemBytes, SystemFiles;
-        public int Denied, Reparse;
+        public int Denied, Reparse, Folders;
         public bool Cancelled;
     }
 
