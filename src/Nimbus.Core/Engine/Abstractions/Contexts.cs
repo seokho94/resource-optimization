@@ -22,11 +22,23 @@ public class ScanContext
     /// <summary>시각 효과 시스템 매개변수(F-25). 연결하지 않으면 호출 때 예외를 던진다.</summary>
     public Nimbus.Core.Platform.ISystemParameters SystemParameters { get; init; } = Nimbus.Core.Platform.UnsupportedSystemParameters.Instance;
 
+    /// <summary>볼륨 조회(F-23). 연결하지 않으면 호출 때 예외를 던진다.</summary>
+    public IVolumeInspector Volumes { get; init; } = UnsupportedVolumeInspector.Instance;
+
+    /// <summary>전원 상태(F-23 배터리 경고). 연결하지 않으면 알 수 없음.</summary>
+    public IPowerStatus PowerStatus { get; init; } = UnknownPowerStatus.Instance;
+
     /// <summary>전원 구성표·오버레이(F-24). 연결하지 않으면 호출 때 예외를 던진다.</summary>
     public Nimbus.Core.Platform.IPowerSettings Power { get; init; } = Nimbus.Core.Platform.UnsupportedPowerSettings.Instance;
 
     /// <summary>대용량 파일 탐색(F-14). 연결하지 않으면 호출 때 예외를 던진다.</summary>
     public Nimbus.Core.Platform.ILargeFileSystem LargeFiles { get; init; } = Nimbus.Core.Platform.UnsupportedLargeFileSystem.Instance;
+
+    /// <summary>Windows 11 요건·백신 조회(F-17). 연결하지 않으면 호출 때 예외를 던진다.</summary>
+    public Nimbus.Core.Platform.ISystemReadinessProbe Readiness { get; init; } = Nimbus.Core.Platform.UnsupportedReadinessProbe.Instance;
+
+    /// <summary>관리되는 PC 판정(F-22). 스캔 단계에서 C8 항목을 만들지 않을 때 쓴다. 호스트가 연결하지 않으면 비관리로 본다.</summary>
+    public ManagedPcState ManagedPc { get; init; } = new(false);
 }
 
 /// <summary>Capture·Apply·Verify·Rollback 단계. 읽기 객체에 쓰기 객체가 더해진다.</summary>
@@ -48,6 +60,9 @@ public sealed class MutationContext : ScanContext
 
     /// <summary>휴지통 이동(F-14). 영구 삭제 경로는 없다. 연결하지 않으면 호출 때 예외를 던진다.</summary>
     public Nimbus.Core.Platform.IRecycleBin RecycleBin { get; init; } = Nimbus.Core.Platform.UnsupportedRecycleBin.Instance;
+
+    /// <summary>defrag.exe 실행기(F-23). 연결하지 않으면 호출 때 예외를 던진다.</summary>
+    public IDefragRunner DefragRunner { get; init; } = UnsupportedDefragRunner.Instance;
 }
 
 /// <summary>Plan(Preview) 단계. OS 접근 객체가 없다.</summary>

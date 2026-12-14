@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "name": "health-thresholds",
+  "version": "2026.12.13",
+  "issuedAt": "2026-12-13T00:00:00Z",
+  "minAppVersion": "1.0.0",
+  "notes": [
+    "consumerEsuEnd(2026-10-13)는 feature-spec 2.8절 값이다. 2026-12-13에 Microsoft 지원 페이지를 확인했을 때는 소비자 ESU가 2027-10-12까지로 안내돼 있었다. 출시 전 최신 정책으로 다시 확인해야 한다.",
+    "win11Requirements의 4GB·64GB는 Windows 11 사양 기준이며 modules.md 3.7절의 요건 점검에 쓴다."
+  ],
+  "osSupport": {
+    "windows10": {
+      "endOfSupport": "2025-10-14",
+      "consumerEsuEnd": "2026-10-13",
+      "source": {
+        "url": "https://support.microsoft.com/en-us/windows/windows-10-support-has-ended-on-october-14-2025-2ca8b313-1946-43d3-b55c-2b95b107f281",
+        "verifiedAt": "2026-12-13"
+      }
+    }
+  },
+  "win11Requirements": {
+    "minRamGb": 4,
+    "minStorageGb": 64,
+    "source": {
+      "url": "https://www.microsoft.com/en-us/windows/windows-11-specifications",
+      "verifiedAt": "2026-12-13"
+    }
+  },
+  "storage": {
+    "actionNeededFreePercent": 10
+  }
+}

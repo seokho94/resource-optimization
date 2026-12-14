@@ -9,7 +9,8 @@ using Nimbus.Engine.Model;
 
 namespace Nimbus.Modules.Privacy;
 
-[Module("F-10", "privacy.recommended", ModuleCategory.Privacy, ElevationRequirement.None, RiskLevel.Low, RollbackKind.Full, 200)]
+[Module("F-10", "privacy.recommended", ModuleCategory.Privacy, ElevationRequirement.None, RiskLevel.Low, RollbackKind.Full, 200,
+    Scopes = ScopeSupport.User, AllowedHosts = HostKind.Ui)]
 public sealed class PrivacyModule : IOptimizationModule
 {
     public const string SetOperation = "SetPrivacyValue";

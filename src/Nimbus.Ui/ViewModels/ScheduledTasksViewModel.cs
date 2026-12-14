@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using System.Windows.Input;
+using Nimbus.Core.Policy;
 using Nimbus.Ui.Localization;
 using Nimbus.Ui.Services;
 
@@ -21,7 +22,10 @@ public sealed class ScheduledTaskViewModel(ScheduledTaskEntry entry) : Observabl
 
     public bool NeedsAdmin => Entry.NeedsAdmin;
 
-    public bool CanToggle => Entry.CanToggle && IsEnabled && !_isBusy;
+    /// <summary>\Microsoft\ 아래 시스템 작업과 이 앱의 작업은 서비스가 허용으로 넘겨도 바꾸지 못한다(L1).</summary>
+    public bool IsProtected => L1Rules.IsDeniedScheduledTask(Entry.Path);
+
+    public bool CanToggle => Entry.CanToggle && !IsProtected && IsEnabled && !_isBusy;
 
     public bool IsEnabled
     {

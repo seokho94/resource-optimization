@@ -32,7 +32,19 @@ public sealed class StubServices : IServiceReader, IServiceController
     public string? StartTypeOf(string name) => _services.TryGetValue(name, out var c) ? c.StartType : null;
 
     public ServiceConfig? QueryConfig(string serviceName) => _services.GetValueOrDefault(serviceName);
-    public void ChangeStartType(string serviceName, string startType) => Record("changeStartType", serviceName);
+    /// <summary>ChangeStartType을 호출하면 던질 서비스 이름(접근 거부 시험).</summary>
+    public List<string> StartTypeWrites { get; } = [];
+    public HashSet<string> ThrowOnChangeStartType { get; } = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>서비스 이름과 시작 유형을 한 줄씩 낸 상태(왕복 비교용).</summary>
+    public IEnumerable<string> Snapshot() => _services.OrderBy(p => p.Key, StringComparer.Ordinal).Select(p => $"{p.Key}={p.Value.StartType}");
+
+    public void ChangeStartType(string serviceName, string startType)
+    {
+        Record("changeStartType", serviceName);
+        if (ThrowOnChangeStartType.Contains(serviceName)) throw new UnauthorizedAccessException("injected changeStartType failure");
+        if (_services.TryGetValue(serviceName, out var c)) { _services[serviceName] = c with { StartType = startType }; StartTypeWrites.Add($"{serviceName}={startType}"); }
+    }
 
     public void Start(string serviceName)
     {
@@ -131,9 +143,9 @@ public sealed class StubInspectors : ISignatureInspector, IProcessInspector, IEv
         Events.TryGetValue(channel, out var list) ? [.. list.Take(max)] : [];
 }
 
-public sealed class StubEnvironment : IEnvironmentInfo
+public sealed class StubEnvironment(string osBuild = "26200.0") : IEnvironmentInfo
 {
-    public string OsBuild => "26200.0";
+    public string OsBuild => osBuild;
     public EditionInfo Edition => new("Pro", false, false);
     public string Architecture => "x64";
     public string UserSid => "S-1-5-21-test";
@@ -173,5 +185,42 @@ public sealed class MemoryArtifactStore : IArtifactStore
         var path = $"backup/{sessionId}/{itemId}";
         Saved[path] = content.ToArray();
         return new BackupArtifact(path, kind, Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(content)).ToLowerInvariant());
+    }
+}
+
+/// <summary>볼륨 조회 페이크(F-23). 등록한 볼륨을 그대로 돌려준다.</summary>
+public sealed class FakeVolumes : IVolumeInspector
+{
+    private readonly List<VolumeInfo> _volumes = [];
+
+    public FakeVolumes Add(string volume, string fileSystem, VolumeMediaKind media, bool? trim = true)
+    {
+        _volumes.Add(new VolumeInfo(volume, fileSystem, media, trim));
+        return this;
+    }
+
+    public IReadOnlyList<VolumeInfo> Enumerate() => [.. _volumes];
+}
+
+public sealed class FakePower : IPowerStatus
+{
+    public bool? OnBattery { get; set; }
+
+    public bool? IsOnBattery() => OnBattery;
+}
+
+/// <summary>defrag 실행기 페이크. 실제로 만들어진 명령줄 인수를 기록한다.</summary>
+public sealed class FakeDefragRunner : IDefragRunner
+{
+    public List<string[]> Runs { get; } = [];
+    public int ExitCode { get; set; }
+    public bool TimedOut { get; set; }
+    public List<string>? EventSink { get; set; }
+
+    public Task<ToolRunResult> RunAsync(DefragCommand command, TimeSpan timeout, CancellationToken ct)
+    {
+        Runs.Add([.. command.Arguments]);
+        EventSink?.Add("defrag:" + string.Join(' ', command.Arguments));
+        return Task.FromResult(new ToolRunResult(TimedOut ? null : ExitCode, TimedOut, ""));
     }
 }

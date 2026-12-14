@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "name": "cpu-support",
+  "version": "2026.12.13",
+  "issuedAt": "2026-12-13T00:00:00Z",
+  "minAppVersion": "1.0.0",
+  "notes": [
+    "Microsoft Learn Windows 11 supported processors 3개 표(Intel·AMD·Qualcomm)의 세대 기준선을 ProcessorNameString 정규식으로 줄인 것이다. 모델 단위 전체 목록이 아니므로 일치하지 않는 CPU는 목록에 없음으로 두고 PC 상태 검사 앱 확인을 안내한다.",
+    "Microsoft는 표에 없는 이후 세대도 같은 기준이면 지원으로 본다고 밝혔다. 그래서 세대 하한 이상을 지원 규칙으로 쓴다.",
+    "Intel Xeon·Celeron·Pentium, AMD Athlon·EPYC·Threadripper는 규칙이 없어 목록에 없음이다."
+  ],
+  "sources": [
+    { "vendor": "Intel", "url": "https://learn.microsoft.com/en-us/windows-hardware/design/minimum/supported/windows-11-supported-intel-processors", "verifiedAt": "2026-12-13", "pageUpdatedAt": "2025-10-30" },
+    { "vendor": "AMD", "url": "https://learn.microsoft.com/en-us/windows-hardware/design/minimum/supported/windows-11-supported-amd-processors", "verifiedAt": "2026-12-13", "pageUpdatedAt": "2025-10-30" },
+    { "vendor": "Qualcomm", "url": "https://learn.microsoft.com/en-us/windows-hardware/design/minimum/supported/windows-11-supported-qualcomm-processors", "verifiedAt": "2026-12-13", "pageUpdatedAt": "2025-10-30" }
+  ],
+  "rules": [
+    { "id": "intel.core-x", "vendor": "Intel", "verdict": "supported", "pattern": "Core\\(TM\\) i[79]-(?:7\\d{3}X|9\\d{3}X|10\\d{3}X)", "note": "Core X 7000X·9000X·10000X 시리즈" },
+    { "id": "intel.core-gen8-14", "vendor": "Intel", "verdict": "supported", "pattern": "Core\\(TM\\) i[3579]-(?:[89]\\d{3}|1\\d{3,4})", "note": "8~14세대 Core i3/i5/i7/i9" },
+    { "id": "intel.core-ultra-series1", "vendor": "Intel", "verdict": "supported", "pattern": "Core\\(TM\\) (?:Ultra [3579]|[3579]) \\d{3}", "note": "Core Ultra·Core Series 1" },
+    { "id": "intel.core-gen7-and-older", "vendor": "Intel", "verdict": "unsupported", "pattern": "Core\\(TM\\) i[3579]-(?:[2-7]\\d{3}|\\d{3})(?!\\d)", "note": "7세대 이하 Core i3/i5/i7/i9" },
+    { "id": "intel.core2-and-older", "vendor": "Intel", "verdict": "unsupported", "pattern": "Core\\(TM\\)2|Pentium\\(R\\) (?:4|D) CPU", "note": "Core 2·Pentium 4/D 등 오래된 세대" },
+    { "id": "amd.ryzen-gen1", "vendor": "AMD", "verdict": "unsupported", "pattern": "Ryzen \\d (?:PRO )?1\\d{3}", "note": "Ryzen 1000 시리즈" },
+    { "id": "amd.ryzen-2000-apu", "vendor": "AMD", "verdict": "unsupported", "pattern": "Ryzen [35] (?:PRO )?2[24]00G", "note": "2200G·2400G는 표에 없음" },
+    { "id": "amd.ryzen-gen2", "vendor": "AMD", "verdict": "supported", "pattern": "Ryzen [3579] (?:PRO )?(?:2300X|2500X|2600\\w*|2700\\w*)", "note": "표에 있는 Ryzen 2000 모델" },
+    { "id": "amd.ryzen-gen3-plus", "vendor": "AMD", "verdict": "supported", "pattern": "Ryzen [3579] (?:PRO )?[3-9]\\d{3}", "note": "Ryzen 3000 시리즈 이상" },
+    { "id": "amd.ryzen-ai-z", "vendor": "AMD", "verdict": "supported", "pattern": "Ryzen (?:AI|Z\\d)", "note": "Ryzen AI·Z1" },
+    { "id": "amd.fx-older", "vendor": "AMD", "verdict": "unsupported", "pattern": "AMD FX|AMD A\\d-|Phenom", "note": "FX·A 시리즈·Phenom 등 오래된 세대" },
+    { "id": "qualcomm.snapdragon", "vendor": "Qualcomm", "verdict": "supported", "pattern": "Snapdragon.*(?:850|7c|8c|8cx| X )|Oryon|Microsoft SQ[123]", "note": "Snapdragon 850·7c·8c·8cx·X, Microsoft SQ1~3" }
+  ]
+}

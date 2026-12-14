@@ -22,6 +22,14 @@
 
 테스트 수는 `artifacts\test-results\*.trx`의 `Counters`(total·passed·failed)를 합산한 값이다.
 
+## agile/integration 병합 후 재실행
+
+- 날짜: 2026-12-14, 같은 개발 PC
+- 대상: `agile/integration`(`4470249`, RO-87 F-23 병합까지)을 이 브랜치에 병합한 결과
+- 충돌: `Contexts.cs`·`ModuleHostContexts.cs`·`NativeMethods.txt`·`ModuleTestEnvironment.cs` 4개. 모두 양쪽이 서로 다른 항목을 추가한 충돌이라 두 쪽을 다 남겼다(F-14 `LargeFiles`·`RecycleBin`과 F-17 `Readiness`·F-22 `ManagedPc`·F-23 `DefragRunner` 등)
+- 명령: `powershell -NoProfile -File build/build.ps1 -Clean`, 종료 코드 0
+- build **경고 0개 · 오류 0개**, test trx 12개 971개 중 971개 통과(실패 0), publish·pe-flags·manifest 성공
+
 ## F-14 인수 조건별 테스트 (모두 통과)
 
 | 인수 조건 | 테스트 |

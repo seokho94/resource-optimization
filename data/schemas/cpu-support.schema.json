@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.example.invalid/nimbus/cpu-support/v1.json",
+  "title": "cpu-support v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "name", "version", "issuedAt", "minAppVersion", "sources", "rules"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "name": { "const": "cpu-support" },
+    "version": { "type": "string", "pattern": "^[0-9]{4}\\.[0-9]{2}\\.[0-9]{2}(\\.[0-9]+)?$" },
+    "issuedAt": { "type": "string", "format": "date-time" },
+    "minAppVersion": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+    "notes": { "type": "array", "maxItems": 20, "items": { "type": "string", "maxLength": 600 } },
+    "sources": { "type": "array", "minItems": 1, "maxItems": 10, "items": { "$ref": "#/$defs/source" } },
+    "rules": { "type": "array", "minItems": 1, "maxItems": 500, "items": { "$ref": "#/$defs/rule" } }
+  },
+  "$defs": {
+    "source": {
+      "type": "object", "additionalProperties": false, "required": ["vendor", "url", "verifiedAt", "pageUpdatedAt"],
+      "properties": {
+        "vendor": { "enum": ["Intel", "AMD", "Qualcomm"] },
+        "url": { "type": "string", "maxLength": 300, "pattern": "^https://[A-Za-z0-9.-]+/[^\\s]*$" },
+        "verifiedAt": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "pageUpdatedAt": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" }
+      }
+    },
+    "rule": {
+      "type": "object", "additionalProperties": false, "required": ["id", "vendor", "verdict", "pattern"],
+      "description": "위에서부터 처음 일치하는 규칙의 판정을 쓴다. 일치하는 규칙이 없으면 목록에 없음(확인 불가)이다.",
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9]+(\\.[a-z0-9-]+)+$" },
+        "vendor": { "enum": ["Intel", "AMD", "Qualcomm"] },
+        "verdict": { "enum": ["supported", "unsupported"] },
+        "pattern": { "type": "string", "minLength": 3, "maxLength": 200, "description": "ProcessorNameString에 대한 .NET 정규식(대소문자 무시)" },
+        "note": { "type": "string", "maxLength": 300 }
+      }
+    }
+  }
+}

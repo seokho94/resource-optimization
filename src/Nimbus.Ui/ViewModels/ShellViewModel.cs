@@ -109,7 +109,7 @@ public sealed class ShellViewModel : ObservableObject
         History = historyFactory?.Invoke(this) ?? new HistoryViewModel(localization, new EmptyHistoryService());
         Privacy = privacyFactory?.Invoke(this) ?? new PrivacyViewModel(localization, new EmptyModuleOrchestrator(), new NoRollbackService());
         Updates = updatesFactory?.Invoke(this)
-            ?? new UpdatesViewModel(localization, new AppUpdateGuide(new UnavailableWinGetCatalog()), new WpfClipboardService(), new ShellLinkLauncher());
+            ?? new UpdatesViewModel(localization, new AppUpdateGuide(WinGetCatalogFactory.Create(ComWinGetCatalog.TryCreate, WinGetCatalogFactory.DefaultCachePath())), new WpfClipboardService(), new ShellLinkLauncher());
         Home = homeFactory?.Invoke(this) ?? new HomeViewModel(localization, new EmptyHomeStatusSource(), StartScanFlow);
         _navigation.Navigate(PageId.Home);
     }
