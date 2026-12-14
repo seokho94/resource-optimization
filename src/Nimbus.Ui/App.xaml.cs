@@ -39,16 +39,8 @@ public partial class App : Application
         var navigation = new NavigationService();
         var channel = new IpcElevatedBatchChannel(ElevationLauncherFactory.CreateDefault());
         var app = AppComposition.CreateDefault(channel, typeof(App).Assembly.GetName().Version ?? new Version(1, 0));
-        var history = app.History;
-        var shell = new ShellViewModel(LocalizationService.Instance, new WpfThemeApplier(),
-            new JsonUserSettingsStore(JsonUserSettingsStore.DefaultPath()), navigation,
-            s => new HomeViewModel(LocalizationService.Instance, homeSource, s.StartScanFlow),
-            _ => new ScanFlowViewModel(LocalizationService.Instance, app.Orchestrator, homeSource),
-            cleanupFactory: _ => new CleanupViewModel(LocalizationService.Instance, app.Orchestrator),
-            privacyFactory: _ => new PrivacyViewModel(LocalizationService.Instance, app.Orchestrator, app.Rollback),
-            startupFactory: _ => app.CreateStartupAppsViewModel(LocalizationService.Instance),
-            historyFactory: _ => new HistoryViewModel(LocalizationService.Instance, history),
-            licenseProvider: LicenseProvider);
+        var shell = ShellComposition.Create(app, homeSource, navigation,
+            new JsonUserSettingsStore(JsonUserSettingsStore.DefaultPath()), new WpfThemeApplier(), LicenseProvider);
         new MainWindow { DataContext = shell }.Show();
     }
 

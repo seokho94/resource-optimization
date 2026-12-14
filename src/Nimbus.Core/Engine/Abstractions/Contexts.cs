@@ -22,6 +22,12 @@ public class ScanContext
     /// <summary>시각 효과 시스템 매개변수(F-25). 연결하지 않으면 호출 때 예외를 던진다.</summary>
     public Nimbus.Core.Platform.ISystemParameters SystemParameters { get; init; } = Nimbus.Core.Platform.UnsupportedSystemParameters.Instance;
 
+    /// <summary>볼륨 조회(F-23). 연결하지 않으면 호출 때 예외를 던진다.</summary>
+    public IVolumeInspector Volumes { get; init; } = UnsupportedVolumeInspector.Instance;
+
+    /// <summary>전원 상태(F-23 배터리 경고). 연결하지 않으면 알 수 없음.</summary>
+    public IPowerStatus PowerStatus { get; init; } = UnknownPowerStatus.Instance;
+
     /// <summary>전원 구성표·오버레이(F-24). 연결하지 않으면 호출 때 예외를 던진다.</summary>
     public Nimbus.Core.Platform.IPowerSettings Power { get; init; } = Nimbus.Core.Platform.UnsupportedPowerSettings.Instance;
 
@@ -48,6 +54,9 @@ public sealed class MutationContext : ScanContext
 
     /// <summary>고정 외부 명령 실행기(DISM 등). 연결하지 않으면 호출 때 예외를 던진다.</summary>
     public IExternalToolRunner ToolRunner { get; init; } = UnsupportedToolRunner.Instance;
+
+    /// <summary>defrag.exe 실행기(F-23). 연결하지 않으면 호출 때 예외를 던진다.</summary>
+    public IDefragRunner DefragRunner { get; init; } = UnsupportedDefragRunner.Instance;
 }
 
 /// <summary>Plan(Preview) 단계. OS 접근 객체가 없다.</summary>

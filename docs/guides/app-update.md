@@ -30,3 +30,16 @@ WinGet(앱 설치 관리자)을 쓸 수 없으면 목록 대신 안내 상태를
 - WinGet 개요: https://learn.microsoft.com/windows/package-manager/winget/
 - upgrade 명령: https://learn.microsoft.com/windows/package-manager/winget/upgrade
 - WinGet COM API: https://learn.microsoft.com/windows/package-manager/winget/api
+
+## 7. COM 활성화 방식과 패키지 의존성 (구현 메모)
+
+- 활성화: 앱 설치 관리자의 out-of-proc 서버를 `CoCreateInstance(CLSCTX_LOCAL_SERVER)`로 릴리스 CLSID로 만들고, CsWinRT 투영의 `MarshalInterface<T>.FromAbi`로 감싼다(`src/Nimbus.Ui/Services/ComWinGetCatalog.cs`). 만들 수 없으면(`REGDB_E_CLASSNOTREG` 등) 5절의 안내 상태로 돌아간다.
+- 호출하는 API는 조회뿐이다: `GetPredefinedPackageCatalog`, `CreateCompositePackageCatalog`(LocalCatalogs), `ConnectAsync`, `FindPackagesAsync`, `CatalogPackage.IsUpdateAvailable` 등. 설치·업그레이드 API는 쓰지 않으며 AppUpdateReadOnlyTests가 AppUpdate 모듈 소스를 검사한다.
+- 패키지: `Microsoft.WindowsPackageManager.ComInterop` 1.29.380(사전 생성된 CsWinRT 투영 포함)과 `Microsoft.Windows.CsWinRT` 2.2.0(WinRT.Runtime). 투영이 `net8.0-windows10.0.26100.0`용이라 저장소 TFM을 `net10.0-windows10.0.26100.0`으로 올리고 `TargetPlatformMinVersion`은 10.0.19041.0으로 유지했다. 네이티브 in-proc DLL은 쓰지 않아 `MicrosoftManagementDeployment-FactoryLinkage=none`으로 설정했다.
+- 캐시: 조회 결과는 `%LocalAppData%\Nimbus\cache\winget.json`(확인 시각 + 패키지 목록)에 저장한다. 홈 updates 타일은 `CachingWinGetCatalog.TryRead`로 읽을 수 있다(타일 연결은 별도 작업).
+- 실기 확인: 이 개발 PC에는 winget이 없어 실제 COM 조회는 자동 테스트로 확인하지 못했다(활성화 실패 시 null로 대체되는 것만 확인). winget이 있는 PC에서 사람 확인이 필요하다.
+
+출처(확인 날짜 2026-12-13):
+- https://learn.microsoft.com/windows/package-manager/winget/api
+- https://github.com/microsoft/winget-cli/blob/master/src/Microsoft.Management.Deployment/ComClsids.h
+- https://www.nuget.org/packages/Microsoft.WindowsPackageManager.ComInterop
