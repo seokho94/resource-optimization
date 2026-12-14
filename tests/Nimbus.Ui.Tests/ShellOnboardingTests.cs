@@ -124,22 +124,22 @@ public sealed class ShellOnboardingTests : IDisposable
     }
 
     [Fact]
-    public void Navigation_has_six_pages_and_footer_settings()
+    public void Navigation_has_nine_pages_and_footer_settings()
     {
         var shell = CreateShell(Completed());
         Assert.Equal(
-            new[] { PageId.Home, PageId.Cleanup, PageId.Startup, PageId.Privacy, PageId.Updates, PageId.Schedule, PageId.History },
+            new[] { PageId.Home, PageId.Cleanup, PageId.LargeFiles, PageId.Startup, PageId.Privacy, PageId.Updates, PageId.Performance, PageId.Schedule, PageId.History },
             shell.Navigation.Select(n => n.Page));
         Assert.Equal(PageId.Settings, Assert.Single(shell.FooterNavigation).Page);
 
-        shell.SelectedNavigation = shell.Navigation[3];
+        shell.SelectedNavigation = shell.Navigation.Single(n => n.Page == PageId.Privacy);
         Assert.Equal(PageId.Privacy, shell.CurrentPage);
         Assert.False(shell.IsPlaceholderPage);
         Assert.True(shell.IsPrivacyPage);
         Assert.Equal("프라이버시", shell.CurrentTitle);
         Assert.Null(shell.SelectedFooterNavigation);
 
-        shell.SelectedNavigation = shell.Navigation[4];
+        shell.SelectedNavigation = shell.Navigation.Single(n => n.Page == PageId.Updates);
         Assert.Equal(PageId.Updates, shell.CurrentPage);
         Assert.False(shell.IsPlaceholderPage);
         Assert.True(shell.IsUpdatesPage);
@@ -149,11 +149,16 @@ public sealed class ShellOnboardingTests : IDisposable
         Assert.False(shell.IsPlaceholderPage);
         Assert.True(shell.IsCleanupPage);
 
-        shell.SelectedNavigation = shell.Navigation[2];
+        shell.SelectedNavigation = shell.Navigation.Single(n => n.Page == PageId.Startup);
         Assert.Equal(PageId.Startup, shell.CurrentPage);
         Assert.False(shell.IsPlaceholderPage);
         Assert.True(shell.IsStartupPage);
         Assert.Equal("시작 프로그램", shell.CurrentTitle);
+
+        shell.SelectedNavigation = shell.Navigation.Single(n => n.Page == PageId.LargeFiles);
+        Assert.False(shell.IsPlaceholderPage);
+        Assert.True(shell.IsLargeFilesPage);
+        Assert.Equal("대용량 파일", shell.CurrentTitle);
     }
 
     [Fact]

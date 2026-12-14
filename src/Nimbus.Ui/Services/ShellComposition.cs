@@ -15,13 +15,16 @@ public static class ShellComposition
         IThemeApplier themeApplier,
         ILicenseProvider licenseProvider) =>
         new(LocalizationService.Instance, themeApplier, settingsStore, navigation,
-            s => new HomeViewModel(LocalizationService.Instance, homeSource, s.StartScanFlow),
+            s => new HomeViewModel(LocalizationService.Instance, homeSource, s.StartScanFlow, app.HomeInsights, app.RiskyRestorer,
+                () => navigation.Navigate(PageId.Performance), HomeViewModel.OpenInBrowser),
             _ => new ScanFlowViewModel(LocalizationService.Instance, app.Orchestrator, homeSource),
             cleanupFactory: _ => new CleanupViewModel(LocalizationService.Instance, app.Orchestrator),
             privacyFactory: _ => new PrivacyViewModel(LocalizationService.Instance, app.Orchestrator, app.Rollback),
             startupFactory: _ => app.CreateStartupAppsViewModel(LocalizationService.Instance),
+            performanceFactory: _ => new PerformanceViewModel(LocalizationService.Instance, app.Orchestrator, app.Rollback),
             historyFactory: _ => new HistoryViewModel(LocalizationService.Instance, app.History),
             licenseProvider: licenseProvider,
+            largeFilesFactory: _ => new LargeFilesViewModel(LocalizationService.Instance, app.LargeFiles ?? new EmptyLargeFilesService()),
             scheduleFactory: s => new ScheduleViewModel(LocalizationService.Instance, app.Schedule,
                 () => s.Navigate(PageId.History), () => s.Navigate(PageId.Schedule)));
 }

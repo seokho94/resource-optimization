@@ -164,6 +164,13 @@ public sealed class HomeViewModelTests
             "Home_StabilityTitle", "Home_UnexpectedShutdownsLabel", "Home_DiskErrorsLabel", "Home_AppCrashesLabel", "Home_CountValue",
             "Home_LastResultTitle", "Home_LastResultNone", "Home_LastResultValue", "Home_LastFreedValue", "Home_RestoreTitle",
             "Home_RestoreNone", "Home_RestoreCreated", "Home_RestoreReused", "Home_RestoreDisabled", "Home_RestoreSkipped", "Home_RestoreFailed",
+            "Home_FetchFailed", "Home_Win10Title", "Home_Win10SupportSupported", "Home_Win10SupportEsu", "Home_Win10SupportEnded", "Home_Req_tpm",
+            "Home_Req_secureBoot", "Home_Req_uefi", "Home_Req_cpu", "Home_Req_ram", "Home_Req_storage", "Home_VerdictMet", "Home_VerdictNotMet",
+            "Home_VerdictUnknown", "Home_BiosGuide", "Home_CheckTpmElevated", "Home_Win10Managed", "Home_RiskyTitle", "Home_Risky_wuauserv",
+            "Home_Risky_antiSpyware", "Home_Risky_realtime", "Home_RiskyRestore", "Home_RiskyConfirm", "Home_RiskyRollbackWarning",
+            "Home_RiskyConfirmYes", "Home_RiskyCancel", "Home_RiskyDone", "Home_RiskyFailed", "Home_DiskTileTitle", "Home_DiskMediaLabel",
+            "Home_DiskLastOptLabel", "Home_DiskTrimLabel", "Home_DiskTrimOn", "Home_DiskTrimOff", "Home_DiskToday", "Home_DiskDaysAgo", "Home_DiskOk",
+            "Home_DiskActionNeeded",
         };
         foreach (var key in keys)
         {

@@ -909,6 +909,8 @@ Capture(값 없음 포함) → `RegSetValueExW`(매핑 표의 종류·값) → V
 3. 휴지통 사용 불가 볼륨이면 버튼 비활성화(Apply에 들어오지 않음). `IFileOperation` 실행 중 `FOF_WANTNUKEWARNING`으로 '영구 삭제' 확인이 필요해지면 **항상 취소**로 응답한다 `[가정]` 확인 대화 상자를 가로채는 방법(`IFileOperationProgressSink::PreDeleteItem`의 `TSF_DELETE_RECYCLE_IF_POSSIBLE` 플래그 검사 후 `E_ABORT`)은 PoC로 확정.
 4. Verify: 원래 경로에 파일이 없고 `PostDeleteItem`의 `psiNewlyCreated`(휴지통 항목)가 null이 아님.
 
+> **PoC 결과(RO-88, 2026-12-13, Windows 11 10.0.26300, 임시 폴더 파일 1개).** `IFileOperation`(`FOF_ALLOWUNDO | FOF_NOCONFIRMMKDIR | FOF_WANTNUKEWARNING | FOF_NOERRORUI | FOF_SILENT | FOFX_RECYCLEONDELETE | FOFX_EARLYFAILURE`) + `Advise`한 진행 싱크로 확인했다. 휴지통으로 가는 삭제는 `PreDeleteItem`에 `dwFlags = 0x280`이 오고 `TSF_DELETE_RECYCLE_IF_POSSIBLE`(0x80)이 켜져 있다. `PostDeleteItem`의 `hrDelete`는 `0x00270008`(COPYENGINE_S_* 성공 코드, 음수가 아니면 성공으로 취급)이고 `psiNewlyCreated`에서 `SIGDN_FILESYSPATH`로 `C:\$Recycle.Bin\...` 경로를 얻었다. 따라서 구현은 0x80이 꺼진 `PreDeleteItem`(= 영구 삭제가 될 상황)에서만 `E_ABORT`로 취소한다. **이 PC에서 확인하지 못한 것:** 0x80이 꺼진 실제 사례(`NukeOnDelete=1` 볼륨, 휴지통 용량 초과, 네트워크·USB 드라이브)에서 `E_ABORT` 취소가 실제로 파일을 보존하는지는 VM 통합 시험(3.6.7)에서 확인한다. 어떤 경우에도 적용 전 단계(`VolumeTrashInfo.CanRecycle`)가 이런 볼륨을 이동 불가로 먼저 막는다.
+
 #### 3.6.4 롤백 로직
 
 - 앱 안 롤백은 제공하지 않는다(`RollbackKind.None`). 대신 결과 화면과 이력에 '휴지통 열기'(`shell:RecycleBinFolder`)를 제공해 Windows 휴지통의 '복원'으로 되돌리게 한다(F-14 인수 조건 2).

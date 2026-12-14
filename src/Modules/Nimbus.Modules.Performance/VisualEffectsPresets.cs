@@ -4,11 +4,11 @@ using Nimbus.Core.Platform;
 namespace Nimbus.Modules.Performance;
 
 /// <summary>F-25가 다루는 항목 하나. SPI 항목이거나(Spi 있음) 투명 효과 레지스트리 값이다.</summary>
-internal sealed record VisualEffectSetting(string Id, SystemParameterKind? Spi);
+public sealed record VisualEffectSetting(string Id, SystemParameterKind? Spi);
 
-internal enum VisualEffectsPreset { Default, Balanced, Performance }
+public enum VisualEffectsPreset { Default, Balanced, Performance }
 
-internal static class VisualEffectsPresets
+public static class VisualEffectsPresets
 {
     public const string TransparencyId = "transparency";
     public const string PresetOption = "preset";
@@ -40,4 +40,17 @@ internal static class VisualEffectsPresets
     };
 
     private static Dictionary<string, bool> With(string[] off) => Settings.ToDictionary(s => s.Id, s => !off.Contains(s.Id));
+
+    /// <summary>항목별 켬/끔이 어느 프리셋과 정확히 같은지. 어느 것과도 다르면 null(사용자가 직접 바꾼 상태).</summary>
+    public static VisualEffectsPreset? Detect(IReadOnlyDictionary<string, bool> current)
+    {
+        foreach (var preset in Enum.GetValues<VisualEffectsPreset>())
+        {
+            var definition = Definition(preset);
+            if (definition.All(d => current.TryGetValue(d.Key, out var on) && on == d.Value))
+                return preset;
+        }
+
+        return null;
+    }
 }

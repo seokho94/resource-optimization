@@ -11,19 +11,42 @@ namespace Nimbus.Ui.ViewModels;
 /// S-02 홈 / 상태 대시보드. S7 상태 요약(F-16·F-22)을 카드로 보여 주고 원클릭 스캔으로 들어가는 버튼을 둔다.
 /// 결제·업셀 문구는 두지 않는다(UX-6).
 /// </summary>
-public sealed class HomeViewModel : ObservableObject
+public sealed partial class HomeViewModel : ObservableObject
 {
     private readonly LocalizationService _localization;
     private readonly IHomeStatusSource _source;
     private readonly Action _startScan;
     private HealthSnapshot? _health;
     private SessionRecord? _lastSession;
+    private readonly IHomeInsightSource _insights;
+    private readonly IRiskySettingRestorer _restorer;
+    private readonly Action<string> _openLink;
+    private readonly TimeSpan _insightTimeout;
+    private Nimbus.Ui.Services.Win10CardInfo? _win10;
+    private bool _win10Failed;
+    private Nimbus.Ui.Services.DiskTileInfo? _disk;
+    private bool _diskFailed;
+    private RiskySettingViewModel? _pendingRestore;
+    private string _restoreResult = string.Empty;
 
-    public HomeViewModel(LocalizationService localization, IHomeStatusSource source, Action startScan)
+    public HomeViewModel(
+        LocalizationService localization, IHomeStatusSource source, Action startScan,
+        IHomeInsightSource? insights = null, IRiskySettingRestorer? restorer = null, Action? openPerformance = null,
+        Action<string>? openLink = null, TimeSpan? insightTimeout = null)
     {
         _localization = localization;
         _source = source;
         _startScan = startScan;
+        _insights = insights ?? new EmptyHomeInsightSource();
+        _restorer = restorer ?? new NoRiskySettingRestorer();
+        _openLink = openLink ?? (_ => { });
+        _insightTimeout = insightTimeout ?? DefaultInsightTimeout;
+        OpenPerformanceCommand = new RelayCommand(() => openPerformance?.Invoke());
+        OpenGuideCommand = new RelayCommand(() => _openLink(BiosGuideUrl));
+        CheckTpmElevatedCommand = new RelayCommand(() => _ = LoadWin10Async(true));
+        RequestRestoreCommand = new RelayCommand<RiskySettingViewModel>(r => PendingRestore = r);
+        ConfirmRestoreCommand = new RelayCommand(() => _ = ConfirmRestoreAsync(), () => PendingRestore is not null);
+        CancelRestoreCommand = new RelayCommand(() => PendingRestore = null);
         StartScanCommand = new RelayCommand(_startScan);
         RefreshCommand = new RelayCommand(Refresh);
         _localization.PropertyChanged += OnLocalizationChanged;
@@ -40,6 +63,7 @@ public sealed class HomeViewModel : ObservableObject
         _health = _source.CaptureHealth();
         _lastSession = _source.LastApplySession();
         OnPropertyChanged(string.Empty);
+        InsightsTask = Task.WhenAll(LoadWin10Async(false), LoadDiskAsync());
     }
 
     // ---- 상태 요약 카드 ----

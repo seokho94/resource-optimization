@@ -217,6 +217,165 @@
   <data name="History_State_RolledBack" xml:space="preserve"><value>Rolled back</value></data>
   <data name="History_State_NeedsAttention" xml:space="preserve"><value>Needs attention</value></data>
   <data name="History_State_Failed" xml:space="preserve"><value>Failed</value></data>
+  <data name="Nav_LargeFiles" xml:space="preserve"><value>Large files</value></data>
+  <data name="LF_Group_Video" xml:space="preserve"><value>Video</value></data>
+  <data name="LF_Group_Audio" xml:space="preserve"><value>Audio</value></data>
+  <data name="LF_Group_Image" xml:space="preserve"><value>Photos</value></data>
+  <data name="LF_Group_Archive" xml:space="preserve"><value>Archives</value></data>
+  <data name="LF_Group_DiskImage" xml:space="preserve"><value>Installers</value></data>
+  <data name="LF_Group_Document" xml:space="preserve"><value>Documents</value></data>
+  <data name="LF_Group_Other" xml:space="preserve"><value>Other</value></data>
+  <data name="LF_CloudOnly" xml:space="preserve"><value>Online-only (excluded)</value></data>
+  <data name="LF_Protected" xml:space="preserve"><value>Protected by Windows, so it can't be added</value></data>
+  <data name="LF_LastUsed_Any" xml:space="preserve"><value>Any</value></data>
+  <data name="LF_LastUsed_30" xml:space="preserve"><value>Not used for 30+ days</value></data>
+  <data name="LF_LastUsed_90" xml:space="preserve"><value>Not used for 90+ days</value></data>
+  <data name="LF_LastUsed_365" xml:space="preserve"><value>Not used for 1+ year</value></data>
+  <data name="LF_Progress" xml:space="preserve"><value>{0} folders checked</value></data>
+  <data name="LF_NotScanned" xml:space="preserve"><value>Choose Scan to find large files. Your files are not changed.</value></data>
+  <data name="LF_Empty" xml:space="preserve"><value>No files larger than {0}. Try a smaller minimum size.</value></data>
+  <data name="LF_Summary" xml:space="preserve"><value>{1} files of {0} or more · {2} total</value></data>
+  <data name="LF_Unshown" xml:space="preserve"><value>Space not shown: {0}</value></data>
+  <data name="LF_UnshownDetail" xml:space="preserve"><value>{0} folders couldn't be opened, {1} online-only files (not stored on this PC), and system folders ({2}) are counted by size only.</value></data>
+  <data name="LF_UnshownMore" xml:space="preserve"><value>Details</value></data>
+  <data name="LF_HideTreemap" xml:space="preserve"><value>Hide treemap</value></data>
+  <data name="LF_ShowTreemap" xml:space="preserve"><value>Show treemap</value></data>
+  <data name="LF_OwnFiles" xml:space="preserve"><value>(files in this folder)</value></data>
+  <data name="LF_OtherTiles" xml:space="preserve"><value>{0} others</value></data>
+  <data name="LF_NoFolders" xml:space="preserve"><value>No subfolders.</value></data>
+  <data name="LF_TopFolders" xml:space="preserve"><value>Top 5 folders: {0}</value></data>
+  <data name="LF_QueueSummary" xml:space="preserve"><value>Cleanup list: {0} items · {1}</value></data>
+  <data name="LF_NothingDeleted" xml:space="preserve"><value>Nothing has been deleted yet. Running this moves the files to the Recycle Bin.</value></data>
+  <data name="LF_RecycleButton" xml:space="preserve"><value>Move {0} to Recycle Bin</value></data>
+  <data name="LF_RecycleDisabled" xml:space="preserve"><value>A file on a drive that doesn't use the Recycle Bin is in the list, so it can't be moved. Remove that file.</value></data>
+  <data name="LF_Moved" xml:space="preserve"><value>Moved to the Recycle Bin this time: {0} files · {1}</value></data>
+  <data name="LF_AfterMoveNotice" xml:space="preserve"><value>Disk space won't increase until you empty the Recycle Bin.</value></data>
+  <data name="LF_Cancelled" xml:space="preserve"><value>Scan stopped. Showing what was found so far.</value></data>
+  <data name="LF_ScanFailed" xml:space="preserve"><value>Couldn't scan. Check the target folder.</value></data>
+  <data name="LF_MoveFailed" xml:space="preserve"><value>{0} files couldn't be moved (changed, missing, or the Recycle Bin isn't available). They stay in the cleanup list.</value></data>
+  <data name="LF_Restored" xml:space="preserve"><value>{0} files were put back in their original location.</value></data>
+  <data name="LF_Scan" xml:space="preserve"><value>Scan</value></data>
+  <data name="LF_Cancel" xml:space="preserve"><value>Stop</value></data>
+  <data name="LF_Target" xml:space="preserve"><value>Target folder</value></data>
+  <data name="LF_MinSize" xml:space="preserve"><value>Minimum size</value></data>
+  <data name="LF_LastUsed" xml:space="preserve"><value>Last used</value></data>
+  <data name="LF_TypeFilter" xml:space="preserve"><value>Type filter</value></data>
+  <data name="LF_ClearFilter" xml:space="preserve"><value>Show all types</value></data>
+  <data name="LF_Col_Select" xml:space="preserve"><value>Add</value></data>
+  <data name="LF_Col_Name" xml:space="preserve"><value>Name</value></data>
+  <data name="LF_Col_Path" xml:space="preserve"><value>Path</value></data>
+  <data name="LF_Col_Size" xml:space="preserve"><value>Size</value></data>
+  <data name="LF_Col_Modified" xml:space="preserve"><value>Modified</value></data>
+  <data name="LF_Col_Type" xml:space="preserve"><value>Type</value></data>
+  <data name="LF_Table" xml:space="preserve"><value>Large files table</value></data>
+  <data name="LF_Treemap" xml:space="preserve"><value>Folder size treemap</value></data>
+  <data name="LF_Breadcrumb" xml:space="preserve"><value>Current folder path</value></data>
+  <data name="LF_Legend" xml:space="preserve"><value>Type legend and filter</value></data>
+  <data name="LF_Queue" xml:space="preserve"><value>Cleanup list</value></data>
+  <data name="LF_Remove" xml:space="preserve"><value>Remove</value></data>
+  <data name="LF_OpenInExplorer" xml:space="preserve"><value>Open in File Explorer</value></data>
+  <data name="LF_Undo" xml:space="preserve"><value>Undo last move</value></data>
+  <data name="LF_OpenRecycleBin" xml:space="preserve"><value>Open Recycle Bin</value></data>
+  <data name="LF_Tile" xml:space="preserve"><value>Treemap folder</value></data>
+  <data name="LF_TileSelect" xml:space="preserve"><value>Select</value></data>
+  <data name="LF_TileOpen" xml:space="preserve"><value>Open</value></data>
+  <data name="Nav_Performance" xml:space="preserve"><value>Performance settings</value></data>
+  <data name="Perf_DiskHeading" xml:space="preserve"><value>Disk optimization</value></data>
+  <data name="Perf_DiskNote" xml:space="preserve"><value>Only the built-in Windows optimization is used. SSDs get TRIM and HDDs use the standard Windows method; this app has no defragmenter of its own.</value></data>
+  <data name="Perf_BatteryWarning" xml:space="preserve"><value>Running on battery. Optimization takes time and power, so plugging in first is recommended.</value></data>
+  <data name="Perf_ColDrive" xml:space="preserve"><value>Drive</value></data>
+  <data name="Perf_ColMedia" xml:space="preserve"><value>Media</value></data>
+  <data name="Perf_ColLast" xml:space="preserve"><value>Last optimized</value></data>
+  <data name="Perf_ColSchedule" xml:space="preserve"><value>Schedule</value></data>
+  <data name="Perf_ColStatus" xml:space="preserve"><value>Status</value></data>
+  <data name="Perf_MediaSsd" xml:space="preserve"><value>SSD · Optimize (TRIM)</value></data>
+  <data name="Perf_MediaHdd" xml:space="preserve"><value>HDD</value></data>
+  <data name="Perf_Unknown" xml:space="preserve"><value>Unknown</value></data>
+  <data name="Perf_Today" xml:space="preserve"><value>Today</value></data>
+  <data name="Perf_DaysAgo" xml:space="preserve"><value>{0} days ago</value></data>
+  <data name="Perf_ScheduleOn" xml:space="preserve"><value>On</value></data>
+  <data name="Perf_ScheduleOff" xml:space="preserve"><value>Off</value></data>
+  <data name="Perf_ScheduleNone" xml:space="preserve"><value>Not found</value></data>
+  <data name="Perf_ScheduleOffReason" xml:space="preserve"><value>schedule off</value></data>
+  <data name="Perf_NotApplicable" xml:space="preserve"><value>Not applicable</value></data>
+  <data name="Perf_CheckRecommended" xml:space="preserve"><value>Worth checking</value></data>
+  <data name="Perf_ScheduleOffNote" xml:space="preserve"><value>Scheduled optimization is off for {0}</value></data>
+  <data name="Perf_EnableSchedule" xml:space="preserve"><value>Turn on scheduled optimization</value></data>
+  <data name="Perf_OptimizeNow" xml:space="preserve"><value>Optimize now</value></data>
+  <data name="Perf_OtherHeading" xml:space="preserve"><value>Power, visual effects and games</value></data>
+  <data name="Perf_PowerTitle" xml:space="preserve"><value>Power mode</value></data>
+  <data name="Perf_PowerNote" xml:space="preserve"><value>Choose one of the three built-in Windows levels. The change is recorded in History and can be undone.</value></data>
+  <data name="Perf_PowerSaver" xml:space="preserve"><value>Best power efficiency</value></data>
+  <data name="Perf_PowerBalanced" xml:space="preserve"><value>Balanced</value></data>
+  <data name="Perf_PowerHigh" xml:space="preserve"><value>Best performance</value></data>
+  <data name="Perf_PowerModernNote" xml:space="preserve"><value>This PC uses Modern Standby, so only the three Windows power modes are changed.</value></data>
+  <data name="Perf_PowerFallback" xml:space="preserve"><value>The app could not change the power mode on this PC. Please use Windows Settings &gt; System &gt; Power (ms-settings:powersleep).</value></data>
+  <data name="Perf_VendorInfo" xml:space="preserve"><value>A manufacturer power app may change this setting again.</value></data>
+  <data name="Perf_VisualTitle" xml:space="preserve"><value>Visual effects</value></data>
+  <data name="Perf_PresetDefault" xml:space="preserve"><value>Default</value></data>
+  <data name="Perf_PresetBalanced" xml:space="preserve"><value>Balanced</value></data>
+  <data name="Perf_PresetPerformance" xml:space="preserve"><value>Performance first</value></data>
+  <data name="Perf_PresetDefaultNote" xml:space="preserve"><value>The Windows default. All effects are on.</value></data>
+  <data name="Perf_PresetBalancedNote" xml:space="preserve"><value>Turns off animations and transparency.</value></data>
+  <data name="Perf_PresetPerformanceNote" xml:space="preserve"><value>Turns off animations, transparency, shadows and full-window dragging.</value></data>
+  <data name="Perf_PresetCustomNote" xml:space="preserve"><value>Differs from every preset; changed by hand.</value></data>
+  <data name="Perf_Revert" xml:space="preserve"><value>Revert</value></data>
+  <data name="Perf_ShowDisabled" xml:space="preserve"><value>Show what is turned off</value></data>
+  <data name="Perf_RemoteNote" xml:space="preserve"><value>In a remote desktop session some effects are already off, so values may look different.</value></data>
+  <data name="Perf_Effect_clientAreaAnimation" xml:space="preserve"><value>In-window animations</value></data>
+  <data name="Perf_Effect_animation" xml:space="preserve"><value>Minimize/maximize animations</value></data>
+  <data name="Perf_Effect_dropShadow" xml:space="preserve"><value>Window shadows</value></data>
+  <data name="Perf_Effect_dragFullWindows" xml:space="preserve"><value>Show window contents while dragging</value></data>
+  <data name="Perf_Effect_uiEffects" xml:space="preserve"><value>Menu and tooltip effects</value></data>
+  <data name="Perf_Effect_transparency" xml:space="preserve"><value>Transparency effects</value></data>
+  <data name="Perf_GameTitle" xml:space="preserve"><value>Game Mode</value></data>
+  <data name="Perf_GameToggle" xml:space="preserve"><value>Use Game Mode</value></data>
+  <data name="Perf_GameNote" xml:space="preserve"><value>It is on by default on most PCs.</value></data>
+  <data name="Perf_Applied" xml:space="preserve"><value>Changed. You can undo it from History.</value></data>
+  <data name="Perf_NothingToChange" xml:space="preserve"><value>Nothing to change.</value></data>
+  <data name="Perf_Failed" xml:space="preserve"><value>Could not make the change. Please try again.</value></data>
+  <data name="Perf_LoadFailed" xml:space="preserve"><value>Could not read the performance settings.</value></data>
+  <data name="Perf_ElevationDeclined" xml:space="preserve"><value>The administrator request was cancelled, so nothing was changed.</value></data>
+  <data name="Perf_Reverted" xml:space="preserve"><value>Visual effects were reverted.</value></data>
+  <data name="Perf_RevertFailed" xml:space="preserve"><value>Some visual effects could not be reverted.</value></data>
+  <data name="Home_FetchFailed" xml:space="preserve"><value>Could not get this information</value></data>
+  <data name="Home_Win10Title" xml:space="preserve"><value>Windows 10 check</value></data>
+  <data name="Home_Win10SupportSupported" xml:space="preserve"><value>Windows 10 support ends on {0}. It helps to check ahead whether this PC can move to Windows 11.</value></data>
+  <data name="Home_Win10SupportEsu" xml:space="preserve"><value>Standard Windows 10 support ended on {0}. Consumer Extended Security Updates (ESU) are available until {1}. Check whether this PC can move to Windows 11.</value></data>
+  <data name="Home_Win10SupportEnded" xml:space="preserve"><value>Standard Windows 10 support ended on {0}, and Consumer Extended Security Updates (ESU) ended on {1}. To keep receiving security updates, moving to Windows 11 is recommended.</value></data>
+  <data name="Home_Req_tpm" xml:space="preserve"><value>TPM 2.0</value></data>
+  <data name="Home_Req_secureBoot" xml:space="preserve"><value>Secure Boot</value></data>
+  <data name="Home_Req_uefi" xml:space="preserve"><value>UEFI firmware</value></data>
+  <data name="Home_Req_cpu" xml:space="preserve"><value>Supported CPU</value></data>
+  <data name="Home_Req_ram" xml:space="preserve"><value>Memory</value></data>
+  <data name="Home_Req_storage" xml:space="preserve"><value>Storage</value></data>
+  <data name="Home_VerdictMet" xml:space="preserve"><value>Met</value></data>
+  <data name="Home_VerdictNotMet" xml:space="preserve"><value>Not met</value></data>
+  <data name="Home_VerdictUnknown" xml:space="preserve"><value>Unknown</value></data>
+  <data name="Home_BiosGuide" xml:space="preserve"><value>View BIOS setup guide</value></data>
+  <data name="Home_CheckTpmElevated" xml:space="preserve"><value>Check as administrator</value></data>
+  <data name="Home_Win10Managed" xml:space="preserve"><value>Your organization manages updates</value></data>
+  <data name="Home_RiskyTitle" xml:space="preserve"><value>Settings that can be turned back on</value></data>
+  <data name="Home_Risky_wuauserv" xml:space="preserve"><value>Windows Update service is turned off</value></data>
+  <data name="Home_Risky_antiSpyware" xml:space="preserve"><value>Microsoft Defender is turned off by policy</value></data>
+  <data name="Home_Risky_realtime" xml:space="preserve"><value>Microsoft Defender real-time protection is turned off by policy</value></data>
+  <data name="Home_RiskyRestore" xml:space="preserve"><value>Restore</value></data>
+  <data name="Home_RiskyConfirm" xml:space="preserve"><value>This turns the following setting back on: {0}. Continue?</value></data>
+  <data name="Home_RiskyRollbackWarning" xml:space="preserve"><value>If you undo this later, it returns the security setting to the turned-off state.</value></data>
+  <data name="Home_RiskyConfirmYes" xml:space="preserve"><value>Confirm</value></data>
+  <data name="Home_RiskyCancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Home_RiskyDone" xml:space="preserve"><value>Turned back on.</value></data>
+  <data name="Home_RiskyFailed" xml:space="preserve"><value>Could not restore the setting.</value></data>
+  <data name="Home_DiskTileTitle" xml:space="preserve"><value>Disk health</value></data>
+  <data name="Home_DiskMediaLabel" xml:space="preserve"><value>Type</value></data>
+  <data name="Home_DiskLastOptLabel" xml:space="preserve"><value>Last optimized</value></data>
+  <data name="Home_DiskTrimLabel" xml:space="preserve"><value>TRIM</value></data>
+  <data name="Home_DiskTrimOn" xml:space="preserve"><value>On</value></data>
+  <data name="Home_DiskTrimOff" xml:space="preserve"><value>Off</value></data>
+  <data name="Home_DiskToday" xml:space="preserve"><value>Today</value></data>
+  <data name="Home_DiskDaysAgo" xml:space="preserve"><value>{0} days ago</value></data>
+  <data name="Home_DiskOk" xml:space="preserve"><value>OK</value></data>
+  <data name="Home_DiskActionNeeded" xml:space="preserve"><value>Action needed</value></data>
   <data name="Nav_Schedule" xml:space="preserve"><value>Scheduled cleanup</value></data>
   <data name="Schedule_Title" xml:space="preserve"><value>Scheduled cleanup</value></data>
   <data name="Schedule_Pro" xml:space="preserve"><value>Pro</value></data>

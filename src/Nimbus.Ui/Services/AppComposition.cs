@@ -8,6 +8,7 @@ using Nimbus.Engine.Registry;
 using Nimbus.Engine.Safety;
 using Nimbus.Modules.Cleanup;
 using Nimbus.Modules.Privacy;
+using Nimbus.Platform.Windows.Files;
 using Nimbus.Platform.Windows.Hosting;
 using Nimbus.Platform.Windows.Info;
 using Nimbus.Platform.Windows.Registry;
@@ -32,8 +33,14 @@ public sealed record AppServices(
     IStartupAppsService StartupApps,
     IScheduledTasksService ScheduledTasks,
     DescriptionMatcher Descriptions,
-    IScheduleService Schedule)
+    IScheduleService Schedule,
+    ILargeFilesService? LargeFiles = null)
 {
+    /// <summary>홈 F-17 카드·디스크 타일 원본과 위험 설정 복구 실행기. 구성하지 않으면 빈 구현이다.</summary>
+    public IHomeInsightSource HomeInsights { get; init; } = new EmptyHomeInsightSource();
+
+    public IRiskySettingRestorer RiskyRestorer { get; init; } = new NoRiskySettingRestorer();
+
     /// <summary>S-08 화면 모델. 시작 프로그램·예약 작업 서비스와 설명 DB를 구성에서 가져온다.</summary>
     public StartupAppsViewModel CreateStartupAppsViewModel(LocalizationService localization) =>
         new(localization, StartupApps, ScheduledTasks, Descriptions);
@@ -49,6 +56,7 @@ public sealed record AppCompositionInputs(
     IClock Clock,
     DefinitionBootstrapResult Definitions,
     IHistoryService History,
+    ILargeFilesService? LargeFiles = null,
     Func<IModuleOrchestrator, IScheduleService>? ScheduleFactory = null);
 
 /// <summary>정의 파일 적용 결과. 실패한 항목은 내장 기본값을 쓴다.</summary>
@@ -66,7 +74,9 @@ public static class AppComposition
         ModuleRegistry.Create(HostKind.Ui,
             Nimbus.Engine.Generated.Nimbus_Modules_StartupModuleCatalog.Registrations,
             Nimbus.Engine.Generated.Nimbus_Modules_CleanupModuleCatalog.Registrations,
-            Nimbus.Engine.Generated.Nimbus_Modules_PrivacyModuleCatalog.Registrations);
+            Nimbus.Engine.Generated.Nimbus_Modules_PrivacyModuleCatalog.Registrations,
+            Nimbus.Engine.Generated.Nimbus_Modules_PerformanceModuleCatalog.Registrations,
+            Nimbus.Engine.Generated.Nimbus_Modules_HealthModuleCatalog.Registrations);
 
     /// <summary>실제 플랫폼 객체로 구성한다. 관리되는 PC 판정(P-6)을 미리보기 컨텍스트에 넣고 정의 파일을 검증해 적용한다.</summary>
     public static AppServices CreateDefault(IpcElevatedBatchChannel channel, Version appVersion, ILicenseProvider? license = null)
@@ -86,6 +96,7 @@ public static class AppComposition
             clock,
             definitions,
             HistoryComposition.Create(channel),
+            new LargeFilesService(new WindowsLargeFileSystem(), new WindowsRecycleBin(), clock),
             orchestrator => CreateScheduleService(channel, orchestrator, license ?? new LocalLicenseProvider())));
     }
 
@@ -101,7 +112,12 @@ public static class AppComposition
             new OrchestratorStartupAppsService(orchestrator, Undo),
             new OrchestratorScheduledTasksService(orchestrator, Undo),
             new DescriptionMatcher(inputs.Definitions.Descriptions ?? DescriptionsLoader.BuiltinFile),
-            inputs.ScheduleFactory?.Invoke(orchestrator) ?? new EmptyScheduleService());
+            inputs.ScheduleFactory?.Invoke(orchestrator) ?? new EmptyScheduleService(),
+            inputs.LargeFiles)
+        {
+            HomeInsights = new HomeInsightSource(inputs.ScanContext),
+            RiskyRestorer = new OrchestratorRiskySettingRestorer(orchestrator),
+        };
     }
 
     /// <summary>S-12: 작업 스케줄러·상태 파일·라이선스를 묶는다. 시스템 범위 항목이 있는 저장만 상승 작업자로 보낸다.</summary>

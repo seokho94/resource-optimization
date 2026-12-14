@@ -155,6 +155,102 @@
                 </StackPanel>
               </Border>
 
+              <!-- 디스크 상태 타일: 수집이 실패하면 이 타일만 '정보를 가져오지 못함' -->
+              <Border Padding="16" Margin="0,0,0,12" BorderThickness="1"
+                      BorderBrush="{DynamicResource {x:Static SystemColors.ControlDarkBrushKey}}"
+                      AutomationProperties.Name="{Binding [Home_DiskTileTitle], Source={x:Static loc:LocalizationService.Instance}}">
+                <StackPanel>
+                  <TextBlock FontSize="18" FontWeight="SemiBold"
+                             Text="{Binding [Home_DiskTileTitle], Source={x:Static loc:LocalizationService.Instance}}" />
+                  <TextBlock Margin="0,8,0,0" FontSize="16" Text="{Binding FetchFailedText}"
+                             Visibility="{Binding IsDiskFailed, Converter={StaticResource BoolToVisibility}}" />
+                  <StackPanel Visibility="{Binding HasDiskTile, Converter={StaticResource BoolToVisibility}}">
+                    <TextBlock Margin="0,8,0,0" FontSize="14"
+                               Text="{Binding [Home_DiskMediaLabel], Source={x:Static loc:LocalizationService.Instance}}" />
+                    <TextBlock FontSize="16" Text="{Binding DiskMediaText}" />
+                    <TextBlock Margin="0,8,0,0" FontSize="14"
+                               Text="{Binding [Home_DiskLastOptLabel], Source={x:Static loc:LocalizationService.Instance}}" />
+                    <TextBlock FontSize="16" Text="{Binding DiskLastOptimizedText}" />
+                    <TextBlock Margin="0,8,0,0" FontSize="14"
+                               Text="{Binding [Home_DiskTrimLabel], Source={x:Static loc:LocalizationService.Instance}}" />
+                    <TextBlock FontSize="16" Text="{Binding DiskTrimText}" />
+                    <TextBlock Margin="0,8,0,0" FontSize="16" Text="{Binding DiskStatusText}" />
+                    <Button Margin="0,8,0,0" HorizontalAlignment="Left" MinWidth="96" Command="{Binding OpenPerformanceCommand}"
+                            Visibility="{Binding DiskNeedsAction, Converter={StaticResource BoolToVisibility}}"
+                            Content="{Binding [Home_DiskActionNeeded], Source={x:Static loc:LocalizationService.Instance}}" />
+                  </StackPanel>
+                </StackPanel>
+              </Border>
+
+              <!-- F-17 Windows 10 점검 카드: Windows 10에서만 보인다 -->
+              <Border Padding="16" Margin="0,0,0,12" BorderThickness="1"
+                      BorderBrush="{DynamicResource {x:Static SystemColors.ControlDarkBrushKey}}"
+                      Visibility="{Binding IsWin10CardVisible, Converter={StaticResource BoolToVisibility}}"
+                      AutomationProperties.Name="{Binding [Home_Win10Title], Source={x:Static loc:LocalizationService.Instance}}">
+                <StackPanel>
+                  <TextBlock FontSize="18" FontWeight="SemiBold"
+                             Text="{Binding [Home_Win10Title], Source={x:Static loc:LocalizationService.Instance}}" />
+                  <TextBlock Margin="0,8,0,0" FontSize="16" Text="{Binding FetchFailedText}"
+                             Visibility="{Binding IsWin10Failed, Converter={StaticResource BoolToVisibility}}" />
+                  <StackPanel Visibility="{Binding IsWin10Ready, Converter={StaticResource BoolToVisibility}}">
+                    <TextBlock Margin="0,8,0,0" FontSize="16" TextWrapping="Wrap" Text="{Binding SupportText}" />
+                    <TextBlock Margin="0,8,0,0" FontSize="16" TextWrapping="Wrap" Text="{Binding ManagedText}"
+                               Visibility="{Binding IsManaged, Converter={StaticResource BoolToVisibility}}" />
+                    <ItemsControl Margin="0,8,0,0" ItemsSource="{Binding Requirements}">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                          <StackPanel Margin="0,0,0,6">
+                            <StackPanel Orientation="Horizontal">
+                              <TextBlock FontSize="16" Text="{Binding Name}" />
+                              <TextBlock Margin="12,0,0,0" FontSize="16" FontWeight="SemiBold" Text="{Binding VerdictText}" />
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal"
+                                        Visibility="{Binding ShowBiosGuide, Converter={StaticResource BoolToVisibility}}">
+                              <Button Margin="0,2,8,0" Padding="8,2"
+                                      Command="{Binding DataContext.OpenGuideCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                      Content="{Binding [Home_BiosGuide], Source={x:Static loc:LocalizationService.Instance}}" />
+                              <Button Margin="0,2,0,0" Padding="8,2"
+                                      Command="{Binding DataContext.CheckTpmElevatedCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                      Visibility="{Binding ShowElevatedCheck, Converter={StaticResource BoolToVisibility}}"
+                                      Content="{Binding [Home_CheckTpmElevated], Source={x:Static loc:LocalizationService.Instance}}" />
+                            </StackPanel>
+                          </StackPanel>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <StackPanel Margin="0,8,0,0" Visibility="{Binding HasRiskySettings, Converter={StaticResource BoolToVisibility}}">
+                      <TextBlock FontSize="16" FontWeight="SemiBold"
+                                 Text="{Binding [Home_RiskyTitle], Source={x:Static loc:LocalizationService.Instance}}" />
+                      <ItemsControl ItemsSource="{Binding RiskySettings}">
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate>
+                            <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                              <TextBlock VerticalAlignment="Center" FontSize="16" Text="{Binding Name}" />
+                              <Button Margin="12,0,0,0" Padding="8,2"
+                                      Command="{Binding DataContext.RequestRestoreCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                      CommandParameter="{Binding}"
+                                      Content="{Binding [Home_RiskyRestore], Source={x:Static loc:LocalizationService.Instance}}" />
+                            </StackPanel>
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                    </StackPanel>
+                    <StackPanel Margin="0,8,0,0" Visibility="{Binding HasPendingRestore, Converter={StaticResource BoolToVisibility}}">
+                      <TextBlock FontSize="16" TextWrapping="Wrap" Text="{Binding RestoreConfirmText}" />
+                      <TextBlock FontSize="14" TextWrapping="Wrap" Text="{Binding RollbackWarningText}" />
+                      <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                        <Button MinWidth="96" Margin="0,0,8,0" Command="{Binding ConfirmRestoreCommand}"
+                                Content="{Binding [Home_RiskyConfirmYes], Source={x:Static loc:LocalizationService.Instance}}" />
+                        <Button MinWidth="96" Command="{Binding CancelRestoreCommand}"
+                                Content="{Binding [Home_RiskyCancel], Source={x:Static loc:LocalizationService.Instance}}" />
+                      </StackPanel>
+                    </StackPanel>
+                    <TextBlock Margin="0,8,0,0" FontSize="16" Text="{Binding RestoreResultText}"
+                               Visibility="{Binding HasRestoreResult, Converter={StaticResource BoolToVisibility}}" />
+                  </StackPanel>
+                </StackPanel>
+              </Border>
+
               <Border Padding="16" Margin="0,0,0,12" BorderThickness="1"
                       BorderBrush="{DynamicResource {x:Static SystemColors.ControlDarkBrushKey}}"
                       AutomationProperties.Name="{Binding StabilityTitle}">
@@ -464,6 +560,376 @@
                   </DataTemplate>
                 </ItemsControl.ItemTemplate>
               </ItemsControl>
+            </StackPanel>
+          </ScrollViewer>
+
+          <!-- S-15 대용량 파일 탐색: 표(주)·트리맵(보조)·담기→검토→휴지통. 영구 삭제 버튼은 없다. -->
+          <Grid x:Name="LargeFilesRoot" DataContext="{Binding LargeFiles}"
+                Visibility="{Binding DataContext.IsLargeFilesPage, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolToVisibility}}">
+            <Grid.Resources>
+              <DataTemplate x:Key="LfSortHeader">
+                <Button Padding="4,0" Content="{Binding}"
+                        Command="{Binding DataContext.SortCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                        CommandParameter="{Binding Column.SortMemberPath, RelativeSource={RelativeSource AncestorType=DataGridColumnHeader}}" />
+              </DataTemplate>
+            </Grid.Resources>
+            <Grid.RowDefinitions>
+              <RowDefinition Height="Auto" />
+              <RowDefinition Height="*" />
+              <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <StackPanel Grid.Row="0">
+              <TextBlock FontSize="16" TextWrapping="Wrap" Text="{Binding SummaryText}" />
+              <WrapPanel Margin="0,8,0,0">
+                <TextBlock VerticalAlignment="Center" Margin="0,0,8,0" FontSize="14"
+                           Text="{Binding [LF_Target], Source={x:Static loc:LocalizationService.Instance}}" />
+                <TextBox MinWidth="260" Margin="0,0,12,0" Text="{Binding TargetPath, UpdateSourceTrigger=PropertyChanged}"
+                         AutomationProperties.Name="{Binding [LF_Target], Source={x:Static loc:LocalizationService.Instance}}" />
+                <TextBlock VerticalAlignment="Center" Margin="0,0,8,0" FontSize="14"
+                           Text="{Binding [LF_MinSize], Source={x:Static loc:LocalizationService.Instance}}" />
+                <ComboBox MinWidth="96" Margin="0,0,12,0" ItemsSource="{Binding MinSizeOptions}" DisplayMemberPath="Text"
+                          SelectedItem="{Binding SelectedMinSize}"
+                          AutomationProperties.Name="{Binding [LF_MinSize], Source={x:Static loc:LocalizationService.Instance}}" />
+                <TextBlock VerticalAlignment="Center" Margin="0,0,8,0" FontSize="14"
+                           Text="{Binding [LF_LastUsed], Source={x:Static loc:LocalizationService.Instance}}" />
+                <ComboBox MinWidth="140" Margin="0,0,12,0" ItemsSource="{Binding LastUsedOptions}" DisplayMemberPath="DisplayName"
+                          SelectedItem="{Binding SelectedLastUsed}"
+                          AutomationProperties.Name="{Binding [LF_LastUsed], Source={x:Static loc:LocalizationService.Instance}}" />
+                <Button MinWidth="80" Command="{Binding ScanCommand}"
+                        Content="{Binding [LF_Scan], Source={x:Static loc:LocalizationService.Instance}}" />
+                <Button Margin="8,0,0,0" MinWidth="80" Command="{Binding CancelCommand}"
+                        Content="{Binding [LF_Cancel], Source={x:Static loc:LocalizationService.Instance}}" />
+                <Button Margin="8,0,0,0" Command="{Binding ToggleTreemapCommand}"
+                        Content="{Binding TreemapToggleText}" />
+              </WrapPanel>
+              <StackPanel Orientation="Horizontal" Margin="0,8,0,0"
+                          Visibility="{Binding IsScanning, Converter={StaticResource BoolToVisibility}}">
+                <ProgressBar Width="160" Height="8" IsIndeterminate="True"
+                             AutomationProperties.Name="{Binding ProgressText, Mode=OneWay}" />
+                <TextBlock Margin="8,0,0,0" FontSize="14" Text="{Binding ProgressText}" />
+              </StackPanel>
+              <TextBlock Margin="0,8,0,0" FontSize="14" TextWrapping="Wrap" Text="{Binding MessageText}" />
+              <WrapPanel Margin="0,8,0,0">
+                <TextBlock VerticalAlignment="Center" Margin="0,0,8,0" FontSize="14"
+                           Text="{Binding [LF_TypeFilter], Source={x:Static loc:LocalizationService.Instance}}" />
+                <ItemsControl ItemsSource="{Binding Legend}" AutomationProperties.Name="{Binding [LF_Legend], Source={x:Static loc:LocalizationService.Instance}}">
+                  <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                      <WrapPanel />
+                    </ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                      <Button Margin="0,0,6,0" Padding="10,2" Command="{Binding ToggleCommand}" Content="{Binding Text}"
+                              Background="{Binding Color}" BorderBrush="Black" Foreground="Black"
+                              AutomationProperties.Name="{Binding Text}">
+                        <Button.Style>
+                          <Style TargetType="Button">
+                            <Setter Property="BorderThickness" Value="1" />
+                            <Style.Triggers>
+                              <DataTrigger Binding="{Binding IsActive}" Value="True">
+                                <Setter Property="BorderThickness" Value="3" />
+                                <Setter Property="FontWeight" Value="Bold" />
+                              </DataTrigger>
+                            </Style.Triggers>
+                          </Style>
+                        </Button.Style>
+                      </Button>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <Button Margin="6,0,0,0" Command="{Binding ClearFilterCommand}"
+                        Content="{Binding [LF_ClearFilter], Source={x:Static loc:LocalizationService.Instance}}" />
+              </WrapPanel>
+            </StackPanel>
+
+            <Grid Grid.Row="1" Margin="0,8,0,0">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+              </Grid.ColumnDefinitions>
+
+              <!-- 표(주): 키보드·스크린 리더로 모든 작업이 가능하다 -->
+              <DataGrid Grid.Column="0" ItemsSource="{Binding Rows}" SelectedItem="{Binding SelectedRow}"
+                        AutoGenerateColumns="False" IsReadOnly="True" CanUserSortColumns="False" CanUserAddRows="False"
+                        SelectionMode="Single" HeadersVisibility="Column" GridLinesVisibility="Horizontal"
+                        AutomationProperties.Name="{Binding [LF_Table], Source={x:Static loc:LocalizationService.Instance}}">
+                <DataGrid.Columns>
+                  <DataGridTemplateColumn Width="Auto" Header="{Binding [LF_Col_Select], Source={x:Static loc:LocalizationService.Instance}}">
+                    <DataGridTemplateColumn.CellTemplate>
+                      <DataTemplate>
+                        <CheckBox HorizontalAlignment="Center" IsChecked="{Binding IsQueued, UpdateSourceTrigger=PropertyChanged}"
+                                  IsEnabled="{Binding CanQueue, Mode=OneWay}" AutomationProperties.Name="{Binding Name, Mode=OneWay}" />
+                      </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                  </DataGridTemplateColumn>
+                  <DataGridTemplateColumn Width="200" SortMemberPath="Name" HeaderTemplate="{StaticResource LfSortHeader}"
+                                              Header="{Binding [LF_Col_Name], Source={x:Static loc:LocalizationService.Instance}}">
+                    <DataGridTemplateColumn.CellTemplate>
+                      <DataTemplate>
+                        <StackPanel>
+                          <TextBlock Text="{Binding Name, Mode=OneWay}" TextTrimming="CharacterEllipsis" />
+                          <TextBlock FontSize="12" Text="{Binding StatusText, Mode=OneWay}" TextWrapping="Wrap"
+                                     Visibility="{Binding HasStatus, Mode=OneWay, Converter={StaticResource BoolToVisibility}}" />
+                        </StackPanel>
+                      </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                  </DataGridTemplateColumn>
+                  <DataGridTemplateColumn Width="180" SortMemberPath="Path" HeaderTemplate="{StaticResource LfSortHeader}"
+                                              Header="{Binding [LF_Col_Path], Source={x:Static loc:LocalizationService.Instance}}">
+                    <DataGridTemplateColumn.CellTemplate>
+                      <DataTemplate>
+                        <TextBlock Text="{Binding Path, Mode=OneWay}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Path, Mode=OneWay}" />
+                      </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                  </DataGridTemplateColumn>
+                  <DataGridTemplateColumn Width="150" SortMemberPath="Size" HeaderTemplate="{StaticResource LfSortHeader}"
+                                              Header="{Binding [LF_Col_Size], Source={x:Static loc:LocalizationService.Instance}}">
+                    <DataGridTemplateColumn.CellTemplate>
+                      <DataTemplate>
+                        <Grid>
+                          <ProgressBar Minimum="0" Maximum="1" Value="{Binding Ratio, Mode=OneWay}" Opacity="0.35" BorderThickness="0"
+                                       Background="Transparent" IsTabStop="False" />
+                          <TextBlock Margin="4,0" Text="{Binding SizeText, Mode=OneWay}" />
+                        </Grid>
+                      </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                  </DataGridTemplateColumn>
+                  <DataGridTemplateColumn Width="90" SortMemberPath="Modified" HeaderTemplate="{StaticResource LfSortHeader}"
+                                              Header="{Binding [LF_Col_Modified], Source={x:Static loc:LocalizationService.Instance}}">
+                    <DataGridTemplateColumn.CellTemplate>
+                      <DataTemplate>
+                        <TextBlock Text="{Binding ModifiedText, Mode=OneWay}" />
+                      </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                  </DataGridTemplateColumn>
+                  <DataGridTemplateColumn Width="90" SortMemberPath="Type" HeaderTemplate="{StaticResource LfSortHeader}"
+                                              Header="{Binding [LF_Col_Type], Source={x:Static loc:LocalizationService.Instance}}">
+                    <DataGridTemplateColumn.CellTemplate>
+                      <DataTemplate>
+                        <TextBlock Text="{Binding GroupText, Mode=OneWay}" />
+                      </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                  </DataGridTemplateColumn>
+                </DataGrid.Columns>
+              </DataGrid>
+
+              <!-- 트리맵(보조): 마우스 보조 수단이며 같은 정보를 표와 '큰 폴더 상위 5개' 문장이 제공한다 -->
+              <StackPanel Grid.Column="1" Margin="12,0,0,0" Width="372"
+                          Visibility="{Binding IsTreemapVisible, Converter={StaticResource BoolToVisibility}}">
+                <ItemsControl ItemsSource="{Binding Breadcrumbs}"
+                              AutomationProperties.Name="{Binding [LF_Breadcrumb], Source={x:Static loc:LocalizationService.Instance}}">
+                  <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                      <WrapPanel />
+                    </ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                      <Button Margin="0,0,4,4" Padding="6,1" Command="{Binding NavigateCommand}" Content="{Binding Name}"
+                              AutomationProperties.Name="{Binding Name}" />
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <Border BorderBrush="Gray" BorderThickness="1" Width="362" Height="242" HorizontalAlignment="Left">
+                  <ItemsControl ItemsSource="{Binding Tiles}" Width="360" Height="240"
+                                AutomationProperties.Name="{Binding [LF_Treemap], Source={x:Static loc:LocalizationService.Instance}}">
+                    <ItemsControl.ItemsPanel>
+                      <ItemsPanelTemplate>
+                        <Canvas Width="360" Height="240" />
+                      </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemContainerStyle>
+                      <Style>
+                        <Setter Property="Canvas.Left" Value="{Binding Left}" />
+                        <Setter Property="Canvas.Top" Value="{Binding Top}" />
+                      </Style>
+                    </ItemsControl.ItemContainerStyle>
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate>
+                        <Button Width="{Binding Width}" Height="{Binding Height}" Padding="2" BorderBrush="White"
+                                Background="{Binding Color}" Command="{Binding SelectCommand}"
+                                AutomationProperties.Name="{Binding AccessibleName}">
+                          <Button.InputBindings>
+                            <MouseBinding Gesture="LeftDoubleClick" Command="{Binding DrillCommand}" />
+                            <KeyBinding Key="Return" Command="{Binding DrillCommand}" />
+                          </Button.InputBindings>
+                          <Button.Style>
+                            <Style TargetType="Button">
+                              <Setter Property="BorderThickness" Value="1" />
+                              <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                  <Setter Property="BorderBrush" Value="Black" />
+                                  <Setter Property="BorderThickness" Value="3" />
+                                </DataTrigger>
+                              </Style.Triggers>
+                            </Style>
+                          </Button.Style>
+                          <TextBlock FontSize="11" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" Foreground="Black" Text="{Binding Label}" />
+                        </Button>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </Border>
+                <TextBlock Margin="0,8,0,0" FontSize="13" TextWrapping="Wrap" Text="{Binding TopFoldersText}" />
+              </StackPanel>
+            </Grid>
+
+            <!-- 담기 → 검토 → 휴지통 -->
+            <Border Grid.Row="2" Margin="0,8,0,0" Padding="0,8,0,0" BorderThickness="0,1,0,0" BorderBrush="Gray">
+              <StackPanel>
+                <StackPanel Orientation="Horizontal" Visibility="{Binding HasUnshown, Converter={StaticResource BoolToVisibility}}">
+                  <TextBlock VerticalAlignment="Center" FontSize="14" Text="{Binding UnshownText}" />
+                  <Button Margin="8,0,0,0" Padding="8,1" Command="{Binding ToggleUnshownDetailCommand}"
+                          Content="{Binding [LF_UnshownMore], Source={x:Static loc:LocalizationService.Instance}}" />
+                </StackPanel>
+                <TextBlock FontSize="13" TextWrapping="Wrap" Text="{Binding UnshownDetailText}"
+                           Visibility="{Binding ShowUnshownDetail, Converter={StaticResource BoolToVisibility}}" />
+                <TextBlock Margin="0,8,0,0" FontSize="14" FontWeight="SemiBold" Text="{Binding QueueSummaryText}" />
+                <ScrollViewer MaxHeight="72" VerticalScrollBarVisibility="Auto">
+                  <ItemsControl ItemsSource="{Binding Queue}" AutomationProperties.Name="{Binding [LF_Queue], Source={x:Static loc:LocalizationService.Instance}}">
+                    <ItemsControl.ItemsPanel>
+                      <ItemsPanelTemplate>
+                        <WrapPanel />
+                      </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,16,4">
+                          <TextBlock VerticalAlignment="Center" Text="{Binding Name}" />
+                          <TextBlock VerticalAlignment="Center" Margin="6,0" Text="{Binding SizeText}" />
+                          <Button Padding="8,0" Command="{Binding RemoveCommand}"
+                                  Content="{Binding [LF_Remove], Source={x:Static loc:LocalizationService.Instance}}"
+                                  AutomationProperties.Name="{Binding Name}" />
+                        </StackPanel>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </ScrollViewer>
+                <TextBlock FontSize="14" TextWrapping="Wrap" Text="{Binding UntouchedNoticeText}" />
+                <TextBlock FontSize="14" TextWrapping="Wrap" Text="{Binding RecycleDisabledReason}"
+                           Visibility="{Binding HasRecycleDisabledReason, Converter={StaticResource BoolToVisibility}}" />
+                <StackPanel Margin="0,4,0,0" Visibility="{Binding HasRecentlyMoved, Converter={StaticResource BoolToVisibility}}">
+                  <TextBlock FontSize="14" TextWrapping="Wrap" Text="{Binding MovedText}" />
+                  <TextBlock FontSize="14" TextWrapping="Wrap" Text="{Binding MovedNoticeText}" />
+                  <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                    <Button Padding="12,2" Command="{Binding UndoCommand}"
+                            Content="{Binding [LF_Undo], Source={x:Static loc:LocalizationService.Instance}}" />
+                    <Button Margin="8,0,0,0" Padding="12,2" Command="{Binding OpenRecycleBinCommand}"
+                            Content="{Binding [LF_OpenRecycleBin], Source={x:Static loc:LocalizationService.Instance}}" />
+                  </StackPanel>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Margin="0,8,0,0" HorizontalAlignment="Right">
+                  <Button Padding="12,4" Command="{Binding OpenInExplorerCommand}"
+                          Content="{Binding [LF_OpenInExplorer], Source={x:Static loc:LocalizationService.Instance}}" />
+                  <Button Margin="8,0,0,0" Padding="16,4" FontWeight="SemiBold" Command="{Binding RecycleCommand}"
+                          Content="{Binding RecycleButtonText}" />
+                </StackPanel>
+              </StackPanel>
+            </Border>
+          </Grid>
+
+          <!-- S-14 성능 설정(효과 수치를 약속하지 않고 무엇이 바뀌는지만 설명한다) -->
+          <ScrollViewer VerticalScrollBarVisibility="Auto"
+                        Visibility="{Binding IsPerformancePage, Converter={StaticResource BoolToVisibility}}">
+            <StackPanel DataContext="{Binding Performance}" MaxWidth="1040" HorizontalAlignment="Left">
+              <TextBlock FontSize="18" FontWeight="SemiBold"
+                         Text="{Binding [Perf_DiskHeading], Source={x:Static loc:LocalizationService.Instance}}" />
+              <TextBlock FontSize="14" TextWrapping="Wrap"
+                         Text="{Binding [Perf_DiskNote], Source={x:Static loc:LocalizationService.Instance}}" />
+              <TextBlock Margin="0,8,0,0" FontSize="14" TextWrapping="Wrap"
+                         Text="{Binding [Perf_BatteryWarning], Source={x:Static loc:LocalizationService.Instance}}"
+                         Visibility="{Binding ShowBatteryWarning, Converter={StaticResource BoolToVisibility}}" />
+              <DataGrid Margin="0,8,0,0" ItemsSource="{Binding Volumes}" AutoGenerateColumns="False"
+                        IsReadOnly="True" HeadersVisibility="Column" CanUserAddRows="False" SelectionMode="Single"
+                        SelectedItem="{Binding SelectedVolume, Mode=TwoWay}"
+                        AutomationProperties.Name="{Binding [Perf_DiskHeading], Source={x:Static loc:LocalizationService.Instance}}">
+                <DataGrid.Columns>
+                  <DataGridTextColumn Binding="{Binding Drive, Mode=OneWay}"
+                                      Header="{Binding [Perf_ColDrive], Source={x:Static loc:LocalizationService.Instance}}" />
+                  <DataGridTextColumn Binding="{Binding MediaText, Mode=OneWay}"
+                                      Header="{Binding [Perf_ColMedia], Source={x:Static loc:LocalizationService.Instance}}" />
+                  <DataGridTextColumn Binding="{Binding LastOptimizedText, Mode=OneWay}"
+                                      Header="{Binding [Perf_ColLast], Source={x:Static loc:LocalizationService.Instance}}" />
+                  <DataGridTextColumn Binding="{Binding ScheduleText, Mode=OneWay}"
+                                      Header="{Binding [Perf_ColSchedule], Source={x:Static loc:LocalizationService.Instance}}" />
+                  <DataGridTextColumn Width="*" Binding="{Binding StatusText, Mode=OneWay}"
+                                      Header="{Binding [Perf_ColStatus], Source={x:Static loc:LocalizationService.Instance}}" />
+                </DataGrid.Columns>
+              </DataGrid>
+              <StackPanel Margin="0,8,0,0" Visibility="{Binding ShowVolumeActions, Converter={StaticResource BoolToVisibility}}">
+                <TextBlock FontSize="14" TextWrapping="Wrap" Text="{Binding SelectedVolumeText}" />
+                <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                  <Button MinWidth="96" Command="{Binding EnableScheduleCommand}"
+                          Content="{Binding [Perf_EnableSchedule], Source={x:Static loc:LocalizationService.Instance}}" />
+                  <Button Margin="8,0,0,0" MinWidth="96" Command="{Binding OptimizeNowCommand}"
+                          AutomationProperties.Name="{Binding [Perf_OptimizeNow], Source={x:Static loc:LocalizationService.Instance}}">
+                    <StackPanel Orientation="Horizontal">
+                      <TextBlock Margin="0,0,6,0" Text="&#x1F6E1;" />
+                      <TextBlock Text="{Binding [Perf_OptimizeNow], Source={x:Static loc:LocalizationService.Instance}}" />
+                    </StackPanel>
+                  </Button>
+                </StackPanel>
+              </StackPanel>
+
+              <TextBlock Margin="0,24,0,0" FontSize="18" FontWeight="SemiBold"
+                         Text="{Binding [Perf_OtherHeading], Source={x:Static loc:LocalizationService.Instance}}" />
+              <TextBlock Margin="0,8,0,0" FontSize="14" TextWrapping="Wrap" Text="{Binding ResultText}"
+                         Visibility="{Binding HasResult, Converter={StaticResource BoolToVisibility}}" />
+
+              <!-- 전원 모드(F-24) -->
+              <StackPanel Margin="0,12,0,0">
+                <TextBlock FontSize="16" FontWeight="SemiBold"
+                           Text="{Binding [Perf_PowerTitle], Source={x:Static loc:LocalizationService.Instance}}" />
+                <TextBlock FontSize="14" TextWrapping="Wrap"
+                           Text="{Binding [Perf_PowerNote], Source={x:Static loc:LocalizationService.Instance}}" />
+                <ComboBox Margin="0,4,0,0" MinWidth="240" HorizontalAlignment="Left" ItemsSource="{Binding PowerModes}"
+                          DisplayMemberPath="DisplayName" SelectedItem="{Binding SelectedPowerMode, Mode=TwoWay}"
+                          AutomationProperties.Name="{Binding [Perf_PowerTitle], Source={x:Static loc:LocalizationService.Instance}}" />
+                <TextBlock FontSize="13" TextWrapping="Wrap"
+                           Text="{Binding [Perf_PowerModernNote], Source={x:Static loc:LocalizationService.Instance}}"
+                           Visibility="{Binding IsModernStandby, Converter={StaticResource BoolToVisibility}}" />
+                <TextBlock FontSize="13" TextWrapping="Wrap"
+                           Text="{Binding [Perf_PowerFallback], Source={x:Static loc:LocalizationService.Instance}}"
+                           Visibility="{Binding ShowPowerFallback, Converter={StaticResource BoolToVisibility}}" />
+                <TextBlock FontSize="13" TextWrapping="Wrap"
+                           Text="{Binding [Perf_VendorInfo], Source={x:Static loc:LocalizationService.Instance}}"
+                           Visibility="{Binding ShowVendorInfoBar, Converter={StaticResource BoolToVisibility}}" />
+              </StackPanel>
+
+              <!-- 시각 효과(F-25) -->
+              <StackPanel Margin="0,16,0,0">
+                <TextBlock FontSize="16" FontWeight="SemiBold"
+                           Text="{Binding [Perf_VisualTitle], Source={x:Static loc:LocalizationService.Instance}}" />
+                <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                  <RadioButton GroupName="VisualPreset" Margin="0,0,16,0" IsChecked="{Binding IsDefaultPreset}"
+                               Content="{Binding [Perf_PresetDefault], Source={x:Static loc:LocalizationService.Instance}}" />
+                  <RadioButton GroupName="VisualPreset" Margin="0,0,16,0" IsChecked="{Binding IsBalancedPreset}"
+                               Content="{Binding [Perf_PresetBalanced], Source={x:Static loc:LocalizationService.Instance}}" />
+                  <RadioButton GroupName="VisualPreset" Margin="0,0,16,0" IsChecked="{Binding IsPerformancePreset}"
+                               Content="{Binding [Perf_PresetPerformance], Source={x:Static loc:LocalizationService.Instance}}" />
+                  <Button MinWidth="96" Command="{Binding RevertVisualEffectsCommand}"
+                          Content="{Binding [Perf_Revert], Source={x:Static loc:LocalizationService.Instance}}" />
+                </StackPanel>
+                <TextBlock FontSize="14" TextWrapping="Wrap" Text="{Binding PresetDescription}" />
+                <TextBlock FontSize="13" TextWrapping="Wrap"
+                           Text="{Binding [Perf_RemoteNote], Source={x:Static loc:LocalizationService.Instance}}"
+                           Visibility="{Binding ShowRemoteSessionNote, Converter={StaticResource BoolToVisibility}}" />
+                <Expander Header="{Binding [Perf_ShowDisabled], Source={x:Static loc:LocalizationService.Instance}}">
+                  <TextBlock FontSize="14" TextWrapping="Wrap" Text="{Binding DisabledEffectsText}" />
+                </Expander>
+              </StackPanel>
+
+              <!-- 게임 모드(F-26) -->
+              <StackPanel Margin="0,16,0,0">
+                <TextBlock FontSize="16" FontWeight="SemiBold"
+                           Text="{Binding [Perf_GameTitle], Source={x:Static loc:LocalizationService.Instance}}" />
+                <CheckBox Margin="0,4,0,0" IsChecked="{Binding IsGameModeEnabled}"
+                          Content="{Binding [Perf_GameToggle], Source={x:Static loc:LocalizationService.Instance}}" />
+                <TextBlock FontSize="14" TextWrapping="Wrap"
+                           Text="{Binding [Perf_GameNote], Source={x:Static loc:LocalizationService.Instance}}" />
+              </StackPanel>
             </StackPanel>
           </ScrollViewer>
 
