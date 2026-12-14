@@ -112,3 +112,6 @@ WSC_SECURITY_PRODUCT_STATE
 GetFirmwareType
 FIRMWARE_TYPE
 GetPhysicallyInstalledSystemMemory
+
+IFileOperationProgressSink
+SIGDN
