@@ -7,6 +7,7 @@ using Nimbus.Engine.Registry;
 using Nimbus.Engine.Safety;
 using Nimbus.Modules.Cleanup;
 using Nimbus.Modules.Privacy;
+using Nimbus.Platform.Windows.Files;
 using Nimbus.Platform.Windows.Hosting;
 using Nimbus.Platform.Windows.Info;
 using Nimbus.Platform.Windows.Registry;
@@ -28,7 +29,8 @@ public sealed record AppServices(
     IHistoryService History,
     IStartupAppsService StartupApps,
     IScheduledTasksService ScheduledTasks,
-    DescriptionMatcher Descriptions)
+    DescriptionMatcher Descriptions,
+    ILargeFilesService? LargeFiles = null)
 {
     /// <summary>S-08 화면 모델. 시작 프로그램·예약 작업 서비스와 설명 DB를 구성에서 가져온다.</summary>
     public StartupAppsViewModel CreateStartupAppsViewModel(LocalizationService localization) =>
@@ -44,7 +46,8 @@ public sealed record AppCompositionInputs(
     IElevatedBatchChannel Channel,
     IClock Clock,
     DefinitionBootstrapResult Definitions,
-    IHistoryService History);
+    IHistoryService History,
+    ILargeFilesService? LargeFiles = null);
 
 /// <summary>정의 파일 적용 결과. 실패한 항목은 내장 기본값을 쓴다.</summary>
 public sealed record DefinitionBootstrapResult(
@@ -80,7 +83,8 @@ public static class AppComposition
             channel,
             clock,
             definitions,
-            HistoryComposition.Create(channel)));
+            HistoryComposition.Create(channel),
+            new LargeFilesService(new WindowsLargeFileSystem(), new WindowsRecycleBin(), clock)));
     }
 
     public static AppServices Create(AppCompositionInputs inputs)
@@ -94,7 +98,8 @@ public static class AppComposition
             registry, orchestrator, new ModuleRollbackService(registry, sessions), inputs.Definitions, inputs.History,
             new OrchestratorStartupAppsService(orchestrator, Undo),
             new OrchestratorScheduledTasksService(orchestrator, Undo),
-            new DescriptionMatcher(inputs.Definitions.Descriptions ?? DescriptionsLoader.BuiltinFile));
+            new DescriptionMatcher(inputs.Definitions.Descriptions ?? DescriptionsLoader.BuiltinFile),
+            inputs.LargeFiles);
     }
 
     /// <summary>끈 항목의 세션을 이력에서 찾아 되돌린다. 사용자·시스템 범위 모두 이력 서비스가 처리한다(시스템은 상승 작업자 경유).</summary>

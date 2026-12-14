@@ -217,4 +217,66 @@
   <data name="History_State_RolledBack" xml:space="preserve"><value>Rolled back</value></data>
   <data name="History_State_NeedsAttention" xml:space="preserve"><value>Needs attention</value></data>
   <data name="History_State_Failed" xml:space="preserve"><value>Failed</value></data>
+  <data name="Nav_LargeFiles" xml:space="preserve"><value>Large files</value></data>
+  <data name="LF_Group_Video" xml:space="preserve"><value>Video</value></data>
+  <data name="LF_Group_Audio" xml:space="preserve"><value>Audio</value></data>
+  <data name="LF_Group_Image" xml:space="preserve"><value>Photos</value></data>
+  <data name="LF_Group_Archive" xml:space="preserve"><value>Archives</value></data>
+  <data name="LF_Group_DiskImage" xml:space="preserve"><value>Installers</value></data>
+  <data name="LF_Group_Document" xml:space="preserve"><value>Documents</value></data>
+  <data name="LF_Group_Other" xml:space="preserve"><value>Other</value></data>
+  <data name="LF_CloudOnly" xml:space="preserve"><value>Online-only (excluded)</value></data>
+  <data name="LF_Protected" xml:space="preserve"><value>Protected by Windows, so it can't be added</value></data>
+  <data name="LF_LastUsed_Any" xml:space="preserve"><value>Any</value></data>
+  <data name="LF_LastUsed_30" xml:space="preserve"><value>Not used for 30+ days</value></data>
+  <data name="LF_LastUsed_90" xml:space="preserve"><value>Not used for 90+ days</value></data>
+  <data name="LF_LastUsed_365" xml:space="preserve"><value>Not used for 1+ year</value></data>
+  <data name="LF_Progress" xml:space="preserve"><value>{0} folders checked</value></data>
+  <data name="LF_NotScanned" xml:space="preserve"><value>Choose Scan to find large files. Your files are not changed.</value></data>
+  <data name="LF_Empty" xml:space="preserve"><value>No files larger than {0}. Try a smaller minimum size.</value></data>
+  <data name="LF_Summary" xml:space="preserve"><value>{1} files of {0} or more · {2} total</value></data>
+  <data name="LF_Unshown" xml:space="preserve"><value>Space not shown: {0}</value></data>
+  <data name="LF_UnshownDetail" xml:space="preserve"><value>{0} folders couldn't be opened, {1} online-only files (not stored on this PC), and system folders ({2}) are counted by size only.</value></data>
+  <data name="LF_UnshownMore" xml:space="preserve"><value>Details</value></data>
+  <data name="LF_HideTreemap" xml:space="preserve"><value>Hide treemap</value></data>
+  <data name="LF_ShowTreemap" xml:space="preserve"><value>Show treemap</value></data>
+  <data name="LF_OwnFiles" xml:space="preserve"><value>(files in this folder)</value></data>
+  <data name="LF_OtherTiles" xml:space="preserve"><value>{0} others</value></data>
+  <data name="LF_NoFolders" xml:space="preserve"><value>No subfolders.</value></data>
+  <data name="LF_TopFolders" xml:space="preserve"><value>Top 5 folders: {0}</value></data>
+  <data name="LF_QueueSummary" xml:space="preserve"><value>Cleanup list: {0} items · {1}</value></data>
+  <data name="LF_NothingDeleted" xml:space="preserve"><value>Nothing has been deleted yet. Running this moves the files to the Recycle Bin.</value></data>
+  <data name="LF_RecycleButton" xml:space="preserve"><value>Move {0} to Recycle Bin</value></data>
+  <data name="LF_RecycleDisabled" xml:space="preserve"><value>A file on a drive that doesn't use the Recycle Bin is in the list, so it can't be moved. Remove that file.</value></data>
+  <data name="LF_Moved" xml:space="preserve"><value>Moved to the Recycle Bin this time: {0} files · {1}</value></data>
+  <data name="LF_AfterMoveNotice" xml:space="preserve"><value>Disk space won't increase until you empty the Recycle Bin.</value></data>
+  <data name="LF_Cancelled" xml:space="preserve"><value>Scan stopped. Showing what was found so far.</value></data>
+  <data name="LF_ScanFailed" xml:space="preserve"><value>Couldn't scan. Check the target folder.</value></data>
+  <data name="LF_MoveFailed" xml:space="preserve"><value>{0} files couldn't be moved (changed, missing, or the Recycle Bin isn't available). They stay in the cleanup list.</value></data>
+  <data name="LF_Restored" xml:space="preserve"><value>{0} files were put back in their original location.</value></data>
+  <data name="LF_Scan" xml:space="preserve"><value>Scan</value></data>
+  <data name="LF_Cancel" xml:space="preserve"><value>Stop</value></data>
+  <data name="LF_Target" xml:space="preserve"><value>Target folder</value></data>
+  <data name="LF_MinSize" xml:space="preserve"><value>Minimum size</value></data>
+  <data name="LF_LastUsed" xml:space="preserve"><value>Last used</value></data>
+  <data name="LF_TypeFilter" xml:space="preserve"><value>Type filter</value></data>
+  <data name="LF_ClearFilter" xml:space="preserve"><value>Show all types</value></data>
+  <data name="LF_Col_Select" xml:space="preserve"><value>Add</value></data>
+  <data name="LF_Col_Name" xml:space="preserve"><value>Name</value></data>
+  <data name="LF_Col_Path" xml:space="preserve"><value>Path</value></data>
+  <data name="LF_Col_Size" xml:space="preserve"><value>Size</value></data>
+  <data name="LF_Col_Modified" xml:space="preserve"><value>Modified</value></data>
+  <data name="LF_Col_Type" xml:space="preserve"><value>Type</value></data>
+  <data name="LF_Table" xml:space="preserve"><value>Large files table</value></data>
+  <data name="LF_Treemap" xml:space="preserve"><value>Folder size treemap</value></data>
+  <data name="LF_Breadcrumb" xml:space="preserve"><value>Current folder path</value></data>
+  <data name="LF_Legend" xml:space="preserve"><value>Type legend and filter</value></data>
+  <data name="LF_Queue" xml:space="preserve"><value>Cleanup list</value></data>
+  <data name="LF_Remove" xml:space="preserve"><value>Remove</value></data>
+  <data name="LF_OpenInExplorer" xml:space="preserve"><value>Open in File Explorer</value></data>
+  <data name="LF_Undo" xml:space="preserve"><value>Undo last move</value></data>
+  <data name="LF_OpenRecycleBin" xml:space="preserve"><value>Open Recycle Bin</value></data>
+  <data name="LF_Tile" xml:space="preserve"><value>Treemap folder</value></data>
+  <data name="LF_TileSelect" xml:space="preserve"><value>Select</value></data>
+  <data name="LF_TileOpen" xml:space="preserve"><value>Open</value></data>
 </root>
