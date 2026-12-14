@@ -13,7 +13,9 @@ using Nimbus.Platform.Windows.Registry;
 using Nimbus.Platform.Windows.Safety;
 using Nimbus.Storage;
 using Nimbus.Storage.Sessions;
+using Nimbus.Ui.Localization;
 using Nimbus.Ui.Services.Orchestration;
+using Nimbus.Ui.ViewModels;
 
 namespace Nimbus.Ui.Services;
 
@@ -22,7 +24,16 @@ public sealed record AppServices(
     ModuleRegistry Registry,
     IModuleOrchestrator Orchestrator,
     IModuleRollbackService Rollback,
-    DefinitionBootstrapResult Definitions);
+    DefinitionBootstrapResult Definitions,
+    IHistoryService History,
+    IStartupAppsService StartupApps,
+    IScheduledTasksService ScheduledTasks,
+    DescriptionMatcher Descriptions)
+{
+    /// <summary>S-08 화면 모델. 시작 프로그램·예약 작업 서비스와 설명 DB를 구성에서 가져온다.</summary>
+    public StartupAppsViewModel CreateStartupAppsViewModel(LocalizationService localization) =>
+        new(localization, StartupApps, ScheduledTasks, Descriptions);
+}
 
 /// <summary>구성에 필요한 플랫폼 의존. 테스트는 페이크로 바꿔 같은 조립 경로를 실행한다.</summary>
 public sealed record AppCompositionInputs(
@@ -32,13 +43,15 @@ public sealed record AppCompositionInputs(
     HistoryStore UserStore,
     IElevatedBatchChannel Channel,
     IClock Clock,
-    DefinitionBootstrapResult Definitions);
+    DefinitionBootstrapResult Definitions,
+    IHistoryService History);
 
 /// <summary>정의 파일 적용 결과. 실패한 항목은 내장 기본값을 쓴다.</summary>
 public sealed record DefinitionBootstrapResult(
     DefinitionSource CleanupRulesSource,
     bool PrivacyMapFromFile,
-    IReadOnlyList<DefinitionRejectionRecord> Rejections);
+    IReadOnlyList<DefinitionRejectionRecord> Rejections,
+    DescriptionsFile? Descriptions = null);
 
 /// <summary>UI 프로세스의 실제 앱 구성(HistoryComposition과 같은 방식). 모듈 레지스트리·오케스트레이터·되돌리기 통로를 조립한다.</summary>
 public static class AppComposition
@@ -51,7 +64,7 @@ public static class AppComposition
             Nimbus.Engine.Generated.Nimbus_Modules_PrivacyModuleCatalog.Registrations);
 
     /// <summary>실제 플랫폼 객체로 구성한다. 관리되는 PC 판정(P-6)을 미리보기 컨텍스트에 넣고 정의 파일을 검증해 적용한다.</summary>
-    public static AppServices CreateDefault(IElevatedBatchChannel channel, Version appVersion)
+    public static AppServices CreateDefault(IpcElevatedBatchChannel channel, Version appVersion)
     {
         var windowsRegistry = new WindowsRegistry();
         var clock = SystemClock.Instance;
@@ -66,7 +79,8 @@ public static class AppComposition
             HistoryStore.CreateUserScope(),
             channel,
             clock,
-            definitions));
+            definitions,
+            HistoryComposition.Create(channel)));
     }
 
     public static AppServices Create(AppCompositionInputs inputs)
@@ -75,7 +89,23 @@ public static class AppComposition
         var sessions = new ModuleSessionService(inputs.UserStore, SessionScope.User, inputs.MutationContext);
         var orchestrator = new ModuleOrchestrator(
             registry, inputs.ScanContext, inputs.Preview, sessions, inputs.Channel, inputs.Clock);
-        return new AppServices(registry, orchestrator, new ModuleRollbackService(registry, sessions), inputs.Definitions);
+        Task<bool> Undo(StartupUndoHandle handle, CancellationToken ct) => UndoSessionAsync(inputs.History, handle, ct);
+        return new AppServices(
+            registry, orchestrator, new ModuleRollbackService(registry, sessions), inputs.Definitions, inputs.History,
+            new OrchestratorStartupAppsService(orchestrator, Undo),
+            new OrchestratorScheduledTasksService(orchestrator, Undo),
+            new DescriptionMatcher(inputs.Definitions.Descriptions ?? DescriptionsLoader.BuiltinFile));
+    }
+
+    /// <summary>끈 항목의 세션을 이력에서 찾아 되돌린다. 사용자·시스템 범위 모두 이력 서비스가 처리한다(시스템은 상승 작업자 경유).</summary>
+    private static async Task<bool> UndoSessionAsync(IHistoryService history, StartupUndoHandle handle, CancellationToken ct)
+    {
+        var sessions = await history.LoadAsync(ct).ConfigureAwait(false);
+        HistorySession? session = sessions.FirstOrDefault(s => s.SessionId == handle.SessionId);
+        if (session is null)
+            return false;
+        HistoryRollbackResult result = await history.RollbackAsync(session, null, ct).ConfigureAwait(false);
+        return result.Succeeded && result.RolledBack > 0;
     }
 }
 
@@ -117,7 +147,22 @@ public static class DefinitionBootstrap
             rejections.Add(new DefinitionRejectionRecord("registry-map", ex.Reason, ex.Message));
         }
 
-        return new DefinitionBootstrapResult(cleanupSource, privacyFromFile, rejections);
+        DescriptionsFile? descriptions = null;
+        string descriptionsPath = Path.Combine(directory, "descriptions.json");
+        try
+        {
+            if (File.Exists(descriptionsPath))
+            {
+                VerifySignature(keys, descriptionsPath, descriptionsPath + ".sig");
+                descriptions = DescriptionsLoader.Load(descriptionsPath, appVersion);
+            }
+        }
+        catch (DefinitionRejectedException ex)
+        {
+            rejections.Add(new DefinitionRejectionRecord(DescriptionsLoader.DefinitionName, ex.Reason, ex.Message));
+        }
+
+        return new DefinitionBootstrapResult(cleanupSource, privacyFromFile, rejections, descriptions);
     }
 
     private static void VerifySignature(DefinitionKeyRing keys, string path, string signaturePath)
