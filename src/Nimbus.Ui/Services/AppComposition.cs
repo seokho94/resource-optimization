@@ -2,6 +2,7 @@ using System.IO;
 using Nimbus.Core.History;
 using Nimbus.Core.Licensing;
 using Nimbus.Core.Platform;
+using Nimbus.Core.Safety;
 using Nimbus.Definitions;
 using Nimbus.Engine.Abstractions;
 using Nimbus.Engine.Registry;
@@ -41,6 +42,9 @@ public sealed record AppServices(
 
     public IRiskySettingRestorer RiskyRestorer { get; init; } = new NoRiskySettingRestorer();
 
+    /// <summary>크래시 루프 안전 모드 상태. 셸이 켜고 오케스트레이터가 적용을 막는 데 쓴다.</summary>
+    public SafeModeState SafeMode { get; init; } = new();
+
     /// <summary>S-08 화면 모델. 시작 프로그램·예약 작업 서비스와 설명 DB를 구성에서 가져온다.</summary>
     public StartupAppsViewModel CreateStartupAppsViewModel(LocalizationService localization) =>
         new(localization, StartupApps, ScheduledTasks, Descriptions);
@@ -57,7 +61,9 @@ public sealed record AppCompositionInputs(
     DefinitionBootstrapResult Definitions,
     IHistoryService History,
     ILargeFilesService? LargeFiles = null,
-    Func<IModuleOrchestrator, IScheduleService>? ScheduleFactory = null);
+    Func<IModuleOrchestrator, IScheduleService>? ScheduleFactory = null,
+    ISafetyGate? Safety = null,
+    SafeModeState? SafeMode = null);
 
 /// <summary>정의 파일 적용 결과. 실패한 항목은 내장 기본값을 쓴다.</summary>
 public sealed record DefinitionBootstrapResult(
@@ -97,15 +103,17 @@ public static class AppComposition
             definitions,
             HistoryComposition.Create(channel),
             new LargeFilesService(new WindowsLargeFileSystem(), new WindowsRecycleBin(), clock),
-            orchestrator => CreateScheduleService(channel, orchestrator, license ?? new LocalLicenseProvider())));
+            orchestrator => CreateScheduleService(channel, orchestrator, license ?? new LocalLicenseProvider()),
+            SafetySwitchStore.CreateDefault(new Nimbus.Platform.Windows.Trust.WindowsAclChecker())));
     }
 
     public static AppServices Create(AppCompositionInputs inputs)
     {
         ModuleRegistry registry = CreateRegistry();
         var sessions = new ModuleSessionService(inputs.UserStore, SessionScope.User, inputs.MutationContext);
+        SafeModeState safeMode = inputs.SafeMode ?? new SafeModeState();
         var orchestrator = new ModuleOrchestrator(
-            registry, inputs.ScanContext, inputs.Preview, sessions, inputs.Channel, inputs.Clock);
+            registry, inputs.ScanContext, inputs.Preview, sessions, inputs.Channel, inputs.Clock, inputs.Safety, safeMode);
         Task<bool> Undo(StartupUndoHandle handle, CancellationToken ct) => UndoSessionAsync(inputs.History, handle, ct);
         return new AppServices(
             registry, orchestrator, new ModuleRollbackService(registry, sessions), inputs.Definitions, inputs.History,
@@ -117,6 +125,7 @@ public static class AppComposition
         {
             HomeInsights = new HomeInsightSource(inputs.ScanContext),
             RiskyRestorer = new OrchestratorRiskySettingRestorer(orchestrator),
+            SafeMode = safeMode,
         };
     }
 

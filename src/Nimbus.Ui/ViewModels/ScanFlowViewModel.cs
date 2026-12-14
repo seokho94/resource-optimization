@@ -101,12 +101,25 @@ public sealed class ScanFlowViewModel : ObservableObject
         _status = status;
         CancelCommand = new RelayCommand(Cancel);
         ReviewCommand = new RelayCommand(() => _ = ReviewAsync(), () => SelectedCount > 0 && Stage == ScanFlowStage.Results);
-        ApplyCommand = new RelayCommand(() => _ = ApplyAsync(), () => Stage == ScanFlowStage.Preview);
+        ApplyCommand = new RelayCommand(() => _ = ApplyAsync(), () => Stage == ScanFlowStage.Preview && !ApplyBlocked);
         BackCommand = new RelayCommand(() => Stage = ScanFlowStage.Results, () => Stage == ScanFlowStage.Preview);
         ClearSelectionCommand = new RelayCommand(ClearSelection, () => Stage == ScanFlowStage.Results);
         CloseCommand = new RelayCommand(Close);
         _localization.PropertyChanged += (_, _) => OnPropertyChanged(string.Empty);
     }
+
+    /// <summary>안전 모드에서는 적용을 막는다(이력·롤백만 사용).</summary>
+    public bool ApplyBlocked
+    {
+        get => _applyBlocked;
+        set
+        {
+            if (SetProperty(ref _applyBlocked, value))
+                RaiseCommandsChanged();
+        }
+    }
+
+    private bool _applyBlocked;
 
     public ICommand CancelCommand { get; }
 
@@ -431,6 +444,10 @@ public sealed class ScanFlowViewModel : ObservableObject
     private ScanModuleRow BuildRow(ModuleScanOutcome outcome)
     {
         string name = ModuleName(outcome.Descriptor);
+        if (outcome.Paused)
+        {
+            return new ScanModuleRow(outcome.Descriptor.Id, name, _localization["Flow_ModulePaused"], []);
+        }
         if (outcome.Scan is null)
         {
             return new ScanModuleRow(outcome.Descriptor.Id, name, Format("Flow_ScanError", outcome.ErrorCode ?? "?"), []);

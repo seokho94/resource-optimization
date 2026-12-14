@@ -93,6 +93,15 @@ public sealed class ScheduledCleanerTests : IDisposable
             RollbackKind.None, defaultSelected, new TargetState { FileCount = 2, TotalBytes = 1000 }, new TargetState { FileCount = 0, TotalBytes = 0 },
             1000, 2, [], "fp-" + id, new Dictionary<string, string> { ["schedulable"] = schedulable ? "true" : "false" });
 
+    private sealed class Gate(bool readable = true, string[]? modules = null, string[]? rules = null) : Nimbus.Core.Safety.ISafetyGate
+    {
+        public bool IsReadable { get; set; } = readable;
+        public List<string> DisabledModules { get; } = [.. modules ?? []];
+        public bool IsModuleDisabled(string moduleId) => DisabledModules.Contains(moduleId);
+        public bool IsRuleRevoked(string ruleId) => (rules ?? []).Contains(ruleId);
+        public void Refresh() { }
+    }
+
     private sealed class Rig
     {
         public required ScheduledCleaner Cleaner { get; init; }
@@ -103,7 +112,7 @@ public sealed class ScheduledCleanerTests : IDisposable
     }
 
     private Rig Build(IEnumerable<IOptimizationModule> modules, SkipReason reason = SkipReason.None, bool rebootPending = false,
-        ScheduledRunOptions? options = null, ModuleTestEnvironment? env = null, Func<HealthSnapshot?>? health = null, bool integrityOk = true, IToastNotifier? toast = null)
+        ScheduledRunOptions? options = null, ModuleTestEnvironment? env = null, Func<HealthSnapshot?>? health = null, bool integrityOk = true, IToastNotifier? toast = null, Nimbus.Core.Safety.ISafetyGate? safety = null)
     {
         env ??= new ModuleTestEnvironment();
         env.Host = HostKind.Scheduled;
@@ -113,7 +122,7 @@ public sealed class ScheduledCleanerTests : IDisposable
         var conditions = new Conditions(reason);
         var sessions = new ModuleSessionService(store, SessionScope.User, _ => env.CreateMutationContext());
         var cleaner = new ScheduledCleaner(registry, env.CreateScanContext, env.CreatePreviewContext(), sessions, null, store, state, conditions,
-            new Reboot(rebootPending), health ?? (() => null), () => integrityOk, env.Clock, options, toast);
+            new Reboot(rebootPending), health ?? (() => null), () => integrityOk, env.Clock, options, toast, safety);
         return new Rig { Cleaner = cleaner, Store = store, State = state, Conditions = conditions, Env = env };
     }
 
@@ -420,5 +429,47 @@ public sealed class ScheduledCleanerTests : IDisposable
         // 실제 값은 장비마다 다르다. P/Invoke 서명이 맞아 호출이 끝까지 가는지만 확인한다.
         _ = WindowsScheduleConditions.Create().Check();
         _ = new RegistryRebootPendingProbe().IsRebootPending();
+    }
+
+    // ---- 로컬 안전 스위치 ----
+
+    [Fact]
+    public async Task Does_not_run_when_safety_switch_cannot_be_read()
+    {
+        var module = new FakeModule("F-02", [Item("a")]);
+        var rig = Build([module], safety: new Gate(readable: false));
+
+        var result = await rig.Cleaner.RunAsync(new SchedulerSettings(), TestContext.Current.CancellationToken);
+
+        Assert.Equal(ScheduledOutcome.SafetyUnavailable, result.Outcome);
+        Assert.False(module.Scanned);
+        Assert.Empty(module.Applied);
+        Assert.Equal(ScheduledOutcome.SafetyUnavailable, rig.State.Load().LastOutcome);
+    }
+
+    [Fact]
+    public async Task Disabled_module_is_left_out_of_the_run()
+    {
+        var off = new FakeModule("F-02", [Item("a")]);
+        var on = new FakeModule("F-05", [Item("b")]);
+        var rig = Build([off, on], safety: new Gate(modules: ["F-02"]));
+
+        var result = await rig.Cleaner.RunAsync(new SchedulerSettings(), TestContext.Current.CancellationToken);
+
+        Assert.Equal(ScheduledOutcome.Completed, result.Outcome);
+        Assert.False(off.Scanned);
+        Assert.Equal(["b"], on.Applied);
+        Assert.Equal(1, result.ModuleCount);
+    }
+
+    [Fact]
+    public async Task Revoked_rule_item_is_not_applied()
+    {
+        var module = new FakeModule("F-02", [Item("a"), Item("b")]);
+        var rig = Build([module], safety: new Gate(rules: ["a"]));
+
+        await rig.Cleaner.RunAsync(new SchedulerSettings(), TestContext.Current.CancellationToken);
+
+        Assert.Equal(["b"], module.Applied);
     }
 }

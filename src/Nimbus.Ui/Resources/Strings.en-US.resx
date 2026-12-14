@@ -25,6 +25,9 @@
   <data name="Nav_Updates" xml:space="preserve"><value>App updates</value></data>
   <data name="Nav_History" xml:space="preserve"><value>History</value></data>
   <data name="Page_Placeholder" xml:space="preserve"><value>This screen will be implemented in a later phase.</value></data>
+  <data name="InfoBar_SafeMode" xml:space="preserve"><value>Started in safe mode because the app closed unexpectedly several times in a row. Applying changes is turned off; only History and Undo are available.</value></data>
+  <data name="Flow_ModulePaused" xml:space="preserve"><value>Paused</value></data>
+  <data name="Schedule_Outcome_Safety" xml:space="preserve"><value>Stopped by safety switch</value></data>
   <data name="InfoBar_RestorePointUnavailable" xml:space="preserve"><value>System restore points are unavailable. Undo information is kept in History only.</value></data>
   <data name="InfoBar_RestorePointReady" xml:space="preserve"><value>System restore points are available.</value></data>
   <data name="InfoBar_InterruptedSessions" xml:space="preserve"><value>{0} interrupted session(s) found. Review them in History.</value></data>

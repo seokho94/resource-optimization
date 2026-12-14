@@ -58,6 +58,29 @@ public class CleanupModuleTests
     private static async Task<ApplyOutcome> ApplyAsync(FileCleanupModuleBase m, ModuleTestEnvironment env, PlannedChange change) =>
         await m.ApplyAsync(change, env.CreateMutationContext(), Ct);
 
+    private sealed class Gate(params string[] revoked) : Nimbus.Core.Safety.ISafetyGate
+    {
+        public bool IsReadable => true;
+        public bool IsModuleDisabled(string moduleId) => false;
+        public bool IsRuleRevoked(string ruleId) => revoked.Contains(ruleId);
+        public void Refresh() { }
+    }
+
+    [Fact]
+    public async Task Revoked_rule_is_removed_from_cleanup_scan_result()
+    {
+        var env = TempEnv();
+        env.Files.AddFile("ExplorerCache", "thumbcache_32.db", 10, Old);
+        var module = new TempCleanupModule(() => Rules(TempRule(), ThumbRule()));
+        var scan = await module.ScanAsync(env.CreateScanContext(), Ct);
+        Assert.Contains(scan.Items, i => i.TargetId == "temp.user");
+
+        var filtered = Nimbus.Core.Safety.SafetyGateExtensions.WithoutRevoked(new Gate("temp.user"), scan);
+
+        var item = Assert.Single(filtered.Items);
+        Assert.Equal("explorer.thumbcache", item.TargetId);
+    }
+
     // ---- F-02 사용자 TEMP ----
 
     private static ModuleTestEnvironment TempEnv()

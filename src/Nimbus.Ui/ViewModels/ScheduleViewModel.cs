@@ -353,6 +353,7 @@ public sealed class ScheduleViewModel : ObservableObject
                 ScheduledOutcome.Skipped => _localization["Schedule_Outcome_Skipped"],
                 ScheduledOutcome.TimedOut => _localization["Schedule_Outcome_TimedOut"],
                 ScheduledOutcome.IntegrityFailed => _localization["Schedule_Outcome_Integrity"],
+                ScheduledOutcome.SafetyUnavailable => _localization["Schedule_Outcome_Safety"],
                 _ => _localization["Schedule_Outcome_Failed"],
             };
             return Format("Schedule_LastRun", when, outcome);

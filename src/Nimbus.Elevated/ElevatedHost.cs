@@ -55,7 +55,8 @@ public sealed class ElevatedHost(IBinaryTrustVerifier verifier, IProcessInspecto
         using Process parent = Process.GetProcessById(launch.UiProcessId);
         Task parentExit = WatchParentAsync(parent, cts);
 
-        var dispatcher = new CommandDispatcher(registry, batchExecutor, inspector, rollbackExecutor, restorePoints, recovery, taskRegistrar);
+        var dispatcher = new CommandDispatcher(registry, batchExecutor, inspector, rollbackExecutor, restorePoints, recovery, taskRegistrar,
+            Nimbus.Definitions.SafetySwitchStore.CreateDefault(new Nimbus.Platform.Windows.Trust.WindowsAclChecker()));
         using var server = new IpcServer(new IpcServerOptions
         {
             PipeName = launch.PipeName,
