@@ -40,6 +40,10 @@ public sealed class IpcElevatedBatchChannel(ElevationLauncher launcher) : IEleva
     public Task<ElevatedBatchResult> RollbackItemsAsync(RollbackItemsPayload payload, CancellationToken ct) =>
         SendAsync(IpcCommand.RollbackItems, JsonSerializer.SerializeToElement(payload, NimbusJsonContext.Default.RollbackItemsPayload), null, ct);
 
+    public Task<ElevatedBatchResult> RegisterScheduledCleanupAsync(RegisterScheduledCleanupPayload payload, CancellationToken ct) =>
+        SendAsync(IpcCommand.RegisterScheduledCleanup,
+            JsonSerializer.SerializeToElement(payload, NimbusJsonContext.Default.RegisterScheduledCleanupPayload), null, ct);
+
     private async Task<ElevatedBatchResult> SendAsync(IpcCommand command, JsonElement element, Action<IpcProgress>? onProgress, CancellationToken ct)
     {
         await _gate.WaitAsync(ct).ConfigureAwait(false);

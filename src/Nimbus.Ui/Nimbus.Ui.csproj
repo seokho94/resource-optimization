@@ -19,6 +19,7 @@
     <ProjectReference Include="..\Nimbus.Storage\Nimbus.Storage.csproj" />
     <ProjectReference Include="..\Nimbus.Definitions\Nimbus.Definitions.csproj" />
     <ProjectReference Include="..\Nimbus.Ipc\Nimbus.Ipc.csproj" />
+    <ProjectReference Include="..\Nimbus.Scheduled\Nimbus.Scheduled.csproj" />
     <ProjectReference Include="..\Modules\Nimbus.Modules.Startup\Nimbus.Modules.Startup.csproj" />
     <ProjectReference Include="..\Modules\Nimbus.Modules.Cleanup\Nimbus.Modules.Cleanup.csproj" />
     <ProjectReference Include="..\Modules\Nimbus.Modules.Health\Nimbus.Modules.Health.csproj" />

@@ -12,6 +12,7 @@ public enum PageId
     Updates,
     LargeFiles,
     Performance,
+    Schedule,
     History,
     Settings,
 

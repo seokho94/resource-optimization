@@ -24,5 +24,7 @@ public static class ShellComposition
             performanceFactory: _ => new PerformanceViewModel(LocalizationService.Instance, app.Orchestrator, app.Rollback),
             historyFactory: _ => new HistoryViewModel(LocalizationService.Instance, app.History),
             licenseProvider: licenseProvider,
-            largeFilesFactory: _ => new LargeFilesViewModel(LocalizationService.Instance, app.LargeFiles ?? new EmptyLargeFilesService()));
+            largeFilesFactory: _ => new LargeFilesViewModel(LocalizationService.Instance, app.LargeFiles ?? new EmptyLargeFilesService()),
+            scheduleFactory: s => new ScheduleViewModel(LocalizationService.Instance, app.Schedule,
+                () => s.Navigate(PageId.History), () => s.Navigate(PageId.Schedule)));
 }

@@ -67,7 +67,7 @@ try
         () => collector.Collect(),
         VerifyOwnBinary,
         clock,
-        toast: new Nimbus.Platform.Windows.Notifications.WindowsToastNotifier());
+        toast: settings.Notify ? new Nimbus.Platform.Windows.Notifications.WindowsToastNotifier() : null);
 
     var result = await cleaner.RunAsync(settings);
     Console.Out.WriteLine($"outcome={result.Outcome} skip={result.SkipReason} sessions={result.SessionIds.Count} freed={result.FreedBytes}");

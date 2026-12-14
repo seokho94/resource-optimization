@@ -1,5 +1,6 @@
 using System.IO;
 using Nimbus.Core.History;
+using Nimbus.Core.Licensing;
 using Nimbus.Core.Platform;
 using Nimbus.Definitions;
 using Nimbus.Engine.Abstractions;
@@ -12,6 +13,8 @@ using Nimbus.Platform.Windows.Hosting;
 using Nimbus.Platform.Windows.Info;
 using Nimbus.Platform.Windows.Registry;
 using Nimbus.Platform.Windows.Safety;
+using Nimbus.Platform.Windows.Tasks;
+using Nimbus.Scheduled;
 using Nimbus.Storage;
 using Nimbus.Storage.Sessions;
 using Nimbus.Ui.Localization;
@@ -30,6 +33,7 @@ public sealed record AppServices(
     IStartupAppsService StartupApps,
     IScheduledTasksService ScheduledTasks,
     DescriptionMatcher Descriptions,
+    IScheduleService Schedule,
     ILargeFilesService? LargeFiles = null)
 {
     /// <summary>홈 F-17 카드·디스크 타일 원본과 위험 설정 복구 실행기. 구성하지 않으면 빈 구현이다.</summary>
@@ -52,7 +56,8 @@ public sealed record AppCompositionInputs(
     IClock Clock,
     DefinitionBootstrapResult Definitions,
     IHistoryService History,
-    ILargeFilesService? LargeFiles = null);
+    ILargeFilesService? LargeFiles = null,
+    Func<IModuleOrchestrator, IScheduleService>? ScheduleFactory = null);
 
 /// <summary>정의 파일 적용 결과. 실패한 항목은 내장 기본값을 쓴다.</summary>
 public sealed record DefinitionBootstrapResult(
@@ -74,7 +79,7 @@ public static class AppComposition
             Nimbus.Engine.Generated.Nimbus_Modules_HealthModuleCatalog.Registrations);
 
     /// <summary>실제 플랫폼 객체로 구성한다. 관리되는 PC 판정(P-6)을 미리보기 컨텍스트에 넣고 정의 파일을 검증해 적용한다.</summary>
-    public static AppServices CreateDefault(IpcElevatedBatchChannel channel, Version appVersion)
+    public static AppServices CreateDefault(IpcElevatedBatchChannel channel, Version appVersion, ILicenseProvider? license = null)
     {
         var windowsRegistry = new WindowsRegistry();
         var clock = SystemClock.Instance;
@@ -91,7 +96,8 @@ public static class AppComposition
             clock,
             definitions,
             HistoryComposition.Create(channel),
-            new LargeFilesService(new WindowsLargeFileSystem(), new WindowsRecycleBin(), clock)));
+            new LargeFilesService(new WindowsLargeFileSystem(), new WindowsRecycleBin(), clock),
+            orchestrator => CreateScheduleService(channel, orchestrator, license ?? new LocalLicenseProvider())));
     }
 
     public static AppServices Create(AppCompositionInputs inputs)
@@ -106,11 +112,21 @@ public static class AppComposition
             new OrchestratorStartupAppsService(orchestrator, Undo),
             new OrchestratorScheduledTasksService(orchestrator, Undo),
             new DescriptionMatcher(inputs.Definitions.Descriptions ?? DescriptionsLoader.BuiltinFile),
+            inputs.ScheduleFactory?.Invoke(orchestrator) ?? new EmptyScheduleService(),
             inputs.LargeFiles)
         {
             HomeInsights = new HomeInsightSource(inputs.ScanContext),
             RiskyRestorer = new OrchestratorRiskySettingRestorer(orchestrator),
         };
+    }
+
+    /// <summary>S-12: 작업 스케줄러·상태 파일·라이선스를 묶는다. 시스템 범위 항목이 있는 저장만 상승 작업자로 보낸다.</summary>
+    private static ScheduleService CreateScheduleService(IpcElevatedBatchChannel channel, IModuleOrchestrator orchestrator, ILicenseProvider license)
+    {
+        var tasks = new WindowsTaskScheduler();
+        var stateStore = new SchedulerStateStore(SchedulerStateStore.DefaultPath());
+        var cleanup = new ScheduledCleanupService(tasks, tasks, tasks, new IpcElevatedScheduleRegistrar(channel), license, stateStore);
+        return new ScheduleService(cleanup, stateStore, orchestrator, key => LocalizationService.Instance[key]);
     }
 
     /// <summary>끈 항목의 세션을 이력에서 찾아 되돌린다. 사용자·시스템 범위 모두 이력 서비스가 처리한다(시스템은 상승 작업자 경유).</summary>
