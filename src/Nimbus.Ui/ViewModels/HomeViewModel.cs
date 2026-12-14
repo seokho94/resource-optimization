@@ -32,7 +32,7 @@ public sealed partial class HomeViewModel : ObservableObject
     public HomeViewModel(
         LocalizationService localization, IHomeStatusSource source, Action startScan,
         IHomeInsightSource? insights = null, IRiskySettingRestorer? restorer = null, Action? openPerformance = null,
-        Action<string>? openLink = null, TimeSpan? insightTimeout = null)
+        Action<string>? openLink = null, TimeSpan? insightTimeout = null, Action? openMemoryWhyNot = null)
     {
         _localization = localization;
         _source = source;
@@ -42,6 +42,7 @@ public sealed partial class HomeViewModel : ObservableObject
         _openLink = openLink ?? (_ => { });
         _insightTimeout = insightTimeout ?? DefaultInsightTimeout;
         OpenPerformanceCommand = new RelayCommand(() => openPerformance?.Invoke());
+        OpenMemoryWhyNotCommand = new RelayCommand(() => openMemoryWhyNot?.Invoke());
         OpenGuideCommand = new RelayCommand(() => _openLink(BiosGuideUrl));
         CheckTpmElevatedCommand = new RelayCommand(() => _ = LoadWin10Async(true));
         RequestRestoreCommand = new RelayCommand<RiskySettingViewModel>(r => PendingRestore = r);

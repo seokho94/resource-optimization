@@ -314,4 +314,36 @@
   <data name="Home_DiskDaysAgo" xml:space="preserve"><value>{0} days ago</value></data>
   <data name="Home_DiskOk" xml:space="preserve"><value>OK</value></data>
   <data name="Home_DiskActionNeeded" xml:space="preserve"><value>Action needed</value></data>
+  <data name="Settings_Help" xml:space="preserve"><value>Help</value></data>
+  <data name="Settings_HelpNotDoing" xml:space="preserve"><value>What this app does not do</value></data>
+  <data name="Help_EvidenceLabel" xml:space="preserve"><value>Open the source</value></data>
+  <data name="Home_MemoryWhyNot" xml:space="preserve"><value>Why there is no memory cleaner</value></data>
+  <data name="Help_Registry_Title" xml:space="preserve"><value>Registry cleaning</value></data>
+  <data name="Help_Registry_Conclusion" xml:space="preserve"><value>No measurable benefit, and a wrong deletion can break things</value></data>
+  <data name="Help_Registry_Why" xml:space="preserve"><value>Microsoft does not support the use of registry cleaning tools.
+There is no evidence that removing entries makes a noticeable difference.
+A wrongly removed entry can stop an app from starting or damage its settings.</value></data>
+  <data name="Help_Registry_Alt" xml:space="preserve"><value>Instead, we show the startup programs that slow down boot.</value></data>
+  <data name="Help_Registry_AltButton" xml:space="preserve"><value>Open Startup programs</value></data>
+  <data name="Help_Memory_Title" xml:space="preserve"><value>Memory (RAM) cleaning</value></data>
+  <data name="Help_Memory_Conclusion" xml:space="preserve"><value>The number looks better, but real speed can get worse</value></data>
+  <data name="Help_Memory_Why" xml:space="preserve"><value>Windows uses spare memory as a file cache and gives it back the moment it is needed.
+Forcing it empty only improves the number; apps must then reload data from disk.
+Memory cleaners often rely on undocumented methods, so stability is not guaranteed.</value></data>
+  <data name="Help_Memory_Alt" xml:space="preserve"><value>Instead, Home shows how your memory is being used.</value></data>
+  <data name="Help_Memory_AltButton" xml:space="preserve"><value>Open Home</value></data>
+  <data name="Help_Prefetch_Title" xml:space="preserve"><value>Deleting Prefetch / turning off SysMain</value></data>
+  <data name="Help_Prefetch_Conclusion" xml:space="preserve"><value>Windows manages this by itself</value></data>
+  <data name="Help_Prefetch_Why" xml:space="preserve"><value>Windows maintains the Prefetch folder automatically and limits its size on its own.
+Deleting it or turning off SysMain makes Windows collect the data again, so the next launches can be slower.
+That is why this app leaves it alone.</value></data>
+  <data name="Help_Prefetch_Alt" xml:space="preserve"><value>Instead, we safely clean temporary files that really take up space.</value></data>
+  <data name="Help_Prefetch_AltButton" xml:space="preserve"><value>Open Space cleanup</value></data>
+  <data name="Help_Tcp_Title" xml:space="preserve"><value>Internet boosters (TCP tweaks)</value></data>
+  <data name="Help_Tcp_Conclusion" xml:space="preserve"><value>Can conflict with automatic tuning in modern Windows</value></data>
+  <data name="Help_Tcp_Why" xml:space="preserve"><value>Windows tunes the receive window for each connection automatically.
+Fixing values in the registry can fight that tuning and makes problems hard to trace.
+There is no evidence that it speeds up a normal connection.</value></data>
+  <data name="Help_Tcp_Alt" xml:space="preserve"><value>Instead, Performance settings only offer items you can measure.</value></data>
+  <data name="Help_Tcp_AltButton" xml:space="preserve"><value>Open Performance settings</value></data>
 </root>

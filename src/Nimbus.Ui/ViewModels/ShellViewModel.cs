@@ -50,7 +50,8 @@ public sealed class ShellViewModel : ObservableObject
         ILicenseProvider? licenseProvider = null,
         Func<ShellViewModel, PrivacyViewModel>? privacyFactory = null,
         Func<ShellViewModel, UpdatesViewModel>? updatesFactory = null,
-        Func<ShellViewModel, PerformanceViewModel>? performanceFactory = null)
+        Func<ShellViewModel, PerformanceViewModel>? performanceFactory = null,
+        Action<string>? openLink = null)
     {
         _localization = localization;
         _themeApplier = themeApplier;
@@ -113,8 +114,27 @@ public sealed class ShellViewModel : ObservableObject
         Updates = updatesFactory?.Invoke(this)
             ?? new UpdatesViewModel(localization, new AppUpdateGuide(WinGetCatalogFactory.Create(ComWinGetCatalog.TryCreate, WinGetCatalogFactory.DefaultCachePath())), new WpfClipboardService(), new ShellLinkLauncher());
         Performance = performanceFactory?.Invoke(this) ?? new PerformanceViewModel(localization, new EmptyModuleOrchestrator(), new NoRollbackService());
+        var open = openLink ?? HomeViewModel.OpenInBrowser;
+        HelpTopics =
+        [
+            new(localization, HelpTopicId.Registry, PageId.Startup, "https://support.microsoft.com/en-au/topic/microsoft-support-policy-for-the-use-of-registry-cleaning-utilities-0485f4df-9520-3691-2461-7b0fd54e8b3a", _navigation.Navigate, open),
+            new(localization, HelpTopicId.Memory, PageId.Home, "https://learn.microsoft.com/en-us/sysinternals/downloads/rammap", _navigation.Navigate, open),
+            new(localization, HelpTopicId.Prefetch, PageId.Cleanup, "https://learn.microsoft.com/en-us/answers/questions/2432551/can-i-delete-the-data-in-the-prefetch-folder", _navigation.Navigate, open),
+            new(localization, HelpTopicId.Tcp, PageId.Performance, "https://learn.microsoft.com/en-us/archive/blogs/netgeeks/a-word-about-autotuninglevel-tcp-receive-auto-tuning-level-explained", _navigation.Navigate, open),
+        ];
         Home = homeFactory?.Invoke(this) ?? new HomeViewModel(localization, new EmptyHomeStatusSource(), StartScanFlow);
         _navigation.Navigate(PageId.Home);
+    }
+
+    /// <summary>S-16 설정 > 도움말의 '하지 않는 이유' 4행(F-27).</summary>
+    public IReadOnlyList<HelpTopicViewModel> HelpTopics { get; }
+
+    /// <summary>설정 > 도움말로 가서 해당 항목만 펼친 상태로 연다.</summary>
+    public void OpenHelpTopic(HelpTopicId id)
+    {
+        foreach (var topic in HelpTopics)
+            topic.IsExpanded = topic.Id == id;
+        _navigation.Navigate(PageId.Settings);
     }
 
     /// <summary>S-11 변경 이력·롤백.</summary>

@@ -22,6 +22,9 @@ public sealed partial class HomeViewModel
 
     public ICommand OpenGuideCommand { get; }
 
+    /// <summary>F-27: 설정 > 도움말의 '메모리(RAM) 정리' 행을 펼친 채로 연다.</summary>
+    public ICommand OpenMemoryWhyNotCommand { get; }
+
     /// <summary>'관리자 권한으로 확인': TPM 조회를 상승 권한으로 다시 한다.</summary>
     public ICommand CheckTpmElevatedCommand { get; }
 
