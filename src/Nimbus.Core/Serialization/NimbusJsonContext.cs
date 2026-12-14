@@ -20,6 +20,7 @@ namespace Nimbus.Core.Serialization;
 [JsonSerializable(typeof(IpcResponse))]
 [JsonSerializable(typeof(ApplyBatchPayload))]
 [JsonSerializable(typeof(RollbackItemsPayload))]
+[JsonSerializable(typeof(RegisterScheduledCleanupPayload))]
 [JsonSerializable(typeof(CreateRestorePointPayload))]
 [JsonSerializable(typeof(RestorePointResultPayload))]
 [JsonSerializable(typeof(EndRestorePointPayload))]

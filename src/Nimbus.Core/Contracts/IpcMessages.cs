@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Nimbus.Core.Scheduling;
 
 namespace Nimbus.Core.Contracts;
 
@@ -128,4 +129,11 @@ public sealed record RecoveryItemInfo
 public sealed record ProcessRecoveryResultPayload
 {
     public required IReadOnlyList<RecoverySessionInfo> Sessions { get; init; }
+}
+
+/// <summary>RegisterScheduledCleanup 페이로드(F-19). 일정과 사용 여부만 담는다. 작업 경로·실행 파일 경로는 작업자가 고정 값을 쓰므로 필드가 없다.</summary>
+public sealed record RegisterScheduledCleanupPayload
+{
+    public required ScheduleSpec Schedule { get; init; }
+    public required bool Enabled { get; init; }
 }

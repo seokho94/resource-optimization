@@ -9,11 +9,11 @@ using Windows.Win32.System.Variant;
 namespace Nimbus.Platform.Windows.Tasks;
 
 /// <summary>
-/// 작업 스케줄러 2.0 COM(ITaskService)으로 예약 작업을 읽고 사용 여부만 바꾼다. 작업 정의는 바꾸지 않는다.
+/// 작업 스케줄러 2.0 COM(ITaskService)으로 예약 작업을 읽고 사용 여부만 바꾼다. 작업 정의는 바꾸지 않는다(F-19 예약 정리 작업의 등록·삭제는 <see cref="ITaskRegistrar"/>).
 /// 호출 스레드에서 COM을 초기화해 쓴다(이미 다른 아파트로 초기화돼 있으면 그대로 쓴다).
 /// 실패는 <see cref="COMException"/>으로 올리고, 접근 거부(E_ACCESSDENIED)는 <see cref="UnauthorizedAccessException"/>으로 바꾼다.
 /// </summary>
-public sealed unsafe class WindowsTaskScheduler : ITaskSchedulerReader, ITaskSchedulerWriter
+public sealed unsafe class WindowsTaskScheduler : ITaskSchedulerReader, ITaskSchedulerWriter, ITaskRegistrar
 {
     private const int RpcEChangedMode = unchecked((int)0x80010106);
     private const int EAccessDenied = unchecked((int)0x80070005);
@@ -71,6 +71,118 @@ public sealed unsafe class WindowsTaskScheduler : ITaskSchedulerReader, ITaskSch
         return null;
     });
 
+    /// <summary>작업을 XML로 만들거나 갱신한다. 폴더가 없으면 만든다. 로그온은 현재 사용자의 대화형 토큰이다.</summary>
+    public void Register(string taskPath, string xml) => Run<object?>(() =>
+    {
+        int split = taskPath.LastIndexOf('\\');
+        string folderPath = split <= 0 ? "\\" : taskPath[..split];
+        string name = taskPath[(split + 1)..];
+        using var scope = Connect();
+        ITaskFolder* folder = null;
+        try
+        {
+            try
+            {
+                folder = GetFolder(scope.Service, folderPath);
+            }
+            catch (Exception ex) when (ex.HResult is FileNotFound or PathNotFound)
+            {
+                folder = CreateFolder(scope.Root, folderPath.TrimStart('\\'));
+            }
+
+            IRegisteredTask* registered = null;
+            VARIANT empty = default;
+            fixed (char* pn = name)
+            fixed (char* px = xml)
+            {
+                BSTR bName = PInvoke.SysAllocString(pn);
+                BSTR bXml = PInvoke.SysAllocString(px);
+                try
+                {
+                    folder->RegisterTask(bName, bXml, (int)TASK_CREATION.TASK_CREATE_OR_UPDATE, empty, empty,
+                        TASK_LOGON_TYPE.TASK_LOGON_INTERACTIVE_TOKEN, empty, &registered);
+                }
+                finally
+                {
+                    PInvoke.SysFreeString(bName);
+                    PInvoke.SysFreeString(bXml);
+                    if (registered is not null)
+                        registered->Release();
+                }
+            }
+        }
+        finally
+        {
+            if (folder is not null)
+                folder->Release();
+        }
+
+        return null;
+    });
+
+    /// <summary>작업을 지운다. 이미 없으면 아무 일도 하지 않는다.</summary>
+    public void Delete(string taskPath) => Run<object?>(() =>
+    {
+        int split = taskPath.LastIndexOf('\\');
+        string folderPath = split <= 0 ? "\\" : taskPath[..split];
+        string name = taskPath[(split + 1)..];
+        using var scope = Connect();
+        ITaskFolder* folder;
+        try
+        {
+            folder = GetFolder(scope.Service, folderPath);
+        }
+        catch (Exception ex) when (ex.HResult is FileNotFound or PathNotFound)
+        {
+            return null;
+        }
+
+        try
+        {
+            fixed (char* pn = name)
+            {
+                BSTR bName = PInvoke.SysAllocString(pn);
+                try
+                {
+                    folder->DeleteTask(bName, 0);
+                }
+                catch (Exception ex) when (ex.HResult is FileNotFound or PathNotFound)
+                {
+                }
+                finally
+                {
+                    PInvoke.SysFreeString(bName);
+                }
+            }
+        }
+        finally
+        {
+            folder->Release();
+        }
+
+        return null;
+    });
+
+    private static ITaskFolder* CreateFolder(ITaskFolder* root, string name)
+    {
+        ITaskFolder* created = null;
+        VARIANT empty = default;
+        fixed (char* p = name)
+        {
+            BSTR bName = PInvoke.SysAllocString(p);
+            try
+            {
+                root->CreateFolder(bName, empty, &created);
+            }
+            finally
+            {
+                PInvoke.SysFreeString(bName);
+            }
+        }
+
+        return created;
+    }
+
     /// <summary>COM 초기화와 오류 변환을 맡는다.</summary>
     private static T Run<T>(Func<T> body)
     {
@@ -116,14 +228,23 @@ public sealed unsafe class WindowsTaskScheduler : ITaskSchedulerReader, ITaskSch
     }
 
     /// <summary>연결한 서비스와 루트 폴더. 해제할 때 둘 다 Release한다.</summary>
-    private readonly struct ServiceScope(ITaskService* service, ITaskFolder* root) : IDisposable
+    private readonly struct ServiceScope : IDisposable
     {
-        public ITaskFolder* Root { get; } = root;
+        private readonly ITaskService* _service;
+
+        public ServiceScope(ITaskService* service, ITaskFolder* root)
+        {
+            _service = service;
+            Root = root;
+        }
+
+        public ITaskService* Service => _service;
+        public ITaskFolder* Root { get; }
 
         public void Dispose()
         {
             Root->Release();
-            service->Release();
+            _service->Release();
         }
     }
 

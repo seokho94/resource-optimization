@@ -45,6 +45,9 @@ public sealed record SchedulerState
     /// <summary>실행 파일 무결성 검증(TrustPurpose.ScheduledCleaner)에 실패한 누적 횟수.</summary>
     public int IntegrityFailures { get; init; }
     public string? LastSessionId { get; init; }
+
+    /// <summary>라이선스가 Pro가 아니라 작업을 끈 뒤 사용자 안내 플래그를 이미 세웠는지. Pro로 돌아오면 지운다.</summary>
+    public bool LicenseNoticeRaised { get; init; }
 }
 
 /// <summary>scheduler-state.json 읽기·쓰기. 읽기에 실패하면 빈 상태로 시작한다(상태 파일 때문에 정리가 멈추지 않게).</summary>
