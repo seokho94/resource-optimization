@@ -7,6 +7,7 @@ using Nimbus.Engine.Registry;
 using Nimbus.Engine.Safety;
 using Nimbus.Modules.Cleanup;
 using Nimbus.Modules.Privacy;
+using Nimbus.Platform.Windows.Files;
 using Nimbus.Platform.Windows.Hosting;
 using Nimbus.Platform.Windows.Info;
 using Nimbus.Platform.Windows.Registry;
@@ -28,7 +29,8 @@ public sealed record AppServices(
     IHistoryService History,
     IStartupAppsService StartupApps,
     IScheduledTasksService ScheduledTasks,
-    DescriptionMatcher Descriptions)
+    DescriptionMatcher Descriptions,
+    ILargeFilesService? LargeFiles = null)
 {
     /// <summary>홈 F-17 카드·디스크 타일 원본과 위험 설정 복구 실행기. 구성하지 않으면 빈 구현이다.</summary>
     public IHomeInsightSource HomeInsights { get; init; } = new EmptyHomeInsightSource();
@@ -49,7 +51,8 @@ public sealed record AppCompositionInputs(
     IElevatedBatchChannel Channel,
     IClock Clock,
     DefinitionBootstrapResult Definitions,
-    IHistoryService History);
+    IHistoryService History,
+    ILargeFilesService? LargeFiles = null);
 
 /// <summary>정의 파일 적용 결과. 실패한 항목은 내장 기본값을 쓴다.</summary>
 public sealed record DefinitionBootstrapResult(
@@ -87,7 +90,8 @@ public static class AppComposition
             channel,
             clock,
             definitions,
-            HistoryComposition.Create(channel)));
+            HistoryComposition.Create(channel),
+            new LargeFilesService(new WindowsLargeFileSystem(), new WindowsRecycleBin(), clock)));
     }
 
     public static AppServices Create(AppCompositionInputs inputs)
@@ -101,7 +105,8 @@ public static class AppComposition
             registry, orchestrator, new ModuleRollbackService(registry, sessions), inputs.Definitions, inputs.History,
             new OrchestratorStartupAppsService(orchestrator, Undo),
             new OrchestratorScheduledTasksService(orchestrator, Undo),
-            new DescriptionMatcher(inputs.Definitions.Descriptions ?? DescriptionsLoader.BuiltinFile))
+            new DescriptionMatcher(inputs.Definitions.Descriptions ?? DescriptionsLoader.BuiltinFile),
+            inputs.LargeFiles)
         {
             HomeInsights = new HomeInsightSource(inputs.ScanContext),
             RiskyRestorer = new OrchestratorRiskySettingRestorer(orchestrator),

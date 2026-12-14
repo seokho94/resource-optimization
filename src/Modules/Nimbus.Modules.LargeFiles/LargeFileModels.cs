@@ -42,4 +42,5 @@ public sealed record LargeFileSnapshot(
     int SkippedAccessDenied,
     int SkippedReparsePoints,
     bool IsFinal,
-    bool Cancelled);
+    bool Cancelled,
+    int FoldersScanned = 0);
