@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Nimbus.Scheduled\Nimbus.Scheduled.csproj" />
+    <ProjectReference Include="..\..\src\Nimbus.Core\Nimbus.Core.csproj" />
+    <ProjectReference Include="..\..\src\Nimbus.Engine\Nimbus.Engine.csproj" />
+    <ProjectReference Include="..\..\src\Nimbus.Storage\Nimbus.Storage.csproj" />
+    <ProjectReference Include="..\..\src\Modules\Nimbus.Modules.Cleanup\Nimbus.Modules.Cleanup.csproj" />
+    <ProjectReference Include="..\..\src\Modules\Nimbus.Modules.Privacy\Nimbus.Modules.Privacy.csproj" />
+    <ProjectReference Include="..\..\src\Modules\Nimbus.Modules.Startup\Nimbus.Modules.Startup.csproj" />
+    <ProjectReference Include="..\Nimbus.Testing.Fakes\Nimbus.Testing.Fakes.csproj" />
+  </ItemGroup>
+</Project>

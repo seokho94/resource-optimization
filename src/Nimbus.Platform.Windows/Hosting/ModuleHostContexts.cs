@@ -12,10 +12,13 @@ namespace Nimbus.Platform.Windows.Hosting;
 public static class ModuleHostContexts
 {
     public static MutationContext CreateMutation(HostKind host, ChangeScope scope, string sessionId, IRegistry registry,
-        IClock? clock = null, IModuleLog? log = null, ManagedPcState? managedPc = null)
+        IClock? clock = null, IModuleLog? log = null, ManagedPcState? managedPc = null,
+        Nimbus.Platform.Windows.Files.EngineFileSystem? files = null)
     {
         var reg = new EngineRegistryAdapter(registry);
-        var fs = new UnsupportedFileSystem();
+        var realFiles = files;
+        IFileSystemReader readerFs = realFiles ?? (IFileSystemReader)new UnsupportedFileSystem();
+        IFileSystemWriter writerFs = realFiles ?? (IFileSystemWriter)new UnsupportedFileSystem();
         var services = new Nimbus.Platform.Windows.Services.WindowsServiceManager();
         var tasks = new Nimbus.Platform.Windows.Tasks.WindowsTaskScheduler();
         var inspectors = new UnsupportedInspectors();
@@ -23,7 +26,7 @@ public static class ModuleHostContexts
         return new MutationContext
         {
             Host = host,
-            Files = fs,
+            Files = readerFs,
             Registry = reg,
             Services = services,
             Tasks = tasks,
@@ -37,7 +40,7 @@ public static class ModuleHostContexts
             Log = log ?? new NullModuleLog(),
             SessionId = sessionId,
             Scope = scope,
-            FileWriter = fs,
+            FileWriter = writerFs,
             RegistryWriter = reg,
             ServiceController = services,
             TaskWriter = tasks,
@@ -55,13 +58,14 @@ public static class ModuleHostContexts
     }
 
     /// <summary>Scan·ReadState 단계용(읽기 객체만). 객체 구성은 <see cref="CreateMutation"/>과 같다.</summary>
-    public static ScanContext CreateScan(HostKind host, IRegistry registry, IClock? clock = null, IModuleLog? log = null)
+    public static ScanContext CreateScan(HostKind host, IRegistry registry, IClock? clock = null, IModuleLog? log = null,
+        Nimbus.Platform.Windows.Files.EngineFileSystem? files = null)
     {
         var inspectors = new UnsupportedInspectors();
         return new ScanContext
         {
             Host = host,
-            Files = new UnsupportedFileSystem(),
+            Files = files ?? (IFileSystemReader)new UnsupportedFileSystem(),
             Registry = new EngineRegistryAdapter(registry),
             Services = new UnsupportedServices(),
             Tasks = new Nimbus.Platform.Windows.Tasks.WindowsTaskScheduler(),
