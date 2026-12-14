@@ -39,9 +39,21 @@ public partial class App : Application
         var navigation = new NavigationService();
         var channel = new IpcElevatedBatchChannel(ElevationLauncherFactory.CreateDefault());
         var app = AppComposition.CreateDefault(channel, typeof(App).Assembly.GetName().Version ?? new Version(1, 0), LicenseProvider);
+        _crashGuard = new CrashLoopGuard(CrashLoopGuard.DefaultPath());
         var shell = ShellComposition.Create(app, homeSource, navigation,
-            new JsonUserSettingsStore(JsonUserSettingsStore.DefaultPath()), new WpfThemeApplier(), LicenseProvider);
+            new JsonUserSettingsStore(JsonUserSettingsStore.DefaultPath()), new WpfThemeApplier(), LicenseProvider, _crashGuard);
         new MainWindow { DataContext = shell }.Show();
+
+        // 시작 후 일정 시간 살아 있으면 크래시 루프가 아니다. 정상 종료도 표시한다.
+        _ = Task.Delay(CrashLoopGuard.StableAfter).ContinueWith(_ => _crashGuard.MarkStable(), TaskScheduler.Default);
+    }
+
+    private CrashLoopGuard? _crashGuard;
+
+    protected override void OnExit(ExitEventArgs e)
+    {
+        _crashGuard?.MarkCleanExit();
+        base.OnExit(e);
     }
 
     private async Task RunRevertAllAsync()

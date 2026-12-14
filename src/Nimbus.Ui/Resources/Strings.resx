@@ -25,6 +25,9 @@
   <data name="Nav_Updates" xml:space="preserve"><value>앱 업데이트</value></data>
   <data name="Nav_History" xml:space="preserve"><value>변경 기록</value></data>
   <data name="Page_Placeholder" xml:space="preserve"><value>이 화면은 이후 단계에서 구현됩니다.</value></data>
+  <data name="InfoBar_SafeMode" xml:space="preserve"><value>안전 모드로 시작했습니다. 앱이 연속으로 비정상 종료되어 적용 기능을 껐습니다. 변경 기록 보기와 되돌리기만 사용할 수 있습니다.</value></data>
+  <data name="Flow_ModulePaused" xml:space="preserve"><value>일시 중지됨</value></data>
+  <data name="Schedule_Outcome_Safety" xml:space="preserve"><value>안전 스위치로 중지됨</value></data>
   <data name="InfoBar_RestorePointUnavailable" xml:space="preserve"><value>복원 지점을 만들 수 없는 상태입니다. 변경 전에 되돌리기 정보는 변경 기록에만 저장됩니다.</value></data>
   <data name="InfoBar_RestorePointReady" xml:space="preserve"><value>복원 지점을 만들 수 있습니다.</value></data>
   <data name="InfoBar_InterruptedSessions" xml:space="preserve"><value>중단된 작업 {0}개가 있습니다. 변경 기록에서 확인하세요.</value></data>

@@ -23,8 +23,11 @@ public interface IBatchExecutor
 /// </summary>
 public sealed class CommandDispatcher(
     ModuleRegistry registry, IBatchExecutor batchExecutor, IProcessInspector inspector, IRollbackExecutor? rollbackExecutor = null,
-    RestorePointPolicy? restorePoints = null, IRecoveryService? recovery = null, ITaskRegistrar? taskRegistrar = null)
+    RestorePointPolicy? restorePoints = null, IRecoveryService? recovery = null, ITaskRegistrar? taskRegistrar = null,
+    Nimbus.Core.Safety.ISafetyGate? safety = null)
 {
+    private readonly Nimbus.Core.Safety.ISafetyGate _safety = safety ?? Nimbus.Core.Safety.NullSafetyGate.Instance;
+
     // 이 작업자가 만들어 아직 End하지 않은 복원 지점 순번. 클라이언트가 임의 순번으로 End를 부르지 못하게 한다.
     private readonly HashSet<long> _openRestorePoints = [];
     private readonly Lock _restoreLock = new();
@@ -93,6 +96,14 @@ public sealed class CommandDispatcher(
         {
             if (registry.Find(item.ModuleId) is null)
                 return Fail(request, IpcErrorCode.PolicyViolation, $"이 호스트에서 허용되지 않은 모듈: {item.ModuleId}");
+        }
+
+        // 로컬 안전 스위치(safety.json): 꺼진 모듈이나 철회된 규칙의 항목이 있으면 아무것도 실행하지 않는다(6.2·6.3절). 정리 항목 ID는 '규칙ID[:프로필]'이다.
+        _safety.Refresh();
+        foreach (BatchItem item in payload.Items)
+        {
+            if (_safety.IsModuleDisabled(item.ModuleId) || _safety.IsRuleRevoked(item.TargetId.Split(':')[0]))
+                return Fail(request, IpcErrorCode.PolicyViolation, $"안전 스위치로 중지된 항목: {item.ModuleId}");
         }
 
         return await batchExecutor.ApplyAsync(payload, registry, reportProgress, ct).ConfigureAwait(false);

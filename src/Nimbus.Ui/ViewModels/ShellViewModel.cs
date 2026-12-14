@@ -52,8 +52,14 @@ public sealed class ShellViewModel : ObservableObject
         Func<ShellViewModel, UpdatesViewModel>? updatesFactory = null,
         Func<ShellViewModel, LargeFilesViewModel>? largeFilesFactory = null,
         Func<ShellViewModel, PerformanceViewModel>? performanceFactory = null,
-        Func<ShellViewModel, ScheduleViewModel>? scheduleFactory = null)
+        Func<ShellViewModel, ScheduleViewModel>? scheduleFactory = null,
+        CrashLoopGuard? crashGuard = null,
+        SafeModeState? safeModeState = null)
     {
+        // 3회 연속 비정상 종료 뒤의 실행은 안전 모드: 적용을 끄고 이력·롤백만 쓴다(security-and-release.md 6.1절).
+        IsSafeMode = crashGuard?.BeginSession() ?? false;
+        if (safeModeState is not null)
+            safeModeState.IsActive = IsSafeMode;
         _localization = localization;
         _themeApplier = themeApplier;
         _settingsStore = settingsStore;
@@ -122,9 +128,14 @@ public sealed class ShellViewModel : ObservableObject
             ?? new ScheduleViewModel(localization, new EmptyScheduleService(), () => _navigation.Navigate(PageId.History), () => _navigation.Navigate(PageId.Schedule));
         Schedule.NoticesChanged += RaiseInfoBarChanged;
         _ = Schedule.CheckAsync();
+        ScanFlow.ApplyBlocked = IsSafeMode;
+        Cleanup.ApplyBlocked = IsSafeMode;
         Home = homeFactory?.Invoke(this) ?? new HomeViewModel(localization, new EmptyHomeStatusSource(), StartScanFlow);
         _navigation.Navigate(PageId.Home);
     }
+
+    /// <summary>크래시 루프 안전 모드. true면 적용 버튼이 꺼지고 이력·롤백만 쓸 수 있다.</summary>
+    public bool IsSafeMode { get; }
 
     /// <summary>S-11 변경 이력·롤백.</summary>
     public HistoryViewModel History { get; }
@@ -388,11 +399,13 @@ public sealed class ShellViewModel : ObservableObject
     /// <summary>예약 정리 안내. 이미 S-12에 있으면 화면이 직접 보여 주므로 셸 인포바에는 올리지 않는다.</summary>
     private ScheduleNotice? ShellScheduleNotice => CurrentPage == PageId.Schedule ? null : Schedule.FirstNotice;
 
-    /// <summary>고정 인포바는 한 번에 1개만 보인다. 우선순위: 중단 세션 > 복원 지점 불가 > 예약 정리 안내.</summary>
+    /// <summary>고정 인포바는 한 번에 1개만 보인다. 우선순위: 안전 모드 > 중단 세션 > 복원 지점 불가 > 예약 정리 안내.</summary>
     public bool IsInfoBarVisible => InfoBarCount > 0;
 
     public string InfoBarMessage =>
-        _interruptedSessionCount > 0
+        IsSafeMode
+            ? _localization["InfoBar_SafeMode"]
+            : _interruptedSessionCount > 0
             ? string.Format(_localization.Culture, _localization["InfoBar_InterruptedSessions"], _interruptedSessionCount)
             : _restorePointStatus == RestorePointStatus.Unavailable
                 ? _localization["InfoBar_RestorePointUnavailable"]
@@ -400,7 +413,7 @@ public sealed class ShellViewModel : ObservableObject
 
     /// <summary>인포바 동작 버튼(예약 정리 안내의 [다시 등록]·[조건 보기]). 다른 안내 중에는 비어 있다.</summary>
     public string InfoBarActionText =>
-        _interruptedSessionCount > 0 || _restorePointStatus == RestorePointStatus.Unavailable ? string.Empty : ShellScheduleNotice?.ActionText ?? string.Empty;
+        IsSafeMode || _interruptedSessionCount > 0 || _restorePointStatus == RestorePointStatus.Unavailable ? string.Empty : ShellScheduleNotice?.ActionText ?? string.Empty;
 
     public bool HasInfoBarAction => InfoBarActionText.Length > 0;
 
@@ -411,7 +424,7 @@ public sealed class ShellViewModel : ObservableObject
     public string InfoBarMoreText => string.Format(_localization.Culture, _localization["InfoBar_MoreCount"], InfoBarCount - 1);
 
     private int InfoBarCount =>
-        (_interruptedSessionCount > 0 ? 1 : 0) + (_restorePointStatus == RestorePointStatus.Unavailable ? 1 : 0)
+        (IsSafeMode ? 1 : 0) + (_interruptedSessionCount > 0 ? 1 : 0) + (_restorePointStatus == RestorePointStatus.Unavailable ? 1 : 0)
         + (ShellScheduleNotice is not null ? 1 : 0);
 
     /// <summary>언어를 바꾸면 재시작 없이 모든 바인딩 문자열이 바뀐다.</summary>

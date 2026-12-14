@@ -13,7 +13,8 @@ public static class ShellComposition
         INavigationService navigation,
         IUserSettingsStore settingsStore,
         IThemeApplier themeApplier,
-        ILicenseProvider licenseProvider) =>
+        ILicenseProvider licenseProvider,
+        CrashLoopGuard? crashGuard = null) =>
         new(LocalizationService.Instance, themeApplier, settingsStore, navigation,
             s => new HomeViewModel(LocalizationService.Instance, homeSource, s.StartScanFlow, app.HomeInsights, app.RiskyRestorer,
                 () => navigation.Navigate(PageId.Performance), HomeViewModel.OpenInBrowser),
@@ -26,5 +27,6 @@ public static class ShellComposition
             licenseProvider: licenseProvider,
             largeFilesFactory: _ => new LargeFilesViewModel(LocalizationService.Instance, app.LargeFiles ?? new EmptyLargeFilesService()),
             scheduleFactory: s => new ScheduleViewModel(LocalizationService.Instance, app.Schedule,
-                () => s.Navigate(PageId.History), () => s.Navigate(PageId.Schedule)));
+                () => s.Navigate(PageId.History), () => s.Navigate(PageId.Schedule)),
+            crashGuard: crashGuard, safeModeState: app.SafeMode);
 }
