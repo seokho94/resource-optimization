@@ -17,7 +17,8 @@ public static class ShellComposition
         CrashLoopGuard? crashGuard = null) =>
         new(LocalizationService.Instance, themeApplier, settingsStore, navigation,
             s => new HomeViewModel(LocalizationService.Instance, homeSource, s.StartScanFlow, app.HomeInsights, app.RiskyRestorer,
-                () => navigation.Navigate(PageId.Performance), HomeViewModel.OpenInBrowser),
+                () => navigation.Navigate(PageId.Performance), HomeViewModel.OpenInBrowser,
+                openMemoryWhyNot: () => s.OpenHelpTopic(HelpTopicId.Memory)),
             _ => new ScanFlowViewModel(LocalizationService.Instance, app.Orchestrator, homeSource),
             cleanupFactory: _ => new CleanupViewModel(LocalizationService.Instance, app.Orchestrator),
             privacyFactory: _ => new PrivacyViewModel(LocalizationService.Instance, app.Orchestrator, app.Rollback),

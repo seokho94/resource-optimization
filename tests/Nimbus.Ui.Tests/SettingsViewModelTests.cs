@@ -82,4 +82,66 @@ public sealed class SettingsViewModelTests : IDisposable
     {
         Assert.Equal("개인용 (Pro)", Create(new MemorySettingsStore()).LicenseText);
     }
+
+    [Fact]
+    public void Help_section_has_four_rows_with_paired_strings()
+    {
+        var shell = Create(new MemorySettingsStore());
+        Assert.Equal([HelpTopicId.Registry, HelpTopicId.Memory, HelpTopicId.Prefetch, HelpTopicId.Tcp], shell.HelpTopics.Select(t => t.Id));
+
+        foreach (var culture in new[] { LocalizationService.Korean, LocalizationService.English })
+            foreach (var topic in shell.HelpTopics)
+                foreach (var part in new[] { "Title", "Conclusion", "Why", "Alt", "AltButton" })
+                    Assert.False(string.IsNullOrWhiteSpace(Resources.GetString($"Help_{topic.Id}_{part}", culture)), $"{culture.Name} {topic.Id} {part}");
+
+        Assert.All(shell.HelpTopics, t => Assert.StartsWith("https://", t.EvidenceUrl));
+        Assert.All(shell.HelpTopics, t => Assert.InRange(t.Why.Split('\n').Length, 1, 3));
+    }
+
+    [Theory]
+    [InlineData(HelpTopicId.Registry, PageId.Startup)]
+    [InlineData(HelpTopicId.Memory, PageId.Home)]
+    [InlineData(HelpTopicId.Prefetch, PageId.Cleanup)]
+    [InlineData(HelpTopicId.Tcp, PageId.Performance)]
+    public void Help_alternative_link_navigates_to_the_page(HelpTopicId id, PageId expected)
+    {
+        var navigation = new NavigationService();
+        var shell = new ShellViewModel(new LocalizationService(Resources, LocalizationService.Korean), new NoopThemeApplier(),
+            new MemorySettingsStore { Current = new UserSettings { OnboardingCompleted = true } }, navigation);
+        // 목적지와 다른 곳에서 시작해 이동이 실제로 일어났는지 본다.
+        navigation.Navigate(PageId.Settings);
+
+        shell.HelpTopics.Single(t => t.Id == id).OpenAlternativeCommand.Execute(null);
+
+        Assert.Equal(expected, shell.CurrentPage);
+    }
+
+    [Fact]
+    public void Help_evidence_link_opens_the_source_url()
+    {
+        var opened = new List<string>();
+        var shell = new ShellViewModel(new LocalizationService(Resources, LocalizationService.Korean), new NoopThemeApplier(),
+            new MemorySettingsStore(), openLink: opened.Add);
+
+        shell.HelpTopics[1].OpenEvidenceCommand.Execute(null);
+
+        Assert.Equal([shell.HelpTopics[1].EvidenceUrl], opened);
+    }
+
+    [Fact]
+    public void Home_memory_why_not_link_opens_settings_with_only_the_memory_row_expanded()
+    {
+        var navigation = new NavigationService();
+        var shell = new ShellViewModel(new LocalizationService(Resources, LocalizationService.Korean), new NoopThemeApplier(),
+            new MemorySettingsStore { Current = new UserSettings { OnboardingCompleted = true } }, navigation,
+            s => new HomeViewModel(LocalizationService.Instance, new EmptyHomeStatusSource(), () => { },
+                openMemoryWhyNot: () => s.OpenHelpTopic(HelpTopicId.Memory)));
+        Assert.Equal(PageId.Home, shell.CurrentPage);
+        Assert.All(shell.HelpTopics, t => Assert.False(t.IsExpanded));
+
+        shell.Home.OpenMemoryWhyNotCommand.Execute(null);
+
+        Assert.Equal(PageId.Settings, shell.CurrentPage);
+        Assert.Equal([HelpTopicId.Memory], shell.HelpTopics.Where(t => t.IsExpanded).Select(t => t.Id));
+    }
 }

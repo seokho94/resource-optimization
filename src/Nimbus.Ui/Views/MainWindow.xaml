@@ -152,6 +152,8 @@
                   <TextBlock Margin="0,8,0,0" FontSize="14"
                              Text="{Binding [Home_UptimeLabel], Source={x:Static loc:LocalizationService.Instance}}" />
                   <TextBlock FontSize="16" Text="{Binding UptimeText}" />
+                  <Button Margin="0,8,0,0" HorizontalAlignment="Left" Command="{Binding OpenMemoryWhyNotCommand}"
+                          Content="{Binding [Home_MemoryWhyNot], Source={x:Static loc:LocalizationService.Instance}}" />
                 </StackPanel>
               </Border>
 
@@ -1261,6 +1263,35 @@
               <TextBlock FontSize="16">
                 <Run Text="{Binding [Settings_Version], Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}" /> <Run Text="{Binding VersionText, Mode=OneWay}" />
               </TextBlock>
+
+              <!-- S-16 도움말: 하지 않는 이유 Expander 4행 -->
+              <TextBlock Margin="0,24,0,4" FontSize="16" FontWeight="SemiBold"
+                         Text="{Binding [Settings_Help], Source={x:Static loc:LocalizationService.Instance}}" />
+              <TextBlock Margin="0,0,0,8" FontSize="14"
+                         Text="{Binding [Settings_HelpNotDoing], Source={x:Static loc:LocalizationService.Instance}}" />
+              <ItemsControl ItemsSource="{Binding HelpTopics}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <Expander Margin="0,0,0,4" IsExpanded="{Binding IsExpanded, Mode=TwoWay}"
+                              AutomationProperties.Name="{Binding Title}">
+                      <Expander.Header>
+                        <StackPanel>
+                          <TextBlock FontSize="16" FontWeight="SemiBold" Text="{Binding Title}" />
+                          <TextBlock FontSize="14" TextWrapping="Wrap" Text="{Binding Conclusion}" />
+                        </StackPanel>
+                      </Expander.Header>
+                      <StackPanel Margin="24,8,0,8">
+                        <TextBlock FontSize="14" TextWrapping="Wrap" Text="{Binding Why}" />
+                        <TextBlock Margin="0,8,0,0" FontSize="14" TextWrapping="Wrap" Text="{Binding Alternative}" />
+                        <Button Margin="0,4,0,0" HorizontalAlignment="Left" Command="{Binding OpenAlternativeCommand}"
+                                Content="{Binding AlternativeButton}" />
+                        <Button Margin="0,4,0,0" HorizontalAlignment="Left" Command="{Binding OpenEvidenceCommand}"
+                                Content="{Binding EvidenceLabel}" />
+                      </StackPanel>
+                    </Expander>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
 
               <Button Margin="0,24,0,0" HorizontalAlignment="Left" Command="{Binding ReplayOnboardingCommand}"
                       Content="{Binding [Settings_ReplayOnboarding], Source={x:Static loc:LocalizationService.Instance}}" />

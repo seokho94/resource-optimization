@@ -54,7 +54,8 @@ public sealed class ShellViewModel : ObservableObject
         Func<ShellViewModel, PerformanceViewModel>? performanceFactory = null,
         Func<ShellViewModel, ScheduleViewModel>? scheduleFactory = null,
         CrashLoopGuard? crashGuard = null,
-        SafeModeState? safeModeState = null)
+        SafeModeState? safeModeState = null,
+        Action<string>? openLink = null)
     {
         // 3회 연속 비정상 종료 뒤의 실행은 안전 모드: 적용을 끄고 이력·롤백만 쓴다(security-and-release.md 6.1절).
         IsSafeMode = crashGuard?.BeginSession() ?? false;
@@ -124,6 +125,14 @@ public sealed class ShellViewModel : ObservableObject
             ?? new UpdatesViewModel(localization, new AppUpdateGuide(WinGetCatalogFactory.Create(ComWinGetCatalog.TryCreate, WinGetCatalogFactory.DefaultCachePath())), new WpfClipboardService(), new ShellLinkLauncher());
         LargeFiles = largeFilesFactory?.Invoke(this) ?? new LargeFilesViewModel(localization, new EmptyLargeFilesService());
         Performance = performanceFactory?.Invoke(this) ?? new PerformanceViewModel(localization, new EmptyModuleOrchestrator(), new NoRollbackService());
+        var open = openLink ?? HomeViewModel.OpenInBrowser;
+        HelpTopics =
+        [
+            new(localization, HelpTopicId.Registry, PageId.Startup, "https://support.microsoft.com/en-au/topic/microsoft-support-policy-for-the-use-of-registry-cleaning-utilities-0485f4df-9520-3691-2461-7b0fd54e8b3a", _navigation.Navigate, open),
+            new(localization, HelpTopicId.Memory, PageId.Home, "https://learn.microsoft.com/en-us/sysinternals/downloads/rammap", _navigation.Navigate, open),
+            new(localization, HelpTopicId.Prefetch, PageId.Cleanup, "https://learn.microsoft.com/en-us/answers/questions/2432551/can-i-delete-the-data-in-the-prefetch-folder", _navigation.Navigate, open),
+            new(localization, HelpTopicId.Tcp, PageId.Performance, "https://learn.microsoft.com/en-us/archive/blogs/netgeeks/a-word-about-autotuninglevel-tcp-receive-auto-tuning-level-explained", _navigation.Navigate, open),
+        ];
         Schedule = scheduleFactory?.Invoke(this)
             ?? new ScheduleViewModel(localization, new EmptyScheduleService(), () => _navigation.Navigate(PageId.History), () => _navigation.Navigate(PageId.Schedule));
         Schedule.NoticesChanged += RaiseInfoBarChanged;
@@ -134,6 +143,16 @@ public sealed class ShellViewModel : ObservableObject
         _navigation.Navigate(PageId.Home);
     }
 
+    /// <summary>S-16 설정 > 도움말의 '하지 않는 이유' 4행(F-27).</summary>
+    public IReadOnlyList<HelpTopicViewModel> HelpTopics { get; }
+
+    /// <summary>설정 > 도움말로 가서 해당 항목만 펼친 상태로 연다.</summary>
+    public void OpenHelpTopic(HelpTopicId id)
+    {
+        foreach (var topic in HelpTopics)
+            topic.IsExpanded = topic.Id == id;
+        _navigation.Navigate(PageId.Settings);
+    }
     /// <summary>크래시 루프 안전 모드. true면 적용 버튼이 꺼지고 이력·롤백만 쓸 수 있다.</summary>
     public bool IsSafeMode { get; }
 
