@@ -52,8 +52,15 @@ public sealed class ShellViewModel : ObservableObject
         Func<ShellViewModel, UpdatesViewModel>? updatesFactory = null,
         Func<ShellViewModel, LargeFilesViewModel>? largeFilesFactory = null,
         Func<ShellViewModel, PerformanceViewModel>? performanceFactory = null,
+        Func<ShellViewModel, ScheduleViewModel>? scheduleFactory = null,
+        CrashLoopGuard? crashGuard = null,
+        SafeModeState? safeModeState = null,
         Action<string>? openLink = null)
     {
+        // 3회 연속 비정상 종료 뒤의 실행은 안전 모드: 적용을 끄고 이력·롤백만 쓴다(security-and-release.md 6.1절).
+        IsSafeMode = crashGuard?.BeginSession() ?? false;
+        if (safeModeState is not null)
+            safeModeState.IsActive = IsSafeMode;
         _localization = localization;
         _themeApplier = themeApplier;
         _settingsStore = settingsStore;
@@ -70,6 +77,7 @@ public sealed class ShellViewModel : ObservableObject
             new(localization, PageId.Privacy, "Nav_Privacy", ""),
             new(localization, PageId.Updates, "Nav_Updates", ""),
             new(localization, PageId.Performance, "Nav_Performance", ""),
+            new(localization, PageId.Schedule, "Nav_Schedule", ""),
             new(localization, PageId.History, "Nav_History", ""),
         ];
         FooterNavigation = [new(localization, PageId.Settings, "Nav_Settings", "")];
@@ -125,6 +133,12 @@ public sealed class ShellViewModel : ObservableObject
             new(localization, HelpTopicId.Prefetch, PageId.Cleanup, "https://learn.microsoft.com/en-us/answers/questions/2432551/can-i-delete-the-data-in-the-prefetch-folder", _navigation.Navigate, open),
             new(localization, HelpTopicId.Tcp, PageId.Performance, "https://learn.microsoft.com/en-us/archive/blogs/netgeeks/a-word-about-autotuninglevel-tcp-receive-auto-tuning-level-explained", _navigation.Navigate, open),
         ];
+        Schedule = scheduleFactory?.Invoke(this)
+            ?? new ScheduleViewModel(localization, new EmptyScheduleService(), () => _navigation.Navigate(PageId.History), () => _navigation.Navigate(PageId.Schedule));
+        Schedule.NoticesChanged += RaiseInfoBarChanged;
+        _ = Schedule.CheckAsync();
+        ScanFlow.ApplyBlocked = IsSafeMode;
+        Cleanup.ApplyBlocked = IsSafeMode;
         Home = homeFactory?.Invoke(this) ?? new HomeViewModel(localization, new EmptyHomeStatusSource(), StartScanFlow);
         _navigation.Navigate(PageId.Home);
     }
@@ -139,6 +153,8 @@ public sealed class ShellViewModel : ObservableObject
             topic.IsExpanded = topic.Id == id;
         _navigation.Navigate(PageId.Settings);
     }
+    /// <summary>크래시 루프 안전 모드. true면 적용 버튼이 꺼지고 이력·롤백만 쓸 수 있다.</summary>
+    public bool IsSafeMode { get; }
 
     /// <summary>S-11 변경 이력·롤백.</summary>
     public HistoryViewModel History { get; }
@@ -148,6 +164,12 @@ public sealed class ShellViewModel : ObservableObject
 
     /// <summary>S-14 성능 설정.</summary>
     public PerformanceViewModel Performance { get; }
+
+    /// <summary>S-12 예약 설정. 앱 시작 때 등록 상태를 점검해 안내를 셸 인포바에 올린다.</summary>
+    public ScheduleViewModel Schedule { get; }
+
+    /// <summary>다른 화면에서 페이지를 연다(예: 인포바 동작).</summary>
+    public void Navigate(PageId page) => _navigation.Navigate(page);
 
     /// <summary>S-10 앱 업데이트 안내.</summary>
     public UpdatesViewModel Updates { get; }
@@ -225,7 +247,7 @@ public sealed class ShellViewModel : ObservableObject
 
     /// <summary>아직 구현되지 않은 페이지의 공통 자리 표시. 현재 모든 메뉴 페이지가 구현되어 있다.</summary>
     public bool IsPlaceholderPage => CurrentPage is not (PageId.Home or PageId.Settings or PageId.Scan or PageId.Cleanup
-        or PageId.Startup or PageId.History or PageId.Privacy or PageId.Updates or PageId.LargeFiles or PageId.Performance);
+        or PageId.Startup or PageId.History or PageId.Privacy or PageId.Updates or PageId.LargeFiles or PageId.Performance or PageId.Schedule);
 
     public bool IsStartupPage => CurrentPage == PageId.Startup;
 
@@ -240,6 +262,8 @@ public sealed class ShellViewModel : ObservableObject
     public bool IsUpdatesPage => CurrentPage == PageId.Updates;
 
     public bool IsPerformancePage => CurrentPage == PageId.Performance;
+
+    public bool IsSchedulePage => CurrentPage == PageId.Schedule;
 
     public bool IsScanPage => CurrentPage == PageId.Scan;
 
@@ -391,22 +415,36 @@ public sealed class ShellViewModel : ObservableObject
         }
     }
 
-    /// <summary>고정 인포바는 한 번에 1개만 보인다. 우선순위: 중단 세션 > 복원 지점 불가.</summary>
+    /// <summary>예약 정리 안내. 이미 S-12에 있으면 화면이 직접 보여 주므로 셸 인포바에는 올리지 않는다.</summary>
+    private ScheduleNotice? ShellScheduleNotice => CurrentPage == PageId.Schedule ? null : Schedule.FirstNotice;
+
+    /// <summary>고정 인포바는 한 번에 1개만 보인다. 우선순위: 안전 모드 > 중단 세션 > 복원 지점 불가 > 예약 정리 안내.</summary>
     public bool IsInfoBarVisible => InfoBarCount > 0;
 
     public string InfoBarMessage =>
-        _interruptedSessionCount > 0
+        IsSafeMode
+            ? _localization["InfoBar_SafeMode"]
+            : _interruptedSessionCount > 0
             ? string.Format(_localization.Culture, _localization["InfoBar_InterruptedSessions"], _interruptedSessionCount)
             : _restorePointStatus == RestorePointStatus.Unavailable
                 ? _localization["InfoBar_RestorePointUnavailable"]
-                : string.Empty;
+                : ShellScheduleNotice?.Text ?? string.Empty;
+
+    /// <summary>인포바 동작 버튼(예약 정리 안내의 [다시 등록]·[조건 보기]). 다른 안내 중에는 비어 있다.</summary>
+    public string InfoBarActionText =>
+        IsSafeMode || _interruptedSessionCount > 0 || _restorePointStatus == RestorePointStatus.Unavailable ? string.Empty : ShellScheduleNotice?.ActionText ?? string.Empty;
+
+    public bool HasInfoBarAction => InfoBarActionText.Length > 0;
+
+    public ICommand? InfoBarActionCommand => HasInfoBarAction ? ShellScheduleNotice?.ActionCommand : null;
 
     public bool HasMoreInfoBars => InfoBarCount > 1;
 
     public string InfoBarMoreText => string.Format(_localization.Culture, _localization["InfoBar_MoreCount"], InfoBarCount - 1);
 
     private int InfoBarCount =>
-        (_interruptedSessionCount > 0 ? 1 : 0) + (_restorePointStatus == RestorePointStatus.Unavailable ? 1 : 0);
+        (IsSafeMode ? 1 : 0) + (_interruptedSessionCount > 0 ? 1 : 0) + (_restorePointStatus == RestorePointStatus.Unavailable ? 1 : 0)
+        + (ShellScheduleNotice is not null ? 1 : 0);
 
     /// <summary>언어를 바꾸면 재시작 없이 모든 바인딩 문자열이 바뀐다.</summary>
     public LanguageOption SelectedLanguage
@@ -491,6 +529,10 @@ public sealed class ShellViewModel : ObservableObject
         {
             _ = Performance.LoadAsync();
         }
+        else if (page == PageId.Schedule)
+        {
+            _ = Schedule.LoadAsync();
+        }
     }
 
     private void RaiseNavigationChanged()
@@ -509,6 +551,8 @@ public sealed class ShellViewModel : ObservableObject
         OnPropertyChanged(nameof(IsPrivacyPage));
         OnPropertyChanged(nameof(IsUpdatesPage));
         OnPropertyChanged(nameof(IsPerformancePage));
+        OnPropertyChanged(nameof(IsSchedulePage));
+        RaiseInfoBarChanged();
         OnPropertyChanged(nameof(CurrentTitle));
     }
 
@@ -518,6 +562,9 @@ public sealed class ShellViewModel : ObservableObject
         OnPropertyChanged(nameof(InfoBarMessage));
         OnPropertyChanged(nameof(HasMoreInfoBars));
         OnPropertyChanged(nameof(InfoBarMoreText));
+        OnPropertyChanged(nameof(InfoBarActionText));
+        OnPropertyChanged(nameof(HasInfoBarAction));
+        OnPropertyChanged(nameof(InfoBarActionCommand));
     }
 
     private void OnLocalizationChanged(object? sender, PropertyChangedEventArgs e)

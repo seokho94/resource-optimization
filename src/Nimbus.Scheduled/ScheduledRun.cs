@@ -1,6 +1,7 @@
 // 설계 근거: modules.md 3.1.8절, feature-spec 2.9절(F-19). 무인 정리: 실행 전 검사 → 스캔 → 위험도 '하'·schedulable 항목만 Preview →
 // SessionRunner 적용(Selection.Source = Scheduled) → 이력(Trigger = Scheduled, 확보 용량, HealthSnapshot 전후) → scheduler-state.json.
 using Nimbus.Core.History;
+using Nimbus.Core.Safety;
 using Nimbus.Engine.Abstractions;
 using Nimbus.Engine.Model;
 using Nimbus.Engine.Registry;
@@ -44,9 +45,11 @@ public sealed class ScheduledCleaner(
     Func<bool> integrityCheck,
     IClock clock,
     ScheduledRunOptions? options = null,
-    IToastNotifier? toast = null)
+    IToastNotifier? toast = null,
+    ISafetyGate? safety = null)
 {
     private readonly ScheduledRunOptions _options = options ?? new ScheduledRunOptions();
+    private readonly ISafetyGate _safety = safety ?? NullSafetyGate.Instance;
 
     /// <summary>Scheduled 호스트 레지스트리. 설정 변경형 모듈은 AllowedHosts와 무관하게 제외된다.</summary>
     public static ModuleRegistry CreateRegistry() =>
@@ -70,6 +73,14 @@ public sealed class ScheduledCleaner(
         {
             stateStore.Save(state with { LastRunAt = now, LastOutcome = ScheduledOutcome.IntegrityFailed, IntegrityFailures = state.IntegrityFailures + 1 });
             return new ScheduledRunResult(ScheduledOutcome.IntegrityFailed, SkipReason.None, [], 0, 0);
+        }
+
+        // 로컬 안전 스위치(safety.json)를 읽을 수 없으면 무엇이 꺼졌는지 모르므로 실행하지 않는다(security-and-release.md 6.3절 '캐시 만료 시 실행 안 함' 대응).
+        _safety.Refresh();
+        if (!_safety.IsReadable)
+        {
+            stateStore.Save(state with { LastRunAt = now, LastOutcome = ScheduledOutcome.SafetyUnavailable });
+            return new ScheduledRunResult(ScheduledOutcome.SafetyUnavailable, SkipReason.None, [], 0, 0);
         }
 
         SkipReason reason = conditions.Check();
@@ -155,11 +166,16 @@ public sealed class ScheduledCleaner(
         var selected = registry.Modules
             .Where(m => settings.Modules.Count == 0 || settings.Modules.Contains(m.Descriptor.Id))
             .Where(m => !(rebootPending && m.Descriptor.Id == ScheduledRunOptions.RebootSensitiveModuleId))
+            .Where(m => !_safety.IsModuleDisabled(m.Descriptor.Id))
             .ToList();
 
         foreach (ModuleRegistration registration in selected)
         {
             ct.ThrowIfCancellationRequested();
+            // 모듈마다 적용 직전에 다시 확인한다. 실행 중에 꺼진 모듈·철회된 규칙의 남은 항목은 건너뛴다.
+            _safety.Refresh();
+            if (!_safety.IsReadable || _safety.IsModuleDisabled(registration.Descriptor.Id))
+                continue;
             IOptimizationModule module = registration.Create();
             ScanResult scan;
             using (var scanTimeout = CancellationTokenSource.CreateLinkedTokenSource(ct))
@@ -179,7 +195,7 @@ public sealed class ScheduledCleaner(
                 }
             }
 
-            var eligible = scan.Items.Where(i => IsEligible(i, _options.IsElevated)).ToList();
+            var eligible = _safety.WithoutRevoked(scan).Items.Where(i => IsEligible(i, _options.IsElevated)).ToList();
             IEnumerable<ScanItem> chosen = settings.Items.Count > 0
                 ? eligible.Where(i => settings.Items.Contains(i.TargetId))
                 : eligible.Where(i => i.DefaultSelected);
@@ -190,7 +206,7 @@ public sealed class ScheduledCleaner(
             var selection = new Selection(ids, new Dictionary<string, string>(), SelectionSource.Scheduled);
             ChangeSet set = await module.PreviewAsync(scan, selection, preview, ct).ConfigureAwait(false);
             // 계획 단계의 마지막 방어선: 위험도 하가 아닌 변경은 무엇이든 실행하지 않는다.
-            PlannedChange[] changes = [.. set.Changes.Where(c => c.Risk == RiskLevel.Low)];
+            PlannedChange[] changes = [.. set.Changes.Where(c => c.Risk == RiskLevel.Low && !_safety.IsChangeRevoked(c))];
 
             await ApplyScopeAsync(module, userSessions, changes.Where(c => c.Scope == ChangeScope.User), set.PlanHash, sessions, ct).ConfigureAwait(false);
             if (_options.IsElevated && machineSessions is not null)

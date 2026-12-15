@@ -21,11 +21,29 @@ public sealed record SchedulerSettings
     /// <summary>실행할 정리 항목의 대상 ID(ScanItem.TargetId). 비어 있으면 스캔이 기본 선택한 항목. 어느 쪽이든 위험도 하·schedulable 규칙만 실제 대상이 된다.</summary>
     public IReadOnlyList<string> Items { get; init; } = [];
 
+    /// <summary>정리를 마치면 토스트를 한 번 보낼지(S-12 알림 토글). 기본 켬.</summary>
+    public bool Notify { get; init; } = true;
+
+    /// <summary>UI가 저장할 때 기록한다: 시스템 범위 항목이 있어 작업을 '가장 높은 권한'으로 등록했는지(앱 시작 점검의 기대 값).</summary>
+    public bool MachineScope { get; init; }
+
     /// <summary>예약 일정. 작업 스케줄러 등록(<see cref="ScheduledCleanupService"/>)이 쓰고, 실행기는 읽지 않는다.</summary>
     public ScheduleSpec Schedule { get; init; } = new();
 
     public static string DefaultPath() =>
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "Nimbus", "scheduler.json");
+
+    /// <summary>파일을 쓴다(S-12 [저장]). 디렉터리가 없으면 만든다.</summary>
+    public void Save(string path)
+    {
+        string? dir = Path.GetDirectoryName(path);
+        if (!string.IsNullOrEmpty(dir))
+        {
+            Directory.CreateDirectory(dir);
+        }
+
+        Nimbus.Storage.AtomicFile.WriteAllBytes(path, JsonSerializer.SerializeToUtf8Bytes(this, SchedulerJsonContext.Default.SchedulerSettings));
+    }
 
     /// <summary>파일을 읽는다. 없으면 기본값, 상위 버전이면 <see cref="NotSupportedException"/>.</summary>
     public static SchedulerSettings Load(string path)

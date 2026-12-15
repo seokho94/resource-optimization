@@ -109,6 +109,9 @@
             <TextBlock DockPanel.Dock="Right" VerticalAlignment="Center" FontSize="14"
                        Visibility="{Binding HasMoreInfoBars, Converter={StaticResource BoolToVisibility}}"
                        Text="{Binding InfoBarMoreText}" />
+            <Button DockPanel.Dock="Right" Margin="12,0,0,0" VerticalAlignment="Center" Command="{Binding InfoBarActionCommand}"
+                    Visibility="{Binding HasInfoBarAction, Converter={StaticResource BoolToVisibility}}"
+                    Content="{Binding InfoBarActionText}" />
             <TextBlock VerticalAlignment="Center" FontSize="16" TextWrapping="Wrap" Text="{Binding InfoBarMessage}" />
           </DockPanel>
         </Border>
@@ -928,6 +931,138 @@
                           Content="{Binding [Perf_GameToggle], Source={x:Static loc:LocalizationService.Instance}}" />
                 <TextBlock FontSize="14" TextWrapping="Wrap"
                            Text="{Binding [Perf_GameNote], Source={x:Static loc:LocalizationService.Instance}}" />
+              </StackPanel>
+            </StackPanel>
+          </ScrollViewer>
+
+          <!-- S-12 예약 설정(Pro 표시는 중립색 텍스트, 업셀·가격 문구 없음) -->
+          <ScrollViewer VerticalScrollBarVisibility="Auto"
+                        Visibility="{Binding IsSchedulePage, Converter={StaticResource BoolToVisibility}}">
+            <StackPanel DataContext="{Binding Schedule}" MaxWidth="1040" HorizontalAlignment="Left">
+              <StackPanel Orientation="Horizontal">
+                <TextBlock FontSize="18" FontWeight="SemiBold" VerticalAlignment="Center"
+                           Text="{Binding [Schedule_Title], Source={x:Static loc:LocalizationService.Instance}}" />
+                <TextBlock Margin="8,0,0,0" FontSize="14" VerticalAlignment="Center"
+                           Text="{Binding [Schedule_Pro], Source={x:Static loc:LocalizationService.Instance}}" />
+                <CheckBox Margin="24,0,0,0" VerticalAlignment="Center" IsEnabled="{Binding IsEditable}"
+                          IsChecked="{Binding IsEnabled}"
+                          Content="{Binding [Schedule_Master], Source={x:Static loc:LocalizationService.Instance}}" />
+              </StackPanel>
+              <TextBlock Margin="0,4,0,0" FontSize="14" TextWrapping="Wrap" Text="{Binding NextRunText}" />
+              <StackPanel Orientation="Horizontal" Margin="0,2,0,0">
+                <TextBlock FontSize="14" VerticalAlignment="Center" TextWrapping="Wrap" Text="{Binding LastRunText}" />
+                <Button Margin="12,0,0,0" Command="{Binding ShowResultCommand}"
+                        Visibility="{Binding HasLastRun, Converter={StaticResource BoolToVisibility}}"
+                        Content="{Binding [Schedule_Result], Source={x:Static loc:LocalizationService.Instance}}" />
+              </StackPanel>
+
+              <ItemsControl Margin="0,12,0,0" ItemsSource="{Binding Notices}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <Border Margin="0,0,0,8" Padding="12,8" BorderThickness="1"
+                            BorderBrush="{DynamicResource {x:Static SystemColors.ControlDarkBrushKey}}"
+                            AutomationProperties.Name="{Binding Text}">
+                      <DockPanel>
+                        <Button DockPanel.Dock="Right" Margin="12,0,0,0" Command="{Binding ActionCommand}"
+                                Visibility="{Binding HasAction, Converter={StaticResource BoolToVisibility}}"
+                                Content="{Binding ActionText}" />
+                        <TextBlock VerticalAlignment="Center" FontSize="14" TextWrapping="Wrap" Text="{Binding Text}" />
+                      </DockPanel>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+
+              <Border Margin="0,4,0,0" Padding="12,8" BorderThickness="1"
+                      BorderBrush="{DynamicResource {x:Static SystemColors.ControlDarkBrushKey}}"
+                      AutomationProperties.Name="{Binding [Schedule_Explain], Source={x:Static loc:LocalizationService.Instance}}">
+                <TextBlock FontSize="14" TextWrapping="Wrap"
+                           Text="{Binding [Schedule_Explain], Source={x:Static loc:LocalizationService.Instance}}" />
+              </Border>
+
+              <!-- 규칙 문장: 주기 + 요일/일자 + 시각 -->
+              <WrapPanel Margin="0,16,0,0">
+                <TextBlock VerticalAlignment="Center" FontSize="16" Text="{Binding RulePrefix}" />
+                <ComboBox Margin="8,0,0,0" MinWidth="120" IsEnabled="{Binding IsEditable}" DisplayMemberPath="DisplayName"
+                          ItemsSource="{Binding Frequencies}" SelectedItem="{Binding SelectedFrequency}"
+                          AutomationProperties.Name="{Binding [Schedule_Frequency], Source={x:Static loc:LocalizationService.Instance}}" />
+                <ComboBox Margin="8,0,0,0" MinWidth="120" IsEnabled="{Binding IsEditable}" DisplayMemberPath="DisplayName"
+                          ItemsSource="{Binding Days}" SelectedItem="{Binding SelectedDay}"
+                          Visibility="{Binding IsWeekly, Converter={StaticResource BoolToVisibility}}"
+                          AutomationProperties.Name="{Binding [Schedule_DayOfWeek], Source={x:Static loc:LocalizationService.Instance}}" />
+                <ComboBox Margin="8,0,0,0" MinWidth="80" IsEnabled="{Binding IsEditable}"
+                          ItemsSource="{Binding MonthDays}" SelectedItem="{Binding SelectedDayOfMonth}"
+                          Visibility="{Binding IsMonthly, Converter={StaticResource BoolToVisibility}}"
+                          AutomationProperties.Name="{Binding [Schedule_DayOfMonth], Source={x:Static loc:LocalizationService.Instance}}" />
+                <ComboBox Margin="8,0,0,0" MinWidth="120" IsEnabled="{Binding IsEditable}" DisplayMemberPath="Text"
+                          ItemsSource="{Binding Times}" SelectedItem="{Binding SelectedTime}"
+                          AutomationProperties.Name="{Binding [Schedule_Time], Source={x:Static loc:LocalizationService.Instance}}" />
+                <TextBlock Margin="8,0,0,0" VerticalAlignment="Center" FontSize="16" TextWrapping="Wrap"
+                           Text="{Binding [Schedule_RuleSuffix], Source={x:Static loc:LocalizationService.Instance}}" />
+              </WrapPanel>
+
+              <StackPanel Margin="0,8,0,0">
+                <TextBlock FontSize="14" FontWeight="SemiBold"
+                           Text="{Binding [Schedule_Conditions], Source={x:Static loc:LocalizationService.Instance}}" />
+                <CheckBox Margin="0,4,0,0" IsChecked="{Binding ConditionsAlwaysOn, Mode=OneWay}" IsEnabled="False"
+                          Content="{Binding [Schedule_Cond_Power], Source={x:Static loc:LocalizationService.Instance}}" />
+                <CheckBox Margin="0,4,0,0" IsChecked="{Binding ConditionsAlwaysOn, Mode=OneWay}" IsEnabled="False"
+                          Content="{Binding [Schedule_Cond_Idle], Source={x:Static loc:LocalizationService.Instance}}" />
+                <CheckBox Margin="0,4,0,0" IsChecked="{Binding ConditionsAlwaysOn, Mode=OneWay}" IsEnabled="False"
+                          Content="{Binding [Schedule_Cond_FullScreen], Source={x:Static loc:LocalizationService.Instance}}" />
+                <TextBlock Margin="0,4,0,0" FontSize="13" TextWrapping="Wrap"
+                           Text="{Binding [Schedule_Cond_Note], Source={x:Static loc:LocalizationService.Instance}}" />
+              </StackPanel>
+
+              <DockPanel Margin="0,16,0,0">
+                <TextBlock DockPanel.Dock="Right" FontSize="13"
+                           Text="{Binding [Schedule_TargetsHint], Source={x:Static loc:LocalizationService.Instance}}" />
+                <TextBlock FontSize="16" FontWeight="SemiBold"
+                           Text="{Binding [Schedule_Targets], Source={x:Static loc:LocalizationService.Instance}}" />
+              </DockPanel>
+              <ItemsControl Margin="0,4,0,0" ItemsSource="{Binding Targets}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <StackPanel Orientation="Horizontal" Margin="0,2">
+                      <CheckBox VerticalAlignment="Center" IsChecked="{Binding IsSelected}" IsEnabled="{Binding IsSelectable}"
+                                Content="{Binding Name}" />
+                      <TextBlock Margin="8,0,0,0" VerticalAlignment="Center" FontSize="14" Text="&#xE83D;"
+                                 FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                                 Visibility="{Binding NeedsAdmin, Converter={StaticResource BoolToVisibility}}"
+                                 AutomationProperties.Name="{Binding [Schedule_Admin], Source={x:Static loc:LocalizationService.Instance}}" />
+                      <TextBlock Margin="8,0,0,0" VerticalAlignment="Center" FontSize="13"
+                                 Visibility="{Binding IsNotTarget, Converter={StaticResource BoolToVisibility}}"
+                                 Text="{Binding [Schedule_NotTarget], Source={x:Static loc:LocalizationService.Instance}}" />
+                    </StackPanel>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <TextBlock Margin="0,4,0,0" FontSize="14" TextWrapping="Wrap"
+                         Text="{Binding [Schedule_TargetsEmpty], Source={x:Static loc:LocalizationService.Instance}}">
+                <TextBlock.Style>
+                  <Style TargetType="TextBlock">
+                    <Setter Property="Visibility" Value="Visible" />
+                    <Style.Triggers>
+                      <DataTrigger Binding="{Binding HasTargets}" Value="True">
+                        <Setter Property="Visibility" Value="Collapsed" />
+                      </DataTrigger>
+                    </Style.Triggers>
+                  </Style>
+                </TextBlock.Style>
+              </TextBlock>
+
+              <CheckBox Margin="0,16,0,0" IsEnabled="{Binding IsEditable}" IsChecked="{Binding NotifyOnComplete}"
+                        Content="{Binding [Schedule_Notify], Source={x:Static loc:LocalizationService.Instance}}" />
+
+              <TextBlock Margin="0,12,0,0" FontSize="13" TextWrapping="Wrap"
+                         Visibility="{Binding ShowUacNote, Converter={StaticResource BoolToVisibility}}"
+                         Text="{Binding [Schedule_UacNote], Source={x:Static loc:LocalizationService.Instance}}" />
+              <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                <Button MinWidth="96" MinHeight="36" Command="{Binding SaveCommand}"
+                        Content="{Binding [Schedule_Save], Source={x:Static loc:LocalizationService.Instance}}" />
+                <TextBlock Margin="12,0,0,0" VerticalAlignment="Center" FontSize="14" TextWrapping="Wrap" Text="{Binding SaveMessage}"
+                           Visibility="{Binding HasSaveMessage, Converter={StaticResource BoolToVisibility}}"
+                           AutomationProperties.LiveSetting="Polite" />
               </StackPanel>
             </StackPanel>
           </ScrollViewer>

@@ -9,8 +9,11 @@ public enum OrchestrationStage { Scan, Plan, Apply }
 /// <summary>진행률 알림. <see cref="Completed"/>/<see cref="Total"/>은 단계 안의 모듈 수 기준이다.</summary>
 public sealed record OrchestrationProgress(OrchestrationStage Stage, string? ModuleId, int Completed, int Total, string? Message = null);
 
-/// <summary>모듈 하나의 스캔 결과. 스캔이 실패하거나 시간 초과면 <see cref="Scan"/>이 null이고 <see cref="ErrorCode"/>가 채워진다(C11: 모듈 오류는 격리).</summary>
-public sealed record ModuleScanOutcome(ModuleDescriptor Descriptor, ScanResult? Scan, string? ErrorCode);
+/// <summary>
+/// 모듈 하나의 스캔 결과. 스캔이 실패하거나 시간 초과면 <see cref="Scan"/>이 null이고 <see cref="ErrorCode"/>가 채워진다(C11: 모듈 오류는 격리).
+/// <see cref="Paused"/>는 로컬 안전 스위치(safety.json)로 꺼진 모듈이다(스캔하지 않음, 목록에 '일시 중지됨' 표시).
+/// </summary>
+public sealed record ModuleScanOutcome(ModuleDescriptor Descriptor, ScanResult? Scan, string? ErrorCode, bool Paused = false);
 
 /// <summary>미리보기 결과. 적용은 이 계획대로만 실행한다.</summary>
 public sealed record ModulePlan(ModuleDescriptor Descriptor, ScanResult Scan, ChangeSet ChangeSet)

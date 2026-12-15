@@ -82,7 +82,7 @@ public sealed class CleanupViewModel : ObservableObject
         _localization = localization;
         _orchestrator = orchestrator;
         RefreshCommand = new RelayCommand(() => _ = LoadAsync(), () => !IsBusy);
-        CleanCommand = new RelayCommand(() => IsConfirming = true, () => !IsBusy && !IsConfirming && SelectedCount > 0);
+        CleanCommand = new RelayCommand(() => IsConfirming = true, () => !IsBusy && !IsConfirming && SelectedCount > 0 && !ApplyBlocked);
         ConfirmCommand = new RelayCommand(() => _ = ApplyAsync(), () => IsConfirming && !IsBusy);
         CancelConfirmCommand = new RelayCommand(() => IsConfirming = false, () => IsConfirming);
         _localization.PropertyChanged += (_, _) => OnPropertyChanged(string.Empty);
@@ -91,6 +91,19 @@ public sealed class CleanupViewModel : ObservableObject
     public ICommand RefreshCommand { get; }
 
     /// <summary>[정리]: 선택 항목을 확인 단계로 보낸다.</summary>
+    /// <summary>안전 모드에서는 정리 적용을 막는다(이력·롤백만 사용).</summary>
+    public bool ApplyBlocked
+    {
+        get => _applyBlocked;
+        set
+        {
+            if (SetProperty(ref _applyBlocked, value))
+                RaiseCommandsChanged();
+        }
+    }
+
+    private bool _applyBlocked;
+
     public ICommand CleanCommand { get; }
 
     public ICommand ConfirmCommand { get; }

@@ -15,6 +15,8 @@ public enum ScheduledOutcome
     TimedOut,
     IntegrityFailed,
     Failed,
+    /// <summary>로컬 안전 스위치(safety.json)를 읽을 수 없어 실행하지 않았다.</summary>
+    SafetyUnavailable,
 }
 
 /// <summary>조건이 맞지 않아 건너뛴 이유.</summary>

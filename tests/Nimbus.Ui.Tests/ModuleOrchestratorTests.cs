@@ -88,12 +88,16 @@ public sealed class ModuleOrchestratorTests : IDisposable
         public void Report(T value) => handler(value);
     }
 
-    private (ModuleOrchestrator Orchestrator, HistoryStore Store) Create(FakeChannel channel, params ModuleRegistration[] modules)
+    private (ModuleOrchestrator Orchestrator, HistoryStore Store) Create(FakeChannel channel, params ModuleRegistration[] modules) =>
+        Create(channel, null, null, modules);
+
+    private (ModuleOrchestrator Orchestrator, HistoryStore Store) Create(
+        FakeChannel channel, Nimbus.Core.Safety.ISafetyGate? gate, Nimbus.Ui.Services.SafeModeState? safeMode, params ModuleRegistration[] modules)
     {
         var registry = ModuleRegistry.Create(HostKind.Ui, modules);
         var store = new HistoryStore(_root);
         var sessions = new ModuleSessionService(store, SessionScope.User, _ => _env.CreateMutationContext());
-        return (new ModuleOrchestrator(registry, _env.CreateScanContext, _env.CreatePreviewContext(), sessions, channel, _env.Clock), store);
+        return (new ModuleOrchestrator(registry, _env.CreateScanContext, _env.CreatePreviewContext(), sessions, channel, _env.Clock, gate, safeMode), store);
     }
 
     private static ModuleRegistration Register(FakeModule module) => new(module.Descriptor, () => module);
@@ -105,6 +109,58 @@ public sealed class ModuleOrchestratorTests : IDisposable
             .ToDictionary(s => s.Descriptor.Id, s => ModuleOrchestrator.DefaultSelection(s.Scan!));
         ApplyPlan plan = await orchestrator.PreviewAsync(scans, selections, null, CancellationToken.None);
         return (scans, plan);
+    }
+
+    private sealed class Gate(string[]? modules = null) : Nimbus.Core.Safety.ISafetyGate
+    {
+        public bool IsReadable => true;
+        public List<string> Disabled { get; } = [.. modules ?? []];
+        public bool IsModuleDisabled(string moduleId) => Disabled.Contains(moduleId);
+        public bool IsRuleRevoked(string ruleId) => false;
+        public void Refresh() { }
+    }
+
+    [Fact]
+    public async Task Disabled_module_is_reported_paused_and_not_scanned()
+    {
+        var applied = new List<string>();
+        var (orchestrator, _) = Create(new FakeChannel(), new Gate(["A"]), null,
+            Register(new FakeModule("A", ChangeScope.User, 1, 1, applied)), Register(new FakeModule("B", ChangeScope.User, 2, 1, applied)));
+
+        var scans = await orchestrator.ScanAsync(null, CancellationToken.None);
+
+        ModuleScanOutcome paused = Assert.Single(scans, s => s.Descriptor.Id == "A");
+        Assert.True(paused.Paused);
+        Assert.Null(paused.Scan);
+        Assert.NotNull(Assert.Single(scans, s => s.Descriptor.Id == "B").Scan);
+    }
+
+    [Fact]
+    public async Task Module_disabled_after_preview_is_skipped_at_apply_time()
+    {
+        var applied = new List<string>();
+        var gate = new Gate();
+        var (orchestrator, _) = Create(new FakeChannel(), gate, null,
+            Register(new FakeModule("A", ChangeScope.User, 1, 1, applied)), Register(new FakeModule("B", ChangeScope.User, 2, 1, applied)));
+        var (_, plan) = await ScanAndPlanAsync(orchestrator);
+
+        gate.Disabled.Add("B"); // 진행 중에 꺼짐: 남은 모듈만 건너뛴다.
+        await orchestrator.ApplyAsync(plan, SessionTrigger.Manual, null, CancellationToken.None);
+
+        Assert.Equal(["A-i1"], applied);
+    }
+
+    [Fact]
+    public async Task Safe_mode_blocks_apply()
+    {
+        var applied = new List<string>();
+        var (orchestrator, _) = Create(new FakeChannel(), null, new Nimbus.Ui.Services.SafeModeState { IsActive = true },
+            Register(new FakeModule("A", ChangeScope.User, 1, 1, applied)));
+        var (_, plan) = await ScanAndPlanAsync(orchestrator);
+
+        await orchestrator.ApplyAsync(plan, SessionTrigger.Manual, null, CancellationToken.None);
+
+        Assert.Empty(applied);
     }
 
     [Fact]

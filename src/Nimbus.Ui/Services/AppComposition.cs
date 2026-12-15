@@ -1,6 +1,8 @@
 using System.IO;
 using Nimbus.Core.History;
+using Nimbus.Core.Licensing;
 using Nimbus.Core.Platform;
+using Nimbus.Core.Safety;
 using Nimbus.Definitions;
 using Nimbus.Engine.Abstractions;
 using Nimbus.Engine.Registry;
@@ -12,6 +14,8 @@ using Nimbus.Platform.Windows.Hosting;
 using Nimbus.Platform.Windows.Info;
 using Nimbus.Platform.Windows.Registry;
 using Nimbus.Platform.Windows.Safety;
+using Nimbus.Platform.Windows.Tasks;
+using Nimbus.Scheduled;
 using Nimbus.Storage;
 using Nimbus.Storage.Sessions;
 using Nimbus.Ui.Localization;
@@ -30,12 +34,16 @@ public sealed record AppServices(
     IStartupAppsService StartupApps,
     IScheduledTasksService ScheduledTasks,
     DescriptionMatcher Descriptions,
+    IScheduleService Schedule,
     ILargeFilesService? LargeFiles = null)
 {
     /// <summary>홈 F-17 카드·디스크 타일 원본과 위험 설정 복구 실행기. 구성하지 않으면 빈 구현이다.</summary>
     public IHomeInsightSource HomeInsights { get; init; } = new EmptyHomeInsightSource();
 
     public IRiskySettingRestorer RiskyRestorer { get; init; } = new NoRiskySettingRestorer();
+
+    /// <summary>크래시 루프 안전 모드 상태. 셸이 켜고 오케스트레이터가 적용을 막는 데 쓴다.</summary>
+    public SafeModeState SafeMode { get; init; } = new();
 
     /// <summary>S-08 화면 모델. 시작 프로그램·예약 작업 서비스와 설명 DB를 구성에서 가져온다.</summary>
     public StartupAppsViewModel CreateStartupAppsViewModel(LocalizationService localization) =>
@@ -52,7 +60,10 @@ public sealed record AppCompositionInputs(
     IClock Clock,
     DefinitionBootstrapResult Definitions,
     IHistoryService History,
-    ILargeFilesService? LargeFiles = null);
+    ILargeFilesService? LargeFiles = null,
+    Func<IModuleOrchestrator, IScheduleService>? ScheduleFactory = null,
+    ISafetyGate? Safety = null,
+    SafeModeState? SafeMode = null);
 
 /// <summary>정의 파일 적용 결과. 실패한 항목은 내장 기본값을 쓴다.</summary>
 public sealed record DefinitionBootstrapResult(
@@ -74,7 +85,7 @@ public static class AppComposition
             Nimbus.Engine.Generated.Nimbus_Modules_HealthModuleCatalog.Registrations);
 
     /// <summary>실제 플랫폼 객체로 구성한다. 관리되는 PC 판정(P-6)을 미리보기 컨텍스트에 넣고 정의 파일을 검증해 적용한다.</summary>
-    public static AppServices CreateDefault(IpcElevatedBatchChannel channel, Version appVersion)
+    public static AppServices CreateDefault(IpcElevatedBatchChannel channel, Version appVersion, ILicenseProvider? license = null)
     {
         var windowsRegistry = new WindowsRegistry();
         var clock = SystemClock.Instance;
@@ -91,26 +102,40 @@ public static class AppComposition
             clock,
             definitions,
             HistoryComposition.Create(channel),
-            new LargeFilesService(new WindowsLargeFileSystem(), new WindowsRecycleBin(), clock)));
+            new LargeFilesService(new WindowsLargeFileSystem(), new WindowsRecycleBin(), clock),
+            orchestrator => CreateScheduleService(channel, orchestrator, license ?? new LocalLicenseProvider()),
+            SafetySwitchStore.CreateDefault(new Nimbus.Platform.Windows.Trust.WindowsAclChecker())));
     }
 
     public static AppServices Create(AppCompositionInputs inputs)
     {
         ModuleRegistry registry = CreateRegistry();
         var sessions = new ModuleSessionService(inputs.UserStore, SessionScope.User, inputs.MutationContext);
+        SafeModeState safeMode = inputs.SafeMode ?? new SafeModeState();
         var orchestrator = new ModuleOrchestrator(
-            registry, inputs.ScanContext, inputs.Preview, sessions, inputs.Channel, inputs.Clock);
+            registry, inputs.ScanContext, inputs.Preview, sessions, inputs.Channel, inputs.Clock, inputs.Safety, safeMode);
         Task<bool> Undo(StartupUndoHandle handle, CancellationToken ct) => UndoSessionAsync(inputs.History, handle, ct);
         return new AppServices(
             registry, orchestrator, new ModuleRollbackService(registry, sessions), inputs.Definitions, inputs.History,
             new OrchestratorStartupAppsService(orchestrator, Undo),
             new OrchestratorScheduledTasksService(orchestrator, Undo),
             new DescriptionMatcher(inputs.Definitions.Descriptions ?? DescriptionsLoader.BuiltinFile),
+            inputs.ScheduleFactory?.Invoke(orchestrator) ?? new EmptyScheduleService(),
             inputs.LargeFiles)
         {
             HomeInsights = new HomeInsightSource(inputs.ScanContext),
             RiskyRestorer = new OrchestratorRiskySettingRestorer(orchestrator),
+            SafeMode = safeMode,
         };
+    }
+
+    /// <summary>S-12: 작업 스케줄러·상태 파일·라이선스를 묶는다. 시스템 범위 항목이 있는 저장만 상승 작업자로 보낸다.</summary>
+    private static ScheduleService CreateScheduleService(IpcElevatedBatchChannel channel, IModuleOrchestrator orchestrator, ILicenseProvider license)
+    {
+        var tasks = new WindowsTaskScheduler();
+        var stateStore = new SchedulerStateStore(SchedulerStateStore.DefaultPath());
+        var cleanup = new ScheduledCleanupService(tasks, tasks, tasks, new IpcElevatedScheduleRegistrar(channel), license, stateStore);
+        return new ScheduleService(cleanup, stateStore, orchestrator, key => LocalizationService.Instance[key]);
     }
 
     /// <summary>끈 항목의 세션을 이력에서 찾아 되돌린다. 사용자·시스템 범위 모두 이력 서비스가 처리한다(시스템은 상승 작업자 경유).</summary>

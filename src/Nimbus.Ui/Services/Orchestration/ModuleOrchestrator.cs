@@ -2,10 +2,12 @@
 // 사용자 범위 항목은 이 프로세스에서 SessionRunner로 적용하고, 시스템 범위 항목은 상승 작업자에 ApplyBatch로 보낸다.
 using Nimbus.Core.Contracts;
 using Nimbus.Core.History;
+using Nimbus.Core.Safety;
 using Nimbus.Engine.Abstractions;
 using Nimbus.Engine.Model;
 using Nimbus.Engine.Registry;
 using Nimbus.Storage.Sessions;
+using Nimbus.Ui.Services;
 
 namespace Nimbus.Ui.Services.Orchestration;
 
@@ -14,26 +16,39 @@ namespace Nimbus.Ui.Services.Orchestration;
 /// <param name="preview">Plan 단계 컨텍스트.</param>
 /// <param name="userSessions">사용자 범위 이력 저장소를 쓰는 세션 서비스. 적용 결과·저널을 HistoryStore에 남긴다.</param>
 /// <param name="elevated">시스템 범위 항목을 보낼 통로.</param>
+/// <param name="safety">로컬 안전 스위치. 꺼진 모듈은 스캔·적용하지 않고, 철회된 규칙의 항목은 스캔 결과·적용에서 뺀다.</param>
 public sealed class ModuleOrchestrator(
     ModuleRegistry registry,
     Func<ScanContext> scanContextFactory,
     PreviewContext preview,
     ModuleSessionService userSessions,
     IElevatedBatchChannel elevated,
-    IClock clock) : IModuleOrchestrator
+    IClock clock,
+    ISafetyGate? safety = null,
+    SafeModeState? safeMode = null) : IModuleOrchestrator
 {
+    private readonly ISafetyGate _safety = safety ?? NullSafetyGate.Instance;
+
     /// <summary>
     /// 레지스트리의 모든 모듈을 실행 순서대로 스캔한다. 모듈 하나의 실패·시간 초과는 다른 모듈에 영향을 주지 않는다.
     /// 취소하면 예외 없이 그때까지 끝난 모듈의 결과만 돌려준다(S-03: 완료된 스캐너 결과만 S-04로).
     /// </summary>
     public async Task<IReadOnlyList<ModuleScanOutcome>> ScanAsync(IProgress<OrchestrationProgress>? progress, CancellationToken ct)
     {
+        _safety.Refresh();
         var outcomes = new List<ModuleScanOutcome>();
         int total = registry.Modules.Count;
         foreach (ModuleRegistration registration in registry.Modules)
         {
             if (ct.IsCancellationRequested)
                 break;
+            if (_safety.IsModuleDisabled(registration.Descriptor.Id))
+            {
+                outcomes.Add(new ModuleScanOutcome(registration.Descriptor, null, null, Paused: true));
+                progress?.Report(new OrchestrationProgress(OrchestrationStage.Scan, registration.Descriptor.Id, outcomes.Count, total));
+                continue;
+            }
+
             try
             {
                 outcomes.Add(await ScanOneAsync(registration, ct).ConfigureAwait(false));
@@ -55,7 +70,7 @@ public sealed class ModuleOrchestrator(
         try
         {
             ScanResult scan = await registration.Create().ScanAsync(scanContextFactory(), timeout.Token).ConfigureAwait(false);
-            return new ModuleScanOutcome(descriptor, scan, null);
+            return new ModuleScanOutcome(descriptor, _safety.WithoutRevoked(scan), null);
         }
         catch (OperationCanceledException) when (!ct.IsCancellationRequested)
         {
@@ -103,6 +118,9 @@ public sealed class ModuleOrchestrator(
         ApplyPlan plan, SessionTrigger trigger, IProgress<OrchestrationProgress>? progress, CancellationToken ct)
     {
         var sessions = new List<SessionRecord>();
+        // 안전 모드(크래시 루프)에서는 어떤 화면에서 왔든 적용하지 않는다.
+        if (safeMode is { IsActive: true })
+            return new ApplyReport(sessions, new MachineApplyReport(MachineApplyStatus.NotNeeded, null, 0, true, null), false);
         int done = 0;
         int total = plan.Modules.Count(m => m.UserChanges.Count > 0);
 
@@ -111,9 +129,17 @@ public sealed class ModuleOrchestrator(
             if (ct.IsCancellationRequested)
                 break;
 
+            // 적용 직전 확인: 진행 중이던 세션도 꺼진 모듈·철회된 규칙의 남은 항목은 건너뛴다(6.3절).
+            _safety.Refresh();
+            if (_safety.IsModuleDisabled(module.Descriptor.Id))
+                continue;
+            PlannedChange[] userChanges = [.. module.UserChanges.Where(c => !_safety.IsChangeRevoked(c))];
+            if (userChanges.Length == 0)
+                continue;
+
             ModuleRegistration registration = registry.Find(module.Descriptor.Id)!;
             var (session, _) = await userSessions.ApplyAsync(
-                registration.Create(), module.UserChanges, module.ChangeSet.PlanHash, null, trigger, ct).ConfigureAwait(false);
+                registration.Create(), userChanges, module.ChangeSet.PlanHash, null, trigger, ct).ConfigureAwait(false);
             sessions.Add(session);
             progress?.Report(new OrchestrationProgress(OrchestrationStage.Apply, module.Descriptor.Id, ++done, total));
         }
@@ -125,9 +151,10 @@ public sealed class ModuleOrchestrator(
     private async Task<MachineApplyReport> ApplyMachineAsync(ApplyPlan plan, IProgress<OrchestrationProgress>? progress, CancellationToken ct)
     {
         var items = new List<BatchItem>();
-        foreach (ModulePlan module in plan.Modules)
+        _safety.Refresh();
+        foreach (ModulePlan module in plan.Modules.Where(m => !_safety.IsModuleDisabled(m.Descriptor.Id)))
         {
-            foreach (PlannedChange change in module.MachineChanges)
+            foreach (PlannedChange change in module.MachineChanges.Where(c => !_safety.IsChangeRevoked(c)))
             {
                 // 작업자는 대상 ID로 다시 스캔해 대상을 찾는다. 경로·키는 보내지 않는다.
                 ScanItem? scanItem = module.Scan.Items.FirstOrDefault(i => i.Target == change.Target);

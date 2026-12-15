@@ -2,6 +2,7 @@
 // 사용법: Nimbus.Scheduled [--settings <scheduler.json>] [--history-root <dir>] [--state <scheduler-state.json>]
 using Nimbus.Core.History;
 using Nimbus.Core.Trust;
+using Nimbus.Definitions;
 using Nimbus.Engine.Abstractions;
 using Nimbus.Engine.Safety;
 using Nimbus.Modules.Health;
@@ -67,11 +68,12 @@ try
         () => collector.Collect(),
         VerifyOwnBinary,
         clock,
-        toast: new Nimbus.Platform.Windows.Notifications.WindowsToastNotifier());
+        toast: settings.Notify ? new Nimbus.Platform.Windows.Notifications.WindowsToastNotifier() : null,
+        safety: SafetySwitchStore.CreateDefault(new WindowsAclChecker()));
 
     var result = await cleaner.RunAsync(settings);
     Console.Out.WriteLine($"outcome={result.Outcome} skip={result.SkipReason} sessions={result.SessionIds.Count} freed={result.FreedBytes}");
-    return result.Outcome is ScheduledOutcome.IntegrityFailed or ScheduledOutcome.Failed ? 1 : 0;
+    return result.Outcome is ScheduledOutcome.IntegrityFailed or ScheduledOutcome.Failed or ScheduledOutcome.SafetyUnavailable ? 1 : 0;
 }
 catch (Exception ex)
 {

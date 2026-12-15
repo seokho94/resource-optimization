@@ -124,4 +124,34 @@ public sealed class CommandDispatcherTests
         Assert.Equal(IpcErrorCode.PolicyViolation, r.ErrorCode);
         Assert.Equal(0, executor.Calls);
     }
+
+    private sealed class Gate(string? module = null, string? rule = null) : Nimbus.Core.Safety.ISafetyGate
+    {
+        public bool IsReadable => true;
+        public bool IsModuleDisabled(string moduleId) => moduleId == module;
+        public bool IsRuleRevoked(string ruleId) => ruleId == rule;
+        public void Refresh() { }
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task ApplyBatch_with_switched_off_module_or_revoked_rule_is_rejected_without_running(bool byModule)
+    {
+        var executor = new Executor();
+        var registry = ElevatedComposition.CreateModuleRegistry();
+        string moduleId = registry.Modules[0].Descriptor.Id;
+        var dispatcher = new CommandDispatcher(registry, executor, new Inspector(true),
+            safety: byModule ? new Gate(module: moduleId) : new Gate(rule: "wer.machine"));
+        var payload = new ApplyBatchPayload
+        {
+            SessionId = "s1",
+            Items = [new BatchItem { ModuleId = moduleId, Operation = "delete", TargetId = "wer.machine:profile" }],
+        };
+
+        IpcResponse r = await Run(dispatcher, Request(IpcCommand.ApplyBatch, payload));
+
+        Assert.Equal(IpcErrorCode.PolicyViolation, r.ErrorCode);
+        Assert.Equal(0, executor.Calls);
+    }
 }
