@@ -19,7 +19,8 @@ internal static class StaHarness
         using var ready = new ManualResetEventSlim();
         var thread = new Thread(() =>
         {
-            _ = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
+            // 실제 앱(App.xaml)처럼 Fluent 테마를 켠다. 디자인 시스템 스타일이 Fluent 기본 스타일(AccentButtonStyle 등)을 이어받는다.
+            _ = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown, ThemeMode = ThemeMode.Light };
             dispatcher = Dispatcher.CurrentDispatcher;
             ready.Set();
             Dispatcher.Run();

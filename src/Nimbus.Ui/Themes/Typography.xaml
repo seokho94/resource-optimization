@@ -1,0 +1,119 @@
+<!--
+  글자 스타일(ui-ux.md 2.5.3 타입 램프). 화면 XAML은 FontSize·FontWeight·FontFamily를 직접 쓰지 않고 이 스타일만 쓴다.
+  기본 글자색은 창(Fluent 테마)에서 물려받고, 보조 글자만 TextFillColorSecondaryBrush를 쓴다.
+-->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <ResourceDictionary.MergedDictionaries>
+    <ResourceDictionary Source="Tokens.xaml" />
+  </ResourceDictionary.MergedDictionaries>
+
+  <!-- 홈·결과 화면의 핵심 수치 1개(Title Large 40) -->
+  <Style x:Key="Nimbus.Text.Display" TargetType="TextBlock">
+    <Setter Property="FontSize" Value="{StaticResource Nimbus.FontSize.Display}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+  </Style>
+
+  <!-- 페이지 제목(Title 28), 화면당 1개 -->
+  <Style x:Key="Nimbus.Text.PageTitle" TargetType="TextBlock">
+    <Setter Property="FontSize" Value="{StaticResource Nimbus.FontSize.Title}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+  </Style>
+
+  <!-- 큰 섹션 제목·합계·한 줄 요약(Subtitle 20), 화면당 2개 이하 -->
+  <Style x:Key="Nimbus.Text.Subtitle" TargetType="TextBlock">
+    <Setter Property="FontSize" Value="{StaticResource Nimbus.FontSize.Subtitle}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+  </Style>
+
+  <!-- 섹션 머리(Body Strong 14). 카드 바깥의 묶음 제목 -->
+  <Style x:Key="Nimbus.Text.SectionHeader" TargetType="TextBlock">
+    <Setter Property="FontSize" Value="{StaticResource Nimbus.FontSize.Body}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+    <Setter Property="Margin" Value="0,24,0,8" />
+  </Style>
+
+  <!-- 행·카드의 이름, 강조할 수치(Body Strong 14) -->
+  <Style x:Key="Nimbus.Text.BodyStrong" TargetType="TextBlock">
+    <Setter Property="FontSize" Value="{StaticResource Nimbus.FontSize.Body}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+  </Style>
+
+  <!-- 본문·값(Body 14) -->
+  <Style x:Key="Nimbus.Text.Body" TargetType="TextBlock">
+    <Setter Property="FontSize" Value="{StaticResource Nimbus.FontSize.Body}" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+  </Style>
+
+  <!-- 상황 메시지(Body 14): 문구가 비면 자리를 차지하지 않는다 -->
+  <Style x:Key="Nimbus.Text.Message" TargetType="TextBlock" BasedOn="{StaticResource Nimbus.Text.Body}">
+    <Style.Triggers>
+      <Trigger Property="Text" Value="">
+        <Setter Property="Visibility" Value="Collapsed" />
+      </Trigger>
+    </Style.Triggers>
+  </Style>
+
+  <!-- 설명 문장(Body 14, 보조색) -->
+  <Style x:Key="Nimbus.Text.BodySecondary" TargetType="TextBlock" BasedOn="{StaticResource Nimbus.Text.Body}">
+    <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
+  </Style>
+
+  <!-- Caption을 <Run>으로 채울 때: Run을 쓰면 Text 속성이 비어 있어 빈 글자 숨김 트리거를 걸면 안 된다 -->
+  <Style x:Key="Nimbus.Text.CaptionInline" TargetType="TextBlock">
+    <Setter Property="FontSize" Value="{StaticResource Nimbus.FontSize.Caption}" />
+    <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+  </Style>
+
+  <!-- 라벨·단위·보조 정보(Caption 12, 보조색). 문구가 비면 자리를 차지하지 않는다 -->
+  <Style x:Key="Nimbus.Text.Caption" TargetType="TextBlock" BasedOn="{StaticResource Nimbus.Text.CaptionInline}">
+    <Style.Triggers>
+      <Trigger Property="Text" Value="">
+        <Setter Property="Visibility" Value="Collapsed" />
+      </Trigger>
+    </Style.Triggers>
+  </Style>
+
+  <!-- 표 셀·한 줄 고정 텍스트: 넘치면 말줄임 -->
+  <Style x:Key="Nimbus.Text.Cell" TargetType="TextBlock">
+    <Setter Property="FontSize" Value="{StaticResource Nimbus.FontSize.Body}" />
+    <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+
+  <!-- 명령어(복사해서 쓰는 문자열) -->
+  <Style x:Key="Nimbus.Text.Mono" TargetType="TextBlock">
+    <Setter Property="FontFamily" Value="{StaticResource Nimbus.Font.Mono}" />
+    <Setter Property="FontSize" Value="{StaticResource Nimbus.FontSize.Caption}" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+  </Style>
+
+  <!-- 단색 글리프(본문·표 16). 의미는 항상 문구·UIA 이름과 함께 전달한다(NFR-A4) -->
+  <Style x:Key="Nimbus.Glyph" TargetType="TextBlock">
+    <Setter Property="FontFamily" Value="{StaticResource Nimbus.Font.Glyph}" />
+    <Setter Property="FontSize" Value="{StaticResource Nimbus.FontSize.Glyph}" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+
+  <!-- 내비게이션·섹션 머리 글리프(20) -->
+  <Style x:Key="Nimbus.Glyph.Large" TargetType="TextBlock" BasedOn="{StaticResource Nimbus.Glyph}">
+    <Setter Property="FontSize" Value="{StaticResource Nimbus.FontSize.GlyphLarge}" />
+  </Style>
+
+  <!-- 정보 인포바 글리프 -->
+  <Style x:Key="Nimbus.Glyph.Info" TargetType="TextBlock" BasedOn="{StaticResource Nimbus.Glyph}">
+    <Setter Property="Text" Value="{StaticResource Nimbus.GlyphCode.Info}" />
+    <Setter Property="Foreground" Value="{DynamicResource AccentTextFillColorPrimaryBrush}" />
+  </Style>
+
+  <!-- 관리자 권한 기호(3.0절 기호 5종) -->
+  <Style x:Key="Nimbus.Glyph.Admin" TargetType="TextBlock" BasedOn="{StaticResource Nimbus.Glyph}">
+    <Setter Property="Text" Value="{StaticResource Nimbus.GlyphCode.Admin}" />
+  </Style>
+</ResourceDictionary>

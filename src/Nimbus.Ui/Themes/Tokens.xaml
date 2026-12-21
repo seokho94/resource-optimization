@@ -1,0 +1,81 @@
+<!--
+  Nimbus 디자인 토큰: 값은 여기 한 곳에서만 정한다(docs/design/design-system.md).
+  색은 Fluent 테마 키(DynamicResource)를 Surfaces·Controls 스타일에서 직접 쓰므로, 여기에는 테마와 무관한 값만 둔다.
+  기준: ui-ux.md 2.5.3(타이포), 2.5.4(간격: 4의 배수), 2.4(공통 레이아웃), 6.3(S-15 팔레트).
+-->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=System.Runtime">
+
+  <!-- ── 글자 크기(타입 램프) ── -->
+  <sys:Double x:Key="Nimbus.FontSize.Caption">12</sys:Double>
+  <sys:Double x:Key="Nimbus.FontSize.Body">14</sys:Double>
+  <sys:Double x:Key="Nimbus.FontSize.Subtitle">20</sys:Double>
+  <sys:Double x:Key="Nimbus.FontSize.Title">28</sys:Double>
+  <sys:Double x:Key="Nimbus.FontSize.Display">40</sys:Double>
+  <sys:Double x:Key="Nimbus.FontSize.Glyph">16</sys:Double>
+  <sys:Double x:Key="Nimbus.FontSize.GlyphLarge">20</sys:Double>
+
+  <!-- ── 글꼴 ── -->
+  <FontFamily x:Key="Nimbus.Font.Glyph">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
+  <FontFamily x:Key="Nimbus.Font.Mono">Cascadia Mono, Consolas</FontFamily>
+
+  <!-- ── 간격(4의 배수) ── -->
+  <Thickness x:Key="Nimbus.Padding.Page">36,24,36,24</Thickness>
+  <Thickness x:Key="Nimbus.Padding.Card">16</Thickness>
+  <Thickness x:Key="Nimbus.Padding.Row">16,12,16,12</Thickness>
+  <Thickness x:Key="Nimbus.Padding.InfoBar">16,8,12,8</Thickness>
+  <Thickness x:Key="Nimbus.Padding.NavPane">8,8,8,8</Thickness>
+  <Thickness x:Key="Nimbus.Padding.NavItem">12,0,12,0</Thickness>
+  <Thickness x:Key="Nimbus.Padding.ButtonCompact">8,4,8,4</Thickness>
+  <Thickness x:Key="Nimbus.Padding.ButtonLarge">24,8,24,8</Thickness>
+  <!-- 같은 그룹 행 사이 4, 카드 사이 12 -->
+  <Thickness x:Key="Nimbus.Margin.RowGap">0,0,0,4</Thickness>
+  <Thickness x:Key="Nimbus.Margin.CardGap">0,0,0,12</Thickness>
+  <!-- 스크롤 영역 콘텐츠: 겹쳐 그려지는 스크롤 막대가 카드 테두리를 가리지 않게 -->
+  <Thickness x:Key="Nimbus.Margin.ScrollContent">0,0,16,0</Thickness>
+
+  <!-- ── 모서리 ── -->
+  <CornerRadius x:Key="Nimbus.Radius.Control">4</CornerRadius>
+  <CornerRadius x:Key="Nimbus.Radius.Card">8</CornerRadius>
+  <CornerRadius x:Key="Nimbus.Radius.ContentLayer">8,0,0,0</CornerRadius>
+  <CornerRadius x:Key="Nimbus.Radius.Pill">2</CornerRadius>
+
+  <!-- ── 크기 ── -->
+  <GridLength x:Key="Nimbus.Size.NavPane">240</GridLength>
+  <sys:Double x:Key="Nimbus.Size.NavItemHeight">40</sys:Double>
+  <sys:Double x:Key="Nimbus.Size.NavPillHeight">16</sys:Double>
+  <sys:Double x:Key="Nimbus.Size.NavPillWidth">3</sys:Double>
+  <sys:Double x:Key="Nimbus.Size.InfoBarMinHeight">48</sys:Double>
+  <sys:Double x:Key="Nimbus.Size.SettingsRowMinHeight">68</sys:Double>
+  <sys:Double x:Key="Nimbus.Size.ButtonMinWidth">96</sys:Double>
+  <sys:Double x:Key="Nimbus.Size.ButtonMinHeight">32</sys:Double>
+  <sys:Double x:Key="Nimbus.Size.ButtonLargeMinHeight">40</sys:Double>
+  <sys:Double x:Key="Nimbus.Size.ButtonLargeMinWidth">160</sys:Double>
+  <sys:Double x:Key="Nimbus.Size.InputMinWidth">240</sys:Double>
+  <sys:Double x:Key="Nimbus.Size.CapacityBarHeight">8</sys:Double>
+  <!-- 본문 폭: 흐름형 720~900, 설정 행형 1000~1100(ui-ux.md 2.5.4) -->
+  <sys:Double x:Key="Nimbus.Size.OnboardingWidth">720</sys:Double>
+  <sys:Double x:Key="Nimbus.Size.FlowMaxWidth">900</sys:Double>
+  <sys:Double x:Key="Nimbus.Size.SettingsMaxWidth">1040</sys:Double>
+
+  <!-- ── 아이콘(Segoe Fluent Icons 코드 포인트, ui-ux.md 2.5.1) ── -->
+  <sys:String x:Key="Nimbus.GlyphCode.Admin">&#xE7EF;</sys:String>
+  <sys:String x:Key="Nimbus.GlyphCode.Info">&#xE946;</sys:String>
+  <sys:String x:Key="Nimbus.GlyphCode.Warning">&#xE7BA;</sys:String>
+  <sys:String x:Key="Nimbus.GlyphCode.Error">&#xE783;</sys:String>
+
+  <!--
+    ── S-15 파일 형식 팔레트(ui-ux.md 6.3) ──
+    대용량 파일 범례·트리맵 전용. 상태 표시에 쓰지 않는다. 채도를 낮춘 중간 밝기라 라이트·다크 양쪽 배경에서 같은 값을 쓰고,
+    그 위 글자는 항상 OnPalette(진한 회색)로 쓴다(대비 4.5:1 이상). 고대비 테마 대응은 후속 과제.
+  -->
+  <SolidColorBrush x:Key="Nimbus.Brush.FileType.Video" Color="#7B93B8" />
+  <SolidColorBrush x:Key="Nimbus.Brush.FileType.Audio" Color="#9B86B4" />
+  <SolidColorBrush x:Key="Nimbus.Brush.FileType.Image" Color="#7FAE9A" />
+  <SolidColorBrush x:Key="Nimbus.Brush.FileType.Archive" Color="#B89A72" />
+  <SolidColorBrush x:Key="Nimbus.Brush.FileType.DiskImage" Color="#B58585" />
+  <SolidColorBrush x:Key="Nimbus.Brush.FileType.Document" Color="#8DA56B" />
+  <SolidColorBrush x:Key="Nimbus.Brush.FileType.Other" Color="#9A9A9A" />
+  <SolidColorBrush x:Key="Nimbus.Brush.OnPalette" Color="#1A1A1A" />
+</ResourceDictionary>

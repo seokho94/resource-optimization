@@ -124,8 +124,6 @@ public sealed class LegendItemViewModel : ObservableObject
 
     public string Text => _localization["LF_Group_" + Group];
 
-    public string Color => LargeFilesViewModel.ColorOf(Group);
-
     public bool IsActive
     {
         get => _isActive;
@@ -136,7 +134,7 @@ public sealed class LegendItemViewModel : ObservableObject
 }
 
 /// <summary>트리맵 타일(보조). 선택·들어가기 모두 명령이라 키보드로도 쓸 수 있다.</summary>
-public sealed class TreemapTileViewModel(TreemapTile tile, string label, string accessibleName, string color, ICommand select, ICommand drill) : ObservableObject
+public sealed class TreemapTileViewModel(TreemapTile tile, string label, string accessibleName, FileTypeGroup group, ICommand select, ICommand drill) : ObservableObject
 {
     private bool _isSelected;
 
@@ -146,7 +144,8 @@ public sealed class TreemapTileViewModel(TreemapTile tile, string label, string 
 
     public string AccessibleName { get; } = accessibleName;
 
-    public string Color { get; } = color;
+    /// <summary>타일 색은 디자인 시스템(Themes/Controls.xaml Nimbus.TreemapTile)이 이 값으로 정한다.</summary>
+    public FileTypeGroup Group { get; } = group;
 
     public double Left => Tile.Bounds.X;
 
@@ -616,7 +615,7 @@ public sealed class LargeFilesViewModel : ObservableObject
             var label = tile.IsOther ? Format("LF_OtherTiles", tile.OtherCount) : tile.Label;
             var size = FormatBytes(tile.Value);
             var groupText = _localization["LF_Group_" + group];
-            Tiles.Add(new TreemapTileViewModel(tile, $"{label}\n{size} · {groupText}", $"{label}, {size}, {groupText}", ColorOf(group),
+            Tiles.Add(new TreemapTileViewModel(tile, $"{label}\n{size} · {groupText}", $"{label}, {size}, {groupText}", group,
                 new RelayCommand(() => SelectTile(tile)),
                 new RelayCommand(() =>
                 {
@@ -791,17 +790,6 @@ public sealed class LargeFilesViewModel : ObservableObject
     }
 
     // ---- 서식 ----
-
-    internal static string ColorOf(FileTypeGroup group) => group switch
-    {
-        FileTypeGroup.Video => "#7B93B8",
-        FileTypeGroup.Audio => "#9B86B4",
-        FileTypeGroup.Image => "#7FAE9A",
-        FileTypeGroup.Archive => "#B89A72",
-        FileTypeGroup.DiskImage => "#B58585",
-        FileTypeGroup.Document => "#8DA56B",
-        _ => "#9A9A9A",
-    };
 
     private string Format(string key, params object[] args) =>
         string.Format(_localization.Culture, _localization[key], args);

@@ -14,6 +14,13 @@ public class UiStaticCheckTests
             .Where(f => !f.Contains($"{sep}obj{sep}") && !f.Contains($"{sep}bin{sep}"));
     }
 
+    // 디자인 시스템 사전(Themes/)을 뺀 화면 XAML
+    private static IEnumerable<string> ScreenXamlFiles()
+    {
+        var themes = Path.Combine(UiDir, "Themes") + Path.DirectorySeparatorChar;
+        return XamlFiles().Where(f => !f.StartsWith(themes, StringComparison.OrdinalIgnoreCase));
+    }
+
     private static Dictionary<string, string> Resx(string culture) =>
         UiStaticChecks.LoadResx(Path.Combine(UiDir, "Resources", culture == "" ? "Strings.resx" : $"Strings.{culture}.resx"));
 
@@ -44,6 +51,27 @@ public class UiStaticCheckTests
     [Fact]
     public void Run_text_bindings_are_one_way() =>
         Assert.Empty(XamlFiles().SelectMany(f => UiStaticChecks.FindTwoWayRunBindings(File.ReadAllText(f), Path.GetFileName(f))));
+
+    [Fact]
+    public void Design_system_dictionaries_exist() =>
+        Assert.All(new[] { "DesignSystem.xaml", "Tokens.xaml", "Typography.xaml", "Surfaces.xaml", "Controls.xaml" },
+            f => Assert.True(File.Exists(Path.Combine(UiDir, "Themes", f)), $"Themes/{f} 없음"));
+
+    [Fact]
+    public void Screen_xaml_uses_design_system_for_typography_and_color() =>
+        Assert.Empty(ScreenXamlFiles().SelectMany(f => UiStaticChecks.FindInlineStyling(File.ReadAllText(f), Path.GetFileName(f))));
+
+    [Fact]
+    public void Spacing_is_a_multiple_of_four() =>
+        Assert.Empty(XamlFiles().SelectMany(f => UiStaticChecks.FindOffGridSpacing(File.ReadAllText(f), Path.GetFileName(f))));
+
+    [Fact]
+    public void Xaml_has_no_emoji() =>
+        Assert.Empty(XamlFiles().SelectMany(f => UiStaticChecks.FindEmoji(File.ReadAllText(f), Path.GetFileName(f))));
+
+    [Fact]
+    public void Windows_do_not_override_app_theme_mode() =>
+        Assert.Empty(ScreenXamlFiles().SelectMany(f => UiStaticChecks.FindWindowThemeMode(File.ReadAllText(f), Path.GetFileName(f))));
 
     [Fact]
     public void Strings_have_no_forbidden_phrases()
@@ -93,6 +121,37 @@ public class UiStaticCheckTests
     {
         var xaml = Xaml("<TextBlock><Run Text=\"{Binding [K], Source={x:Static loc:L.Instance}}\" /><Run Text=\"{Binding V, Mode=OneWay}\" /></TextBlock>");
         Assert.Single(UiStaticChecks.FindTwoWayRunBindings(xaml, "s"));
+    }
+
+    [Fact]
+    public void Sample_inline_typography_and_colors_are_flagged_but_resources_are_not()
+    {
+        var bad = Xaml("<TextBlock FontSize=\"16\" FontWeight=\"SemiBold\" Foreground=\"Black\" />"
+            + "<Border BorderBrush=\"#FF0000\"><Border.Style><Style><Setter Property=\"Control.FontSize\" Value=\"13\" /></Style></Border.Style></Border>"
+            + "<TextBlock Style=\"{StaticResource Nimbus.Text.Body}\" Foreground=\"{DynamicResource TextFillColorSecondaryBrush}\" />");
+        Assert.Equal(5, UiStaticChecks.FindInlineStyling(bad, "s").Count());
+    }
+
+    [Fact]
+    public void Sample_off_grid_spacing_is_flagged()
+    {
+        var xaml = Xaml("<Border Margin=\"0,2,8,0\" Padding=\"8,4\"><Border.Style><Style><Setter Property=\"Margin\" Value=\"6\" /></Style></Border.Style></Border>"
+            + "<Border Margin=\"{StaticResource Nimbus.Margin.CardGap}\" />");
+        Assert.Equal(2, UiStaticChecks.FindOffGridSpacing(xaml, "s").Count());
+    }
+
+    [Fact]
+    public void Sample_emoji_is_flagged_but_text_arrows_are_not()
+    {
+        var xaml = Xaml("<TextBlock Text=\"&#x1F6E1;\" /><TextBlock Text=\"&#x2705;\" /><TextBlock Text=\"&#x2192;\" /><TextBlock Text=\"&#xE7EF;\" />");
+        Assert.Equal(2, UiStaticChecks.FindEmoji(xaml, "s").Count());
+    }
+
+    [Fact]
+    public void Sample_window_theme_mode_is_flagged()
+    {
+        Assert.Single(UiStaticChecks.FindWindowThemeMode("<Window xmlns=\"http://schemas.microsoft.com/winfx/2006/xaml/presentation\" ThemeMode=\"System\" />", "s"));
+        Assert.Empty(UiStaticChecks.FindWindowThemeMode(Xaml(""), "s"));
     }
 
     [Theory]

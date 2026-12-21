@@ -80,6 +80,96 @@ internal static class UiStaticChecks
         }
     }
 
+    // ── 디자인 시스템(docs/design/design-system.md): 화면 XAML은 스타일 값을 직접 쓰지 않는다 ──
+
+    // 글자 모양은 Themes/Typography.xaml의 스타일로만 정한다.
+    private static readonly HashSet<string> TypographyProperties = new(StringComparer.Ordinal)
+    {
+        "FontSize", "FontWeight", "FontFamily", "FontStyle",
+    };
+
+    // 색은 Fluent 테마 키나 Themes/Tokens.xaml의 키({DynamicResource}/{StaticResource})로만 쓴다.
+    private static readonly HashSet<string> BrushProperties = new(StringComparer.Ordinal)
+    {
+        "Foreground", "Background", "BorderBrush", "Fill", "Stroke", "Color",
+    };
+
+    private static readonly HashSet<string> SpacingProperties = new(StringComparer.Ordinal) { "Margin", "Padding" };
+
+    /// <summary>화면 XAML(Themes 밖)에 직접 쓴 글자 크기·굵기·글꼴·색을 찾는다. 속성과 &lt;Setter&gt; 둘 다 본다.</summary>
+    public static IEnumerable<string> FindInlineStyling(string xaml, string label)
+    {
+        foreach (var e in Parse(xaml).Descendants())
+        {
+            foreach (var a in e.Attributes())
+            {
+                var name = a.Name.LocalName;
+                if ((TypographyProperties.Contains(name) || BrushProperties.Contains(name)) && IsLiteral(a.Value))
+                    yield return $"{label}: <{e.Name.LocalName} {name}=\"{a.Value}\"> (줄 {Line(e)}) 디자인 시스템 키 대신 직접 쓴 값";
+            }
+            if (e.Name.LocalName == "Setter" && SetterLiteral(e) is { } setter
+                && (TypographyProperties.Contains(setter.Property) || BrushProperties.Contains(setter.Property)))
+                yield return $"{label}: <Setter Property=\"{setter.Property}\" Value=\"{setter.Value}\"> (줄 {Line(e)}) 디자인 시스템 키 대신 직접 쓴 값";
+        }
+    }
+
+    /// <summary>Margin·Padding(속성·Setter·&lt;Thickness&gt; 토큰)의 각 값이 4의 배수인지 본다(ui-ux.md 2.5.4).</summary>
+    public static IEnumerable<string> FindOffGridSpacing(string xaml, string label)
+    {
+        foreach (var e in Parse(xaml).Descendants())
+        {
+            foreach (var a in e.Attributes().Where(a => SpacingProperties.Contains(a.Name.LocalName) && IsLiteral(a.Value)))
+                if (!OnGrid(a.Value))
+                    yield return $"{label}: <{e.Name.LocalName} {a.Name.LocalName}=\"{a.Value}\"> (줄 {Line(e)}) 간격이 4의 배수가 아니다";
+            if (e.Name.LocalName == "Setter" && SetterLiteral(e) is { } setter && SpacingProperties.Contains(setter.Property) && !OnGrid(setter.Value))
+                yield return $"{label}: <Setter Property=\"{setter.Property}\" Value=\"{setter.Value}\"> (줄 {Line(e)}) 간격이 4의 배수가 아니다";
+            if (e.Name.LocalName == "Thickness" && !e.HasElements && !OnGrid(e.Value))
+                yield return $"{label}: <Thickness>{e.Value}</Thickness> (줄 {Line(e)}) 간격이 4의 배수가 아니다";
+        }
+    }
+
+    /// <summary>이모지·컬러 기호(D5: 단색 Segoe Fluent 글리프만)를 찾는다. 보조 평면 문자와 기타 기호·딩뱃 블록.</summary>
+    public static IEnumerable<string> FindEmoji(string xaml, string label)
+    {
+        foreach (var e in Parse(xaml).Descendants())
+        {
+            foreach (var a in e.Attributes().Where(a => ContainsEmoji(a.Value)))
+                yield return $"{label}: <{e.Name.LocalName} {a.Name.LocalName}=…> (줄 {Line(e)}) 이모지 대신 Nimbus.Glyph.* 스타일을 쓴다";
+        }
+    }
+
+    /// <summary>창이 ThemeMode를 따로 정하면 App의 ThemeMode(저장된 라이트/다크 설정)를 시작할 때 덮어쓴다.</summary>
+    public static IEnumerable<string> FindWindowThemeMode(string xaml, string label)
+    {
+        var root = Parse(xaml).Root!;
+        if (root.Name.LocalName == "Window" && root.Attributes().Any(a => a.Name.LocalName == "ThemeMode"))
+            yield return $"{label}: <Window ThemeMode=…> 창에 ThemeMode를 두지 않는다(App.xaml에서만 정한다)";
+    }
+
+    private static bool IsLiteral(string value) => !value.TrimStart().StartsWith('{');
+
+    private static (string Property, string Value)? SetterLiteral(XElement setter)
+    {
+        var property = (string?)setter.Attribute("Property");
+        var value = (string?)setter.Attribute("Value");
+        if (property is null || value is null || !IsLiteral(value)) return null;
+        return (property.Contains('.', StringComparison.Ordinal) ? property[(property.LastIndexOf('.') + 1)..] : property, value);
+    }
+
+    private static bool OnGrid(string thickness) =>
+        thickness.Split([',', ' '], StringSplitOptions.RemoveEmptyEntries)
+            .All(p => double.TryParse(p, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var v) && v % 4 == 0);
+
+    private static bool ContainsEmoji(string s)
+    {
+        foreach (var rune in s.EnumerateRunes())
+        {
+            if (rune.Value >= 0x1F000 || (rune.Value >= 0x2600 && rune.Value <= 0x27BF) || rune.Value == 0xFE0F)
+                return true;
+        }
+        return false;
+    }
+
     public static IEnumerable<string> FindForbiddenPhrases(IEnumerable<(string Where, string Text)> strings)
     {
         foreach (var (where, text) in strings)
