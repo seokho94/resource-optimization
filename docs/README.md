@@ -29,7 +29,9 @@
 | 기획 | [planning/m2-plan.md](./planning/m2-plan.md) | RO-80 | M2 계획서(개인용 전제): 기능 8개·화면 4개·M1 잔여 3건, ADR-001로 바뀌는 항목 표(유지/대체/제외), 완료 기준 재정의와 확인 방법, 기능별 설계 결정·가정, 작업 순서·의존 관계, 사람 확인 항목 |
 | 보고서 | [reports/m0-poc-report.md](./reports/m0-poc-report.md) | RO-45 | M0 PoC 5개 항목 결과 표(PoC 4만 실측 통과, 나머지 미측정), M0 완료 기준 ①~⑥ 판정(④⑤⑥은 서명 없음 결정으로 대체), R1 잠정 판정, 남은 위험과 M1 착수 전 할 일 |
 | 보고서 | [reports/m1-report.md](./reports/m1-report.md) | RO-75 | M1 범위(F-29 골격, F-12 업데이트 안내 방식), 기능 17개 상태·근거 테스트 추적표, 빌드·테스트 실행 기록(788개 통과), `scripts/measure-m1.ps1` 측정값(시작·메모리·스캔 대리 값), 남은 위험(UI 모듈 미연결 등)과 M1 완료 기준 판정 |
+| 보고서 | [reports/m2-report.md](./reports/m2-report.md) | RO-98 | M2 범위(기능 8개·화면 4개·M1 잔여 3건·안전 장치), 기능별 인수 조건 추적표(근거 테스트 클래스·개수, M1 '앱 미연결' 11개 상태 갱신), `build/build.ps1` 실행 기록(1136개 통과), `scripts/measure-m2.ps1` 측정값(NFR-P1·P2·P3·P5·P6), 남은 위험(실제 앱 스캔 F-02~F-04 오류, 웜 시작 시간 등)과 m2-plan.md 3절 완료 기준 판정 |
 | 테스트 | [testing/m1-manual-verification.md](./testing/m1-manual-verification.md) | RO-75 | M1 이후 사람이 한꺼번에 확인할 체크리스트: M0 5.2절 5개(내레이터·UAC·설치 파일·VM 왕복·Defender)와 M1 4개(원클릭 정리·복원 지점·제거 시 되돌리기·업데이트 안내 명령)의 절차·기대 결과·기록 칸 |
+| 테스트 | [testing/m2-manual-verification.md](./testing/m2-manual-verification.md) | RO-98 | M2 사람 확인 체크리스트 M2-C1~C9(Win10 VM·작업 스케줄러 실등록·defrag·전원·시각 효과·게임 모드·대용량 실측·안전 스위치 훈련·Defender·내레이터/고대비/배율·휴지통/OneDrive·WinGet COM)의 절차·기대 결과·기록 칸, M1 체크리스트와 겹치는 항목은 링크 |
 
 ---
 
